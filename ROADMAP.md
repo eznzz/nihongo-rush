@@ -639,3 +639,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - PERF-06A: CI 52060179136 / Alpha 52060179181 passed; all 15 variants calibrated four wheels. LOD totals 76213/53729/33594 triangles; five simplified variants exceeded targets (largest NPR LOD2 8865/6000). Add bounded simplification retries before wheel calibration, preserve LOD0. Recheck generated report and visual wheel/paint integrity; budgets remain targets, not hard guarantees. PERF-07 pending.
 
 - PERF-07A IMPLEMENT: add preset/viewport/car/fixed-scale/light-bank metadata to existing Wangan benchmark; offline comparison script and repeatable measurement protocol. PERF-06A workflows still in progress when checked; generated report pending. No measured FPS yet.
+
+- PERF-07B: PERF-06A CI 52105221889 and Alpha 52105221958 passed. 14/15 budgets met, all four wheels calibrated per variant; NPR LOD2 7357 retained as explicit exception pending visual review. LOD totals 76213/52100/30829. Add comparator validation and regression tests; actual browser/GPU measurements remain pending. PERF-07A CI in progress at check.
