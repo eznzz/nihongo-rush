@@ -159,3 +159,6 @@ FRONT-21 CI/Alpha passed. Candidate shortlist from source geometry: Z432 Object_
 
 ## FLEET-FRONT-23 — final-four source candidate lock
 FRONT-22 CI/Alpha passed. Lock source evidence for Z432 Object_53 Vehicle_Exterior_mm_lights, S13 Object_244 Headlight_G and R34 Object_41 LightA. Explicitly do not auto-promote proximity-only body/window/trim candidates; S13 Object_184 has extreme UV coordinates. Add Abarth state to final report using catalog ID stock-abarth. No runtime emission changes in this package; CI pending.
+
+## FLEET-FRONT-24 — final-three exact mesh trials
+FRONT-23 CI/Alpha passed. Apply spatial two-center emission mask to exact source candidates: stock Z432 Object_53 Vehicle_Exterior_mm_lights; stock S13 Object_244 Headlight_G; stock R34 Object_41 LightA. One controlled emitter per model asserted. Abarth remains unqualified pending mesh evidence. The broad R34 mesh and S13 unusual UVs mean mask is geometric trial only; no visual acceptance implied. CI pending.
