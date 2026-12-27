@@ -688,3 +688,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 
 - NPC-COLLISION-01 VERIFY: CI 52119454123 and Alpha 52119453995 passed on 0b614fd after contact-arm/test corrections and numeric collider type fix. Runtime collision feel remains unverified.
 - PERF-06B IMPLEMENT: targeted far Isuzu NPR simplification retries at higher error tolerance, preserving named meshes and existing wheel calibration; near and medium LOD unchanged. Previous far LOD 7357 triangles versus 6000 target. New triangle count, wheel calibration, CI and visual silhouette pending verification.
+
+- PERF-06C IMPLEMENT: enforce every generated NPC LOD triangle budget as a hard build gate and upload npc-lod-report.json from CI/Alpha even when build fails. Prior success did not prove the 6000-triangle NPR far LOD was within budget because the optimizer only reported budgetMet without failing. New Actions will reveal exact model/tier counts; no visual acceptance implied.

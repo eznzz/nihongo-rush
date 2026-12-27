@@ -48,3 +48,5 @@ for(const name of names){
  }
 }
 await writeFile('public/models/npc-lod-report.json',JSON.stringify(report,null,2));
+const failed=report.filter(entry=>!entry.budgetMet);
+if(failed.length)throw new Error('NPC LOD triangle budgets exceeded: '+failed.map(x=>x.name+' LOD'+x.level+' '+x.triangles+'/'+x.budget).join('; '));
