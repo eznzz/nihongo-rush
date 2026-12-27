@@ -63,7 +63,7 @@ export class VehicleLights{
  if(!(o instanceof T.Mesh)||Array.isArray(o.material)||!(o.material instanceof T.MeshStandardMaterial))return;
  const name=o.name.toLowerCase(),mat=o.material.name.toLowerCase();
  const stock=this.car.startsWith('stock-');
- if((this.car==='stock-s15'&&mat==='m_light_max'&&/^object_(152|160)(?:_\d+)?$/.test(name))||(this.car==='stock-m3'&&mat==='m_lightbucket_max'&&/^object_(184|190)(?:_\d+)?$/.test(name)))localEmitterMeshes.push(o);
+ if((this.car==='stock-s15'&&mat==='m_light_max'&&/^object_(152|160)(?:_\d+)?$/.test(name))||(this.car==='stock-m3'&&mat==='m_lightbucket_max'&&/^object_(184|190)(?:_\d+)?$/.test(name))||(this.car==='911'&&mat==='comet_lights'&&/^wing_[lr]f_ok_comet_lights(?:_\d+)?$/.test(name)))localEmitterMeshes.push(o);
  if(this.car==='stock-fd'){
  const kind=spiritRLightKind(name,mat);if(!kind)return;
  const copy=o.material.clone();copy.metalness=0;copy.depthWrite=false;

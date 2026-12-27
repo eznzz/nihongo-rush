@@ -144,3 +144,6 @@ FRONT-16 CI/Alpha passed. S15 Object_152/160 each spans approximately 0.48 m lat
 
 ## FLEET-FRONT-18 — spatial emission trial
 FRONT-17 CI/Alpha passed. UV bounds remain broad. Trial uses body-local position varying and radial smoothstep 0.035–0.10 m around existing optical origin, on exact front-only S15 and M3 meshes. Base texture modulates emission; controller toggles intensity. No rear, popup or anchor changes. Radius and intensity are experimental; source tests cannot compile WebGL shaders or establish visual acceptance.
+
+## FLEET-FRONT-19 — RWB front mask trial
+FRONT-18 CI/Alpha passed; S15 and M3 each report two controlled emitters. Apply existing radial mask to exact RWB wing left/right comet_lights meshes only, retaining the packed atlas guard. No rear or anchor changes. Remaining bilateral candidates require a mask supporting both optical centers rather than the current single-side mesh selection. CI and visual acceptance pending.
