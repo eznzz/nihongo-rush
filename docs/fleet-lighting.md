@@ -147,3 +147,6 @@ FRONT-17 CI/Alpha passed. UV bounds remain broad. Trial uses body-local position
 
 ## FLEET-FRONT-19 — RWB front mask trial
 FRONT-18 CI/Alpha passed; S15 and M3 each report two controlled emitters. Apply existing radial mask to exact RWB wing left/right comet_lights meshes only, retaining the packed atlas guard. No rear or anchor changes. Remaining bilateral candidates require a mask supporting both optical centers rather than the current single-side mesh selection. CI and visual acceptance pending.
+
+## FLEET-FRONT-20 — bilateral spatial mask
+FRONT-19 CI/Alpha passed. Move mask binding after both beam origins are established; use minimum distance to either origin and qualify mesh proximity. Trial custom S15 Object_64 tail and R34 Object_68 EXT_Lights_Alfa.001, one controlled material each. Existing front-only trials retain same falloff. No rear or anchor changes intended; packed textures remain spatially restricted. CI and visual acceptance pending.
