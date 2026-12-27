@@ -607,3 +607,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - FLEET-FRONT-19 IMPLEMENT: FRONT-18 CI/Alpha passed (52031600155/52031600143), controlled emitters 14/21. Extend exact-mesh radial mask to RWB 911 left/right comet_lights, 82 nearby vertices per side, retaining packed atlas guard and shared anchors. Require two controlled emitters. Remaining shared bilateral meshes need a two-center mask; CI and visual acceptance pending.
 
 - FLEET-FRONT-20 IMPLEMENT: FRONT-19 CI/Alpha passed (52032250108/52032250115). Apply two-center radial mask once per qualified mesh after both beam origins exist; require a vertex within 10 cm of either origin. Trial custom S15 Object_64 and R34 Object_68 only; retain existing single-side trials and packed guards. Assert one controlled emitter each. CI and visual acceptance pending.
+
+- FLEET-FRONT-21 FIX: FRONT-20 CI/Alpha failed on obsolete synthetic S15 zero-emissive assertion; fleet source audit confirmed both new models. Replace assertion with shader injection, both optical center uniforms and toggle checks. No runtime changes; CI pending.

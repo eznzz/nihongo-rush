@@ -150,3 +150,6 @@ FRONT-18 CI/Alpha passed; S15 and M3 each report two controlled emitters. Apply 
 
 ## FLEET-FRONT-20 — bilateral spatial mask
 FRONT-19 CI/Alpha passed. Move mask binding after both beam origins are established; use minimum distance to either origin and qualify mesh proximity. Trial custom S15 Object_64 tail and R34 Object_68 EXT_Lights_Alfa.001, one controlled material each. Existing front-only trials retain same falloff. No rear or anchor changes intended; packed textures remain spatially restricted. CI and visual acceptance pending.
+
+## FLEET-FRONT-21 — bilateral mask regression test
+FRONT-20 source fleet audit confirmed custom S15/R34 controlled emission, but legacy S15 synthetic test expected black emissive color. Assert actual radial shader injection, both beam-center uniforms and intensity switching instead. This checks shader source construction, not GPU compilation. Runtime unchanged; CI pending.
