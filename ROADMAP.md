@@ -617,3 +617,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - FLEET-FRONT-24 IMPLEMENT: FRONT-23 CI/Alpha passed (52035569192/52035569234). Add exact-mesh radial masks for stock Z432 Object_53 Vehicle_Exterior_mm_lights, stock S13 Object_244 Headlight_G, and stock R34 Object_41 LightA. Preserve dual-center mask and shared anchors. Do not qualify Abarth without confirmed optical mesh. CI and visual acceptance pending.
 
 - FLEET-FRONT-25 FIX: FRONT-24 CI/Alpha failed stock Z432 emitter count. Correct case-normalized exact mesh matching for all three new stock models and full R34 material name. Remove obsolete final-four candidate assertions (candidate report only runs for zero emitters); retain strict emitter and lifecycle checks. CI pending.
+
+- PERF-TEX-01 IMPLEMENT: hard 1024 px maximum on either texture axis in all graphics tiers. Build-stage public raster/GLB resize with geometry digest verification; HDR/EXR and embedded KTX2 oversize rejection. Environment fallback requests 1k. Original repository binary assets are not yet rewritten; deployment output is capped if build passes. CI and visual acceptance pending.

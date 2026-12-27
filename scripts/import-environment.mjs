@@ -13,7 +13,7 @@ async function asphalt(){
  const id='asphalt_02',files=await catalog(id);
  const specs=[['diff','basecolor'],['nor_gl','normal'],['rough','roughness']];
  const images=await Promise.all(specs.map(async ([key,name])=>{
- const url=files[key]?.['2k']?.jpg?.url||files[key]?.['2k']?.png?.url;
+ const url=files[key]?.['1k']?.jpg?.url||files[key]?.['1k']?.png?.url;
  if(!url)throw Error('Missing '+key);
  return [name,await sharp(await download(url)).jpeg({quality:92}).toBuffer()];
  }));
@@ -25,7 +25,7 @@ async function asphalt(){
 async function sky(){
  if(manifest.sky)return;
  const id='night_street',files=await catalog(id);
- const url=files.hdri?.['4k']?.hdr?.url;
+ const url=files.hdri?.['1k']?.hdr?.url;
  if(!url)throw Error('Missing HDR');
  const data=await download(url);
  if(!data.subarray(0,32).toString().startsWith('#?'))throw Error('Invalid HDR header');

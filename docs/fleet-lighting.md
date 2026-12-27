@@ -165,3 +165,6 @@ FRONT-23 CI/Alpha passed. Apply spatial two-center emission mask to exact source
 
 ## FLEET-FRONT-25 — matcher correction
 FRONT-24 failed on stock Z432: mesh names are lowercased before matching, but new exact names used uppercase. Correct all three matchers and R34 full material name. Remove obsolete zero-emitter candidate assertions now superseded by strict controlled emitter counts and lifecycle checks. CI pending; Abarth unchanged.
+
+## PERF-TEX-01
+Texture cap 1024 on either axis for all quality tiers. Build pipeline resizes raster and embedded GLB images after existing asset processing; verifies geometry digest. HDR/EXR and embedded KTX2 are checked and rejected if oversized. Original source binaries remain until a separate verified migration. Recheck optical atlas appearance in Alpha.
