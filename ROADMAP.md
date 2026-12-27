@@ -629,3 +629,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - PERF-02 IMPLEMENT: opt-in live reflections capture one cube face per gameplay frame, double buffer publishes only complete cube, synchronous loading warmup retained, original envMap intensity restored on disposal. Scheduler tests added. PERF-01 CI/Alpha passed. GPU visual verification pending; no default-mode FPS claim.
 
 - PERF-03 IMPLEMENT: geometry shadow presets cap proxy vertices 256/512/1024, projected streetlight shadows 0/1/2, player raster 64/96/128, NPC raster 32/64/96 (adaptive budget can reduce further). Contact silhouettes remain on every tier; high retains original algorithm. PERF-02 CI/Alpha passed. New CI and visual/performance measurements pending.
+
+- PERF-04 IMPLEMENT: fixed expressway point-light bank 6/12/18 by low/eco/full graphics profile; preserve existing spatial selection, paired forward reserve, fades, ambient and all vehicle optics. Diagnostics expose actual bank size. PERF-03 CI/Alpha passed. New CI, tunnel coverage visual acceptance and GPU benchmark pending.
