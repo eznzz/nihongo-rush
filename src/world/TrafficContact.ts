@@ -7,9 +7,9 @@ export function resolveTrafficContact(q:ContactState,length:number,width:number,
  if(Math.hypot(dx,dz)>(length+npcLength)*.5+Math.hypot(width,npcWidth)*.5)return 0;
  let depth=Infinity,nx=0,nz=0;
  for(const [x,z] of [...a,...b]){const radius=(v:number[][],w:number,l:number)=>Math.abs(x*v[0][0]+z*v[0][1])*w/2+Math.abs(x*v[1][0]+z*v[1][1])*l/2;const d=dx*x+dz*z,overlap=radius(a,width,length)+radius(b,npcWidth,npcLength)-Math.abs(d);if(overlap<=0)return 0;if(overlap<depth){depth=overlap;nx=x*(d<0?-1:1);nz=z*(d<0?-1:1);}}
- const correction=Math.max(0,depth-.015)*.8,invPlayer=1/Math.max(1,playerMass),invNpc=npc?1/Math.max(1,npcMass):0,total=invPlayer+invNpc;
+ const correction=npc?Math.max(0,depth-.015)*.8:depth+.005,invPlayer=1/Math.max(1,playerMass),invNpc=npc?1/Math.max(1,npcMass):0,total=invPlayer+invNpc;
  q.x+=nx*correction*invPlayer/total;q.z+=nz*correction*invPlayer/total;if(npc){npc.x-=nx*correction*invNpc/total;npc.z-=nz*correction*invNpc/total;}
- const rvx=q.vx-(npc?.vx??0),rvz=q.vz-(npc?.vz??0),closing=rvx*nx+rvz*nz;if(closing>=0)return 0;
+ const otherVx=npc?.vx??-Math.sin(p.yaw)*_speed,otherVz=npc?.vz??-Math.cos(p.yaw)*_speed;const rvx=q.vx-otherVx,rvz=q.vz-otherVz,closing=rvx*nx+rvz*nz;if(closing>=0)return 0;
  const restitution=.06,normalImpulse=-(1+restitution)*closing/total,tx=-nz,tz=nx,relativeTangent=rvx*tx+rvz*tz,frictionImpulse=clamp(-relativeTangent/total,-.24*normalImpulse,.24*normalImpulse),ix=normalImpulse*nx+frictionImpulse*tx,iz=normalImpulse*nz+frictionImpulse*tz;
  q.vx+=ix*invPlayer;q.vz+=iz*invPlayer;if(npc){npc.vx-=ix*invNpc;npc.vz-=iz*invNpc;}
  const lever=clamp(-((dx*tx+dz*tz)*.5),-length*.35,length*.35);q.yawRate=clamp(q.yawRate+(lever*normalImpulse)/Math.max(1,playerMass*(length*length+width*width)/12),-.8,.8);
