@@ -58,11 +58,12 @@ export class VehicleLights{
  const width=customBounds?customBounds.max.x-customBounds.min.x:bounds.max.x-bounds.min.x;
  const redAnchors:T.Vector3[]=[];const customRearSizes=new Map<T.Vector3,T.Vector2>();
  const anchors={front:[] as T.Vector3[],rear:[] as T.Vector3[]};
- const visibleFront:T.Mesh[]=[],packedFrontMeshes:T.Mesh[]=[],s15FrontMeshes:T.Mesh[]=[];
+ const visibleFront:T.Mesh[]=[],packedFrontMeshes:T.Mesh[]=[],s15FrontMeshes:T.Mesh[]=[],localEmitterMeshes:T.Mesh[]=[];
  this.body.traverse(o=>{
  if(!(o instanceof T.Mesh)||Array.isArray(o.material)||!(o.material instanceof T.MeshStandardMaterial))return;
  const name=o.name.toLowerCase(),mat=o.material.name.toLowerCase();
  const stock=this.car.startsWith('stock-');
+ if((this.car==='stock-s15'&&mat==='m_light_max'&&/^object_(152|160)(?:_\d+)?$/.test(name))||(this.car==='stock-m3'&&mat==='m_lightbucket_max'&&/^object_(184|190)(?:_\d+)?$/.test(name)))localEmitterMeshes.push(o);
  if(this.car==='stock-fd'){
  const kind=spiritRLightKind(name,mat);if(!kind)return;
  const copy=o.material.clone();copy.metalness=0;copy.depthWrite=false;
@@ -176,7 +177,13 @@ export class VehicleLights{
  if(hasGlint){
  const glintAnchor=frontAnchor.clone();if(frontSource==='emissive-geometry'||frontSource==='packed-geometry'){glintBox.getCenter(glintAnchor);glintAnchor.z=glintBox.min.z-.015;}lamp.position.copy(glintAnchor);lamp.target.position.set(glintAnchor.x,glintAnchor.y-.49,glintAnchor.z-22);
  const frontGlint=new T.SpriteMaterial({map:rearGlintTexture(),color:0xffffff,opacity:this.enabled&&(!this.popup||this.popup.ready)?.65:0,blending:T.AdditiveBlending,depthWrite:false,depthTest:true,toneMapped:false});
- const frontSprite=new T.Sprite(frontGlint);frontSprite.name='player-front-glint';frontSprite.position.copy(glintAnchor);frontSprite.scale.set(frontOverride?.size?.[0]??.18,frontOverride?.size?.[1]??.13,1);this.body.add(frontSprite);this.frontGlints.push(frontGlint);}
+ const frontSprite=new T.Sprite(frontGlint);frontSprite.name='player-front-glint';frontSprite.position.copy(glintAnchor);frontSprite.scale.set(frontOverride?.size?.[0]??.18,frontOverride?.size?.[1]??.13,1);this.body.add(frontSprite);this.frontGlints.push(frontGlint);
+ // Trial: body-local radial mask, restricted to audited front-only meshes.
+ for(const mesh of localEmitterMeshes){if(!(mesh.material instanceof T.MeshStandardMaterial))continue;const matrix=new T.Matrix4().copy(this.body.matrixWorld).invert().multiply(mesh.matrixWorld);const box=mesh.geometry.boundingBox??(mesh.geometry.computeBoundingBox(),mesh.geometry.boundingBox);if(!box||box.clone().applyMatrix4(matrix).getCenter(new T.Vector3()).x*side<=0)continue;
+ const copy=mesh.material.clone();copy.emissive.set(0xfff0d8);copy.emissiveMap=copy.map;copy.emissiveIntensity=this.enabled?(this.v14?1.5:2.5):0;
+ copy.onBeforeCompile=shader=>{shader.uniforms.frontMaskMatrix={value:matrix};shader.uniforms.frontMaskCenter={value:glintAnchor.clone()};shader.vertexShader='uniform mat4 frontMaskMatrix;\nvarying vec3 vFrontMaskPosition;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFrontMaskPosition=(frontMaskMatrix*vec4(position,1.0)).xyz;');shader.fragmentShader='uniform vec3 frontMaskCenter;\nvarying vec3 vFrontMaskPosition;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0-smoothstep(0.035,0.10,distance(vFrontMaskPosition,frontMaskCenter));');};copy.customProgramCacheKey=()=> 'front-local-mask-v1';mesh.material=copy;this.front.push(copy);
+ }
+ }
 
  const tail=new T.PointLight(0xff1308,this.v14?.65:1.2,2.2,2);tail.position.copy(rearAnchor);tail.position.z+=.025;this.body.add(tail);this.tails.push(tail);
  const material=new T.SpriteMaterial({map:rearGlintTexture(),color:0xff1608,opacity:.75,blending:T.AdditiveBlending,depthWrite:false,depthTest:true,toneMapped:false});const sprite=new T.Sprite(material);sprite.name='player-rear-glint';sprite.position.copy(rearAnchor);sprite.position.z+=this.car==='stock-s15'?.075:.035;const size=measured?customRearSizes.get(measured):undefined;sprite.scale.set(rearOverride?.size?.[0]??size?.x??(this.car==='stock-fd'?.22:.26),rearOverride?.size?.[1]??size?.y??(this.car==='stock-fd'?.12:.17),1);if(typeof location!=='undefined'&&new URLSearchParams(location.search).get('vehicleCal')==='1')console.info('Lamp calibration',this.car,side,{front:lamp.position.toArray(),frontGlint:hasGlint,rear:sprite.position.toArray(),size:sprite.scale.toArray(),source:rearOverride?'override':uv&&profile&&holder?'stock-uv':measured&&!this.car.startsWith('stock-')?'geometry':'fallback',frontSource});this.body.add(sprite);this.glints.push(material);{calibrationMarker(this.body,lamp.position,new T.Vector3(0,0,-1),0x66ccff,hasGlint);calibrationMarker(this.body,sprite.position,new T.Vector3(0,0,1),0xff3020,!!rearOverride||(!this.car.startsWith('stock-')&&!!measured)||!!(uv&&profile&&holder));}
