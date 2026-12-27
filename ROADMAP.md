@@ -635,3 +635,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - PERF-05 IMPLEMENT: tire smoke, water spray and collision particle pool/emission density .25/.5/1 by preset. Preserve skid marks, collision flash/light, exhaust, audio and vehicle optics. PERF-04 CI/Alpha still running at start of package. New CI and visual/performance verification pending.
 
 - PERF-06 IMPLEMENT: generate NPC LOD1/2 target 12k/6k triangles and 512 textures, preserve named geometry and wheel calibration; low/eco select by distance with hysteresis and LOD0 fallback, high retains original LOD0 only. Player unchanged. PERF-04/05 CI and Alpha passed. New build, actual triangle budgets, switching visuals and GPU benchmarks pending.
+
+- PERF-06A: CI 52060179136 / Alpha 52060179181 passed; all 15 variants calibrated four wheels. LOD totals 76213/53729/33594 triangles; five simplified variants exceeded targets (largest NPR LOD2 8865/6000). Add bounded simplification retries before wheel calibration, preserve LOD0. Recheck generated report and visual wheel/paint integrity; budgets remain targets, not hard guarantees. PERF-07 pending.

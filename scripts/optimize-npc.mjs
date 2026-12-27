@@ -33,6 +33,8 @@ for(const name of names){
   await doc.transform(join({keepNamed:animated&&!laurel}),weld(),prune());
   const joinedTriangles=triangles(doc);
   if(joinedTriangles>budget)await doc.transform(simplify({simplifier:MeshoptSimplifier,ratio:budget/joinedTriangles,error,lockBorder:false}));
+  // Retry only simplified tiers, retaining named meshes and wheel calibration.
+  if(level>0)for(let attempt=0;attempt<3&&triangles(doc)>budget;attempt++){const current=triangles(doc);await doc.transform(simplify({simplifier:MeshoptSimplifier,ratio:Math.max(.15,budget/current*.94),error:error*(attempt+2),lockBorder:false}));if(triangles(doc)>=current)break;}
   await doc.transform(textureCompress({encoder:sharp,resize:[size,size],targetFormat:'webp'}));
   const calibratedWheels=animated?calibrate(doc,names.indexOf(name)):0;if(calibratedWheels===4)await doc.transform(prune());
   const target='public/models/'+name+'-npc-lod'+level+'.glb';
