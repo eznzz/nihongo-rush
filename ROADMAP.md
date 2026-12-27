@@ -625,3 +625,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - PERF-TEX-03 VERIFY: source migration workflow 52052244095 succeeded; checked 1060 textures, resized 16, committed tracked public assets at 53c252e83ab299623a66860d388be969ec3b014f. Migration npm test passed. Trigger fresh CI/Alpha on migrated source via this documentation commit. Visual acceptance and generated build audit pending.
 
 - PERF-01 IMPLEMENT: existing low/eco/full quality query now controls render ceilings .65/.85/1; adaptive scaling enabled by default on expressway (fixedScale=1 retains explicit benchmark override). Low disables optional live reflection and peripheral blur; static environment and vehicle optics unchanged. Live reflection was already opt-in, so no claimed default reflection gain. CI and GPU benchmarks pending.
+
+- PERF-02 IMPLEMENT: opt-in live reflections capture one cube face per gameplay frame, double buffer publishes only complete cube, synchronous loading warmup retained, original envMap intensity restored on disposal. Scheduler tests added. PERF-01 CI/Alpha passed. GPU visual verification pending; no default-mode FPS claim.

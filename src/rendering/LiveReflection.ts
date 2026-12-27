@@ -1,14 +1,18 @@
 import * as T from 'three';
+import {ReflectionSchedule} from './ReflectionSchedule';
+const target=()=>new T.WebGLCubeRenderTarget(64,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
 export class LiveReflection {
- private target=new T.WebGLCubeRenderTarget(64,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
- private probe=new T.CubeCamera(.2,100,this.target);private elapsed=1;private last=new T.Vector3(Infinity,0,0);private materials=new Map<T.MeshStandardMaterial,T.Texture|null>();private pos=new T.Vector3();
- updates=0;lastCaptureMs=0;lastCycleMs=0;facesRendered=0;readonly pendingFace=-1;readonly captureMode='synchronous';
- async warm(renderer:T.WebGLRenderer,scene:T.Scene,car:T.Object3D){const visible=car.visible,previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel();car.visible=false;try{this.probe.position.copy(car.getWorldPosition(this.pos));this.probe.position.y+=.5;this.probe.updateMatrixWorld(true);renderer.setRenderTarget(this.target,0);for(const camera of this.probe.children)if(camera instanceof T.Camera)await renderer.compileAsync(scene,camera);}finally{renderer.setRenderTarget(previous,face,mip);car.visible=visible;}this.update(renderer,scene,car,3);}
+ private front=target();private back=target();private probe=new T.CubeCamera(.2,100,this.back);
+ private schedule=new ReflectionSchedule();private last=new T.Vector3(Infinity,0,0);private materials=new Map<T.MeshStandardMaterial,{map:T.Texture|null,intensity:number}>();private pos=new T.Vector3();private cycleMs=0;
+ updates=0;lastCaptureMs=0;lastCycleMs=0;facesRendered=0;get pendingFace(){return this.schedule.pendingFace;}readonly captureMode='incremental-double-buffer';
+ private publish(car:T.Object3D){[this.front,this.back]=[this.back,this.front];this.probe.renderTarget=this.back;car.traverse(o=>{if(o instanceof T.Mesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof T.MeshStandardMaterial&&(this.materials.has(m)||m.roughness<.8)){if(!this.materials.has(m)){this.materials.set(m,{map:m.envMap,intensity:m.envMapIntensity});m.needsUpdate=true;}m.envMap=this.front.texture;m.envMapIntensity=.45;}});this.updates++;this.lastCycleMs=this.cycleMs;this.cycleMs=0;}
+ async warm(renderer:T.WebGLRenderer,scene:T.Scene,car:T.Object3D){const visible=car.visible,previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel();car.visible=false;try{this.probe.position.copy(car.getWorldPosition(this.pos));this.probe.position.y+=.5;this.probe.updateMatrixWorld(true);renderer.setRenderTarget(this.back,0);for(const camera of this.probe.children)if(camera instanceof T.Camera)await renderer.compileAsync(scene,camera);const start=performance.now();this.probe.update(renderer,scene);this.cycleMs=performance.now()-start;this.lastCaptureMs=this.cycleMs;this.facesRendered+=6;this.last.copy(this.pos);this.schedule.reset();this.publish(car);}finally{renderer.setRenderTarget(previous,face,mip);car.visible=visible;}}
  update(renderer:T.WebGLRenderer,scene:T.Scene,car:T.Object3D,dt:number){
- this.elapsed+=dt;car.getWorldPosition(this.pos);if(this.elapsed<.75||(this.elapsed<3&&this.last.distanceTo(this.pos)<8))return;this.elapsed=0;this.last.copy(this.pos);
- car.traverse(o=>{if(o instanceof T.Mesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(m instanceof T.MeshStandardMaterial&&!this.materials.has(m)&&m.roughness<.8){this.materials.set(m,m.envMap);m.envMap=this.target.texture;m.envMapIntensity=.45;m.needsUpdate=true;}});
- car.getWorldPosition(this.pos);this.probe.position.copy(this.pos);this.probe.position.y+=.5;
- const start=performance.now();const visible=car.visible;car.visible=false;try{this.probe.update(renderer,scene);this.updates++;this.facesRendered+=6;}finally{car.visible=visible;this.lastCaptureMs=performance.now()-start;this.lastCycleMs=this.lastCaptureMs;}
+ car.getWorldPosition(this.pos);const face=this.schedule.next(dt,this.last.distanceTo(this.pos));if(face<0)return;
+ if(face===0){this.last.copy(this.pos);this.probe.position.copy(this.pos);this.probe.position.y+=.5;this.probe.updateMatrixWorld(true);}
+ const start=performance.now(),visible=car.visible,previous=renderer.getRenderTarget(),previousFace=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),xr=renderer.xr.enabled,generate=this.back.texture.generateMipmaps;
+ car.visible=false;try{renderer.xr.enabled=false;this.back.texture.generateMipmaps=face===5;renderer.setRenderTarget(this.back,face);renderer.render(scene,this.probe.children[face] as T.Camera);this.facesRendered++;}finally{renderer.setRenderTarget(previous,previousFace,mip);renderer.xr.enabled=xr;this.back.texture.generateMipmaps=generate;car.visible=visible;this.lastCaptureMs=performance.now()-start;this.cycleMs+=this.lastCaptureMs;}
+ if(face===5){this.back.texture.needsPMREMUpdate=true;this.publish(car);}
  }
- dispose(){for(const [m,map] of this.materials){m.envMap=map;m.needsUpdate=true;}this.materials.clear();this.target.dispose();}
+ dispose(){for(const [m,original] of this.materials){m.envMap=original.map;m.envMapIntensity=original.intensity;m.needsUpdate=true;}this.materials.clear();this.front.dispose();this.back.dispose();}
 }
