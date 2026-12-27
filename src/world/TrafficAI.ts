@@ -9,9 +9,9 @@ export function driveTraffic(c:TrafficDriver,length:number,width:number,obstacle
  dt=clamp(dt,0,.1);c.cooldown=Math.max(0,c.cooldown-dt);c.contactTime=Math.max(0,(c.contactTime??0)-dt);
  const occupies=(b:TrafficObstacle,o:number)=>Math.abs(b.o-o)<(width+b.width)/2+.35||Math.abs(b.o+(b.lateralSpeed??0)*1.5-o)<(width+b.width)/2+.35||(b.target!==undefined&&Math.abs(b.target-o)<(width+b.width)/2+.35);
  const gap=(b:TrafficObstacle)=>b.s-c.s-(length+b.length)/2;
- const front=(o:number)=>{let nearest:TrafficObstacle|undefined;for(const b of obstacles)if(b.s>=c.s&&occupies(b,o)&&(!nearest||b.s<nearest.s))nearest=b;return nearest;};
+ const front=(o:number)=>{let nearest:TrafficObstacle|undefined;for(const b of obstacles)if(b.s>=c.s&&(!nearest||b.s<nearest.s)&&occupies(b,o))nearest=b;return nearest;};
  let checkedLanes=0,safeLanes=0;
- const safe=(lane:number)=>{const bit=1<<lane;if(checkedLanes&bit)return !!(safeLanes&bit);const o=LANES[lane];const result=obstacles.every(b=>{if(!occupies(b,o))return true;const d=b.s-c.s,half=(length+b.length)/2;return d>=0?d-half>Math.max(9,c.speed*1.1+(c.speed-b.speed)*2): -d-half>Math.max(8,b.speed*.9+(b.speed-c.speed)*2);});checkedLanes|=bit;if(result)safeLanes|=bit;return result;};
+ const safe=(lane:number)=>{const bit=1<<lane;if(checkedLanes&bit)return !!(safeLanes&bit);const o=LANES[lane];const result=obstacles.every(b=>{const d=b.s-c.s,half=(length+b.length)/2;const separated=d>=0?d-half>Math.max(9,c.speed*1.1+(c.speed-b.speed)*2): -d-half>Math.max(8,b.speed*.9+(b.speed-c.speed)*2);return separated||!occupies(b,o);});checkedLanes|=bit;if(result)safeLanes|=bit;return result;};
  const initialTarget=c.target;const lead=front(c.o),targetLead=c.o===LANES[c.target]?lead:front(LANES[c.target]);
  const hazard=lead&&gap(lead)<Math.max(18,c.speed*2.2+Math.max(0,c.speed-lead.speed)*2);
  const changing=c.target!==c.lane;
@@ -32,7 +32,7 @@ export function driveTraffic(c:TrafficDriver,length:number,width:number,obstacle
   if(!b)continue;const g=gap(b),safeGap=3+c.speed*1.3;
   desired=Math.min(desired,Math.max(0,b.speed+(g-safeGap)*.55),Math.sqrt(Math.max(0,2*7*Math.max(0,g-2)+Math.max(0,b.speed)**2)));
  }
- const emergency=obstacles.some(b=>occupies(b,c.o)&&b.s>=c.s&&gap(b)<Math.max(3,(c.speed-b.speed)*.8));
+ const emergency=obstacles.some(b=>b.s>=c.s&&gap(b)<Math.max(3,(c.speed-b.speed)*.8)&&occupies(b,c.o));
  if(emergency&&lead)desired=Math.min(desired,Math.max(0,lead.speed));
  const old=c.speed;const wanted=clamp((desired-c.speed)*1.8,-(emergency?9:4.5),2);c.acceleration=(c.acceleration??0)+clamp(wanted-(c.acceleration??0),-12*dt,8*dt);c.speed=Math.max(0,c.speed+c.acceleration*dt);
  if(c.target===c.lane)c.mode=desired<c.desired-1?(desired<c.speed-2?'BRAKE':'FOLLOW'):'CRUISE';

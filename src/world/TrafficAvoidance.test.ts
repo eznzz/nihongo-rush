@@ -6,3 +6,5 @@ it('does not immediately restart an aborted maneuver',()=>{const c=driver();c.ta
 it('does not move sideways from rest behind a blocked lane',()=>{const c=driver();c.speed=0;c.target=0;driveTraffic(c,4,2,[{s:4,o:LANES[1],speed:0,length:4,width:2}],.05);expect(c.o).toBe(LANES[1]);});
 
 it('rechecks lane safety on each driver step when an obstacle appears',()=>{const c=driver();c.target=0;c.o=LANES[1]+(LANES[0]-LANES[1])*.1;driveTraffic(c,4,2,[],.05);expect(c.target).toBe(0);driveTraffic(c,4,2,[{s:c.s,o:LANES[0],speed:c.speed,length:4,width:2}],.05);expect(c.target).toBe(1);});
+
+it('does not ignore a fast approaching rear vehicle during avoidance',()=>{const c=driver();driveTraffic(c,4,2,[{s:12,o:LANES[1],speed:0,length:4,width:2},{s:-60,o:LANES[0],speed:45,length:4,width:2},{s:0,o:LANES[2],speed:20,length:4,width:2}],.05);expect(c.target).toBe(1);});
