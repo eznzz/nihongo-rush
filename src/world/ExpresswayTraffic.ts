@@ -1,3 +1,4 @@
+import {trafficSteer} from './TrafficMotion';
 import {prepareTrafficWheels,animateTrafficWheels} from './TrafficWheels';
 import * as T from 'three';
 import {trafficLod} from './TrafficLod';
@@ -85,7 +86,7 @@ export class ExpresswayTraffic{
    if(!c.model&&Math.abs(c.s-s)<=240&&others.some(b=>Math.abs(b.s-c.s)<(b.length+d.length)/2+4&&Math.abs(b.o-c.o)<(b.width+d.width)/2+.4)){c.s+=c.speed*Math.min(.1,Math.max(0,dt));continue;}
    const previousS=c.s,previousO=c.o;c.planIn=(c.planIn??0)-Math.min(.1,Math.max(0,dt));const plan=c.planIn<=0;if(plan)c.planIn+=.1;driveTraffic(c,d.length,d.width,others,dt,plan);c.o=Math.max(-HALF_WIDTH+d.width/2,Math.min(HALF_WIDTH-d.width/2,c.o));
    c.wheelDistance=(c.wheelDistance??0)+Math.hypot(c.s-previousS,c.o-previousO);if(Math.abs(c.s-s)<=240)this.attach(c);
-   if(c.model){c.impactRate=((c.impactRate??0)-(c.impactYaw??0)*5*dt)*Math.exp(-3*dt);c.impactYaw=Math.max(-.65,Math.min(.65,(c.impactYaw??0)+c.impactRate*dt));if((c.lod??3)<3)animateTrafficWheels(c.model,c.wheelDistance??0,Math.max(-.25,Math.min(.25,Math.atan2(c.o-previousO,Math.max(.01,c.s-previousS)))));}
+   if(c.model){c.impactRate=((c.impactRate??0)-(c.impactYaw??0)*5*dt)*Math.exp(-3*dt);c.impactYaw=Math.max(-.65,Math.min(.65,(c.impactYaw??0)+c.impactRate*dt));if((c.lod??3)<3)animateTrafficWheels(c.model,c.wheelDistance??0,trafficSteer(trafficPose(c.s-2,c.lane,c.o).yaw,trafficPose(c.s+2,c.lane,c.o).yaw,4,d.length*.6,c.speed,c.lateralVelocity??0));}
   }
   this.collideFleet();for(const c of this.slots)if(c.model){const p=trafficPose(c.s,c.lane,c.o,c.o+(c.lateralVelocity??0)/Math.max(1,c.speed));c.model.position.set(p.x,p.y,p.z);c.model.rotation.y=p.yaw+(c.impactYaw??0);}
   this.updateLights();this.collectRetired();
