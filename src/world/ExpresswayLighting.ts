@@ -14,7 +14,7 @@ export const LIGHT_FADE_IN=.6,LIGHT_FADE_OUT=.35;
 export function advanceLightGain(gain:number,dt:number,active:boolean){return T.MathUtils.clamp(gain+Math.max(0,dt)*(active?1/LIGHT_FADE_IN:-1/LIGHT_FADE_OUT),0,1);}
 export class ExpresswayLighting{
  private slots=new WeakMap<T.PointLight,{key:string;gain:number}>();private lastUpdate=0;private lastS=NaN;
- private candidateKey='';private candidates:{s:number;side:number;inside:boolean;offset:number;height:number;distance:number}[]=[];
+ private candidateKey='';private candidates:{s:number;side:number;inside:boolean;offset:number;height:number;distance:number;key:string;rank:number;position:ReturnType<typeof point>}[]=[];
  private color=new T.Color();private ambient=new T.Color();
  update(s:number,lights:T.PointLight[],hemisphere:T.HemisphereLight,cinematic=false,v14=false,forward=0,continuous=true){
  const boundary=Math.round(s/CHUNK)*CHUNK,a=profiles[zone(boundary-1)],b=profiles[zone(boundary+1)],t=T.MathUtils.smoothstep(s,boundary-60,boundary+60);
@@ -30,10 +30,10 @@ export class ExpresswayLighting{
  if(key!==this.candidateKey){this.candidateKey=key;candidates.length=0;
  for(let id=first;id<=last;id++){
  const inside=zone(id*CHUNK+1)===2,underpass=isUnderpassChunk(id)&& (typeof location==='undefined'||new URLSearchParams(location.search).get('roadDetail')!=='0'),modern=inside&&(typeof location==='undefined'||new URLSearchParams(location.search).get('tunnelV2')!=='0'),count=modern?CHUNK/TUNNEL_FIXTURE_SPACING:inside?10:underpass?CHUNK/UNDERPASS_FIXTURE_SPACING:4;
- for(let j=0;j<count;j++){const at=id*CHUNK+(j+.5)*CHUNK/count;for(const side of [-1,1])candidates.push({s:at,side,inside,offset:modern?TUNNEL_FIXTURE_OFFSET:inside?4.7:underpass?UNDERPASS_FIXTURE_OFFSET:6.25,height:modern?TUNNEL_FIXTURE_HEIGHT-.05:inside?5.5:underpass?UNDERPASS_FIXTURE_HEIGHT-.07:8,distance:0});}
+ for(let j=0;j<count;j++){const at=id*CHUNK+(j+.5)*CHUNK/count;for(const side of [-1,1]){const offset=modern?TUNNEL_FIXTURE_OFFSET:inside?4.7:underpass?UNDERPASS_FIXTURE_OFFSET:6.25;candidates.push({s:at,side,inside,offset,height:modern?TUNNEL_FIXTURE_HEIGHT-.05:inside?5.5:underpass?UNDERPASS_FIXTURE_HEIGHT-.07:8,distance:0,key:at+':'+side,rank:0,position:point(at,side*offset)});}}
  }}
- for(const c of candidates)c.distance=Math.hypot(c.s-s,c.offset);
- candidates.sort((a,b)=>(a.distance-(continuous?(forward< -1?-1:1)*(a.s-s)*.48:0))-(b.distance-(continuous?(forward< -1?-1:1)*(b.s-s)*.48:0)));
+ for(const c of candidates){c.distance=Math.hypot(c.s-s,c.offset);c.rank=c.distance-(continuous?direction*(c.s-s)*.48:0);}
+ candidates.sort((a,b)=>a.rank-b.rank);
  // Keep local slots and reserve one third of the bank for forward pairs.
  const covered=zone(s)===1||zone(s)===2,step=covered?16:40;
  let targets=candidates.slice(0,lights.length);
@@ -47,7 +47,7 @@ export class ExpresswayLighting{
  }
  const now=performance.now(),dt=Math.min(.1,Math.max(0,(now-this.lastUpdate)/1000)),reset=!Number.isFinite(this.lastS)||Math.abs(s-this.lastS)>100;
  this.lastUpdate=now;this.lastS=s;
- const identity=(c:typeof candidates[number])=>c.s+':'+c.side;
+ const identity=(c:typeof candidates[number])=>c.key;
  if(reset)for(const l of lights){this.slots.delete(l);l.intensity=0;}
  const remaining=targets.filter(c=>!lights.some(l=>this.slots.get(l)?.key===identity(c)));
  for(const l of lights){
@@ -57,7 +57,7 @@ export class ExpresswayLighting{
   if(!c){l.intensity=0;this.slots.delete(l);continue;}
   if(!slot||slot.key!==identity(c)){slot={key:identity(c),gain:reset?1:0};this.slots.set(l,slot);}
   slot.gain=advanceLightGain(slot.gain,dt,true);
-  const p=point(c.s,c.side*c.offset);l.position.set(p.x,p.y+c.height,p.z);
+  const p=c.position;l.position.set(p.x,p.y+c.height,p.z);
   const profile=profiles[zone(c.s)];l.color.copy(continuous?profile.lightColor:this.color);l.distance=continuous?(c.inside?100:64):48;
   l.intensity=slot.gain*(continuous?profile.intensity:mix(a.intensity,b.intensity))*(v14?.8:cinematic?1:1)*(1-T.MathUtils.smoothstep(c.distance,(continuous?(c.inside?65:42):32)*LIGHT_ACTIVATION_SCALE,(continuous?(c.inside?110:80):64)*LIGHT_ACTIVATION_SCALE));
  }
