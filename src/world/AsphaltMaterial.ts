@@ -1,11 +1,12 @@
 import * as T from 'three';
 import {TRACK_WIDTH,TRACK_LENGTH} from './TrackSurface';
+export const ASPHALT_ATLAS_SIZE=1024;
 export function asphaltMaterial(photographic=false){
- const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=2048;const c=canvas.getContext('2d')!;
+ const canvas=document.createElement('canvas');canvas.width=ASPHALT_ATLAS_SIZE;canvas.height=ASPHALT_ATLAS_SIZE;const c=canvas.getContext('2d')!;
  let seed=123456;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- const image=c.createImageData(2048,2048);
+ const image=c.createImageData(ASPHALT_ATLAS_SIZE,ASPHALT_ATLAS_SIZE);
  for(let i=0;i<image.data.length;i+=4){const v=48+rnd()*24;image.data.set([v,v+2,v+3,255],i);}if(!photographic)c.putImageData(image,0,0);
- c.save();c.scale(2048/TRACK_WIDTH,2048/TRACK_LENGTH);c.translate(TRACK_WIDTH/2,TRACK_LENGTH/2);
+ c.save();c.scale(ASPHALT_ATLAS_SIZE/TRACK_WIDTH,ASPHALT_ATLAS_SIZE/TRACK_LENGTH);c.translate(TRACK_WIDTH/2,TRACK_LENGTH/2);
  c.lineCap='round';c.lineJoin='round';
  for(let i=0;i<160;i++){const x=rnd()*100-50,z=rnd()*160-80;c.strokeStyle='rgba(12,13,15,.35)';c.lineWidth=.025+rnd()*.07;c.beginPath();c.moveTo(x,z);for(let j=1;j<6;j++)c.lineTo(x+j*.4,z+(rnd()-.5)*1.5);c.stroke();}
  for(let i=0;i<45;i++){const x=rnd()*76-38,z=rnd()*130-65,r=5+rnd()*19,a=rnd()*6.28;for(const offset of [0,1.45]){c.strokeStyle='rgba(9,10,12,.48)';c.lineWidth=.24;c.beginPath();c.arc(x,z,r+offset,a,a+.5+rnd()*1.8);c.stroke();}}
