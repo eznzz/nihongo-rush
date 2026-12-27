@@ -621,3 +621,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - PERF-TEX-01 IMPLEMENT: hard 1024 px maximum on either texture axis in all graphics tiers. Build-stage public raster/GLB resize with geometry digest verification; HDR/EXR and embedded KTX2 oversize rejection. Environment fallback requests 1k. Original repository binary assets are not yet rewritten; deployment output is capped if build passes. CI and visual acceptance pending.
 
 - PERF-TEX-02 IMPLEMENT: one-shot source migration workflow runs texture cap on clean checkout, tests, and commits only tracked public asset changes with non-force push. Source migration not verified until workflow succeeds; GitHub token push does not automatically trigger normal CI, so subsequent explicit validation is required.
+
+- PERF-TEX-03 VERIFY: source migration workflow 52052244095 succeeded; checked 1060 textures, resized 16, committed tracked public assets at 53c252e83ab299623a66860d388be969ec3b014f. Migration npm test passed. Trigger fresh CI/Alpha on migrated source via this documentation commit. Visual acceptance and generated build audit pending.
