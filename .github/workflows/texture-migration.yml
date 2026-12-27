@@ -1,0 +1,33 @@
+name: Texture source migration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/texture-migration.yml']
+permissions:
+  contents: write
+concurrency:
+  group: texture-source-migration
+  cancel-in-progress: false
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run assets:texture-limit
+      - run: npm test
+      - name: Commit only tracked source assets
+        run: |
+          git add -u -- public
+          if git diff --cached --quiet; then
+            echo "All tracked public textures already comply"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "perf(assets): migrate source textures to maximum 1024"
+          git push origin HEAD:main
