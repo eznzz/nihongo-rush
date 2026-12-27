@@ -645,3 +645,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - PERF-07C: PERF-07A CI 52105393425 passed; Alpha and PERF-07B pending at inspection. Audit confirms traffic LOD and particle density wiring. Fix high alias texture profile and low expressway adaptive floor from .65 to .5; fixedScale remains explicit opt-out. Actual GPU and visual acceptance pending.
 
 - PERF-TEX-03 / PERF-07D: add non-mutating source texture ceiling check to CI before build, including standalone KTX2 dimensions. PERF-07B CI 52105566710 passed (Alpha cancelled); PERF-07C CI 52105665564 passed, Alpha running at inspection. New check pending CI. No GPU measurements yet.
+
+- PERF-08A IMPLEMENT: city proxy streaming range Low 2 behind/4 ahead, Medium/High original 3/5; compact beacon geometry Low/Medium, omit decorative city halo batches Low only. Preserve building placement, signs, beacon cores, road and vehicle optics. PERF-TEX-03 CI 52105864301 passed, Alpha running. New CI, skyline pop-in and GPU measurements pending.
