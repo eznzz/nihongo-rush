@@ -4,7 +4,10 @@ Use the same Alpha build, browser, GPU, viewport, car, route, traffic setting an
 
 Run `node scripts/compare-performance.mjs low.log eco.log full.log`. First interval of each file is discarded as warmup. FPS is weighted by measured seconds. P95 and 1% low are worst interval values, not pooled percentiles. Calls and triangles are interval-end samples, not frame averages. Record GPU pass data from the original logs separately. Random traffic and driving differences remain confounders; repeat and report spread. No FPS result until actual browser runs are collected.
 
-Each log must contain a single preset. The comparator rejects mixed presets, incompatible viewport/settings and invalid measured rows. NPR LOD2 retains 7357 triangles pending visual review; do not treat 6000 as a hard cap.
+Each log must contain a single preset. The comparator rejects mixed presets, incompatible viewport/settings and invalid measured rows. NPR is exempt from geometry simplification; do not treat 6000 as a hard cap for NPR.
 
 ### Long-run resource stability
 Use the same preset and route for at least 15 minutes after warmup. Record existing Wangan benchmark texture, geometry, program and city chunk counts every interval. Compare repeated visits to the same road section, not unrelated tunnel/open sections. Counts are resource objects, not VRAM bytes; persistent growth warrants investigation, but initial shader compilation and rolling cache growth are expected. Preserve BFCache on pagehide with persisted=true.
+
+### Before/after optimization series
+Compare baseline e01cbf0's parent (f184132 or the actual recorded pre-series revision) and optimized fcb3235 using identical settings. Name logs `baseline__full-1.log` and `optimized__full-1.log` (repeat 2 and 3). Run `node scripts/compare-performance.mjs --by-build baseline__full-1.log optimized__full-1.log` with all repetitions. Build labels are supplied by filenames, not independently verified. Keep at least 60 measured seconds per run; record actual revision, hardware and route separately. No browser measurements have been collected in this package.
