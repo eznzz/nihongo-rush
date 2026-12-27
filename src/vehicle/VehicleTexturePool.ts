@@ -3,7 +3,8 @@ import * as T from 'three';
 export class VehicleTexturePool{
  private entries=new Map<string,T.Texture>();
  private keys=new WeakMap<T.Texture,Promise<string|null>>();
- private async key(t:T.Texture):Promise<string|null>{
+ private sourceKeys=new WeakMap<T.Source,Promise<string|null>>();
+ private async pixelKey(t:T.Texture):Promise<string|null>{
   const im=t.image;
   if(!im?.width||!im?.height||!globalThis.crypto?.subtle||t.isRenderTargetTexture||t instanceof T.CompressedTexture)return null;
   try{
@@ -12,8 +13,14 @@ export class VehicleTexturePool{
    ctx.drawImage(im,0,0);
    const hash=await crypto.subtle.digest('SHA-256',ctx.getImageData(0,0,c.width,c.height).data);
    const digest=Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
-   return JSON.stringify([digest,im.width,im.height,t.colorSpace,t.mapping,t.channel,t.wrapS,t.wrapT,t.magFilter,t.minFilter,t.anisotropy,t.flipY,t.premultiplyAlpha,t.generateMipmaps,t.unpackAlignment,t.format,t.type,t.offset.toArray(),t.repeat.toArray(),t.center.toArray(),t.rotation,t.matrixAutoUpdate,t.matrix.elements]);
+   return JSON.stringify([digest,im.width,im.height]);
   }catch{return null;}
+ }
+ private async key(t:T.Texture):Promise<string|null>{
+  if(t.isRenderTargetTexture||t instanceof T.CompressedTexture)return null;
+  let pending=this.sourceKeys.get(t.source);if(!pending){pending=this.pixelKey(t);this.sourceKeys.set(t.source,pending);}
+  const pixels=await pending;if(!pixels)return null;
+  return JSON.stringify([pixels,t.colorSpace,t.mapping,t.channel,t.wrapS,t.wrapT,t.magFilter,t.minFilter,t.anisotropy,t.flipY,t.premultiplyAlpha,t.generateMipmaps,t.unpackAlignment,t.format,t.type,t.offset.toArray(),t.repeat.toArray(),t.center.toArray(),t.rotation,t.matrixAutoUpdate,t.matrix.elements]);
  }
  async share(root:T.Object3D){
   const materials=new Set<T.Material>();
