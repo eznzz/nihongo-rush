@@ -153,3 +153,6 @@ FRONT-19 CI/Alpha passed. Move mask binding after both beam origins are establis
 
 ## FLEET-FRONT-21 — bilateral mask regression test
 FRONT-20 source fleet audit confirmed custom S15/R34 controlled emission, but legacy S15 synthetic test expected black emissive color. Assert actual radial shader injection, both beam-center uniforms and intensity switching instead. This checks shader source construction, not GPU compilation. Runtime unchanged; CI pending.
+
+## FLEET-FRONT-22 — qualify final four models
+FRONT-21 CI/Alpha passed. Candidate shortlist from source geometry: Z432 Object_53 Vehicle_Exterior_mm_lights (3,223 vertices); S13 Object_184 Headlight_G_IN.001 and Object_244 Headlight_G (UV ranges atypical; do not promote automatically); stock R34 Object_41 LightA (10,164 vertices, broad UV). Nearby engine, body, window and trim meshes are false positives. Add a conservative report for bilateral proximity, mesh vertex count and sane UV extents. Abarth remains unqualified. No runtime emission change until candidate identity is verified. CI pending.
