@@ -10,7 +10,8 @@ export function driveTraffic(c:TrafficDriver,length:number,width:number,obstacle
  const occupies=(b:TrafficObstacle,o:number)=>Math.abs(b.o-o)<(width+b.width)/2+.35||Math.abs(b.o+(b.lateralSpeed??0)*1.5-o)<(width+b.width)/2+.35||(b.target!==undefined&&Math.abs(b.target-o)<(width+b.width)/2+.35);
  const gap=(b:TrafficObstacle)=>b.s-c.s-(length+b.length)/2;
  const front=(o:number)=>{let nearest:TrafficObstacle|undefined;for(const b of obstacles)if(b.s>=c.s&&occupies(b,o)&&(!nearest||b.s<nearest.s))nearest=b;return nearest;};
- const safe=(lane:number)=>{const o=LANES[lane];return obstacles.every(b=>{if(!occupies(b,o))return true;const d=b.s-c.s,half=(length+b.length)/2;return d>=0?d-half>Math.max(9,c.speed*1.1+(c.speed-b.speed)*2): -d-half>Math.max(8,b.speed*.9+(b.speed-c.speed)*2);});};
+ let checkedLanes=0,safeLanes=0;
+ const safe=(lane:number)=>{const bit=1<<lane;if(checkedLanes&bit)return !!(safeLanes&bit);const o=LANES[lane];const result=obstacles.every(b=>{if(!occupies(b,o))return true;const d=b.s-c.s,half=(length+b.length)/2;return d>=0?d-half>Math.max(9,c.speed*1.1+(c.speed-b.speed)*2): -d-half>Math.max(8,b.speed*.9+(b.speed-c.speed)*2);});checkedLanes|=bit;if(result)safeLanes|=bit;return result;};
  const initialTarget=c.target;const lead=front(c.o),targetLead=c.o===LANES[c.target]?lead:front(LANES[c.target]);
  const hazard=lead&&gap(lead)<Math.max(18,c.speed*2.2+Math.max(0,c.speed-lead.speed)*2);
  const changing=c.target!==c.lane;
@@ -26,7 +27,8 @@ export function driveTraffic(c:TrafficDriver,length:number,width:number,obstacle
  }
  let desired=c.desired;
  if(c.target!==c.lane&&!safe(c.target))desired=Math.min(desired,Math.max(0,c.speed-3));
- for(const b of [lead,targetLead,c.target===initialTarget?targetLead:front(LANES[c.target])]){
+ const finalLead=c.target===initialTarget?targetLead:front(LANES[c.target]);
+ for(const b of [lead,targetLead===lead?undefined:targetLead,finalLead===lead||finalLead===targetLead?undefined:finalLead]){
   if(!b)continue;const g=gap(b),safeGap=3+c.speed*1.3;
   desired=Math.min(desired,Math.max(0,b.speed+(g-safeGap)*.55),Math.sqrt(Math.max(0,2*7*Math.max(0,g-2)+Math.max(0,b.speed)**2)));
  }

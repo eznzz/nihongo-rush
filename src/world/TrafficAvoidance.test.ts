@@ -4,3 +4,5 @@ const driver=():TrafficDriver=>({s:0,o:LANES[1],lane:1,target:1,speed:20,desired
 it('brakes instead of selecting occupied adjacent lanes',()=>{const c=driver();const obstacles=[{s:12,o:LANES[1],speed:0,length:4,width:2},...([0,2].map(l=>({s:0,o:LANES[l],speed:20,length:4,width:2})))];for(let i=0;i<10;i++)driveTraffic(c,4,2,obstacles,.05);expect(c.target).toBe(1);expect(c.speed).toBeLessThan(20);});
 it('does not immediately restart an aborted maneuver',()=>{const c=driver();c.target=0;c.o=LANES[1]+(LANES[0]-LANES[1])*.1;driveTraffic(c,4,2,[{s:0,o:LANES[0],speed:20,length:4,width:2}],.05);expect(c.target).toBe(1);expect(c.cooldown).toBeGreaterThan(2);});
 it('does not move sideways from rest behind a blocked lane',()=>{const c=driver();c.speed=0;c.target=0;driveTraffic(c,4,2,[{s:4,o:LANES[1],speed:0,length:4,width:2}],.05);expect(c.o).toBe(LANES[1]);});
+
+it('rechecks lane safety on each driver step when an obstacle appears',()=>{const c=driver();c.target=0;c.o=LANES[1]+(LANES[0]-LANES[1])*.1;driveTraffic(c,4,2,[],.05);expect(c.target).toBe(0);driveTraffic(c,4,2,[{s:c.s,o:LANES[0],speed:c.speed,length:4,width:2}],.05);expect(c.target).toBe(1);});
