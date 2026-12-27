@@ -715,3 +715,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - PERF-MEMORY-01 VERIFY: 26eebbf CI 52173577318 passed; Alpha 52173577314 in progress at check. Apply existing 24-variant soft cache limit after warmup and fleet updates, not only on fresh attachments. Protect active and pooled variants; retire only existing paint-owned materials, preserve shared geometry/textures. Long-run resource counts and CI pending; no measured VRAM savings claimed.
 
 - PERF-BENCHMARK-01 IMPLEMENT: fcb3235 CI 52173774731 and Alpha 52173774705 succeeded; 26eebbf Alpha 52173577314 succeeded. Extend comparator to group logs by explicit build label and preset, document before/after protocol. Actual FPS, visual regression and long-run memory verification remain OPEN pending real browser logs. No measured improvement claimed.
+
+- PERF-BENCHMARK-02 IMPLEMENT: CI 52174702060 passed for f0f6b37; Alpha 52174702129 still building at check. Added comparator validation requiring distinct baseline/optimized labels and tests for per-build grouping. Runtime browser measurements still pending; benchmark harness correctness now has targeted tests.
