@@ -3,13 +3,14 @@ import type {VehiclePhysics} from '../physics/VehiclePhysics';
 import {wheelMounts} from '../vehicle/VehicleSpec';
 import {sampleTrack} from '../world/TrackSurface';
 export class WaterSpray {
- private readonly count=384;
- private readonly positions=new Float32Array(this.count*3);
- private readonly life=new Float32Array(this.count);
- private readonly velocity=new Float32Array(this.count*3);
+ private readonly count:number;
+ private readonly positions:Float32Array;
+ private readonly life:Float32Array;
+ private readonly velocity:Float32Array;
  private cursor=0;private carry=0;
  readonly points:T.Points;
- constructor(){
+ constructor(private readonly density=1){
+  this.count=Math.max(1,Math.round(384*density));this.positions=new Float32Array(this.count*3);this.life=new Float32Array(this.count);this.velocity=new Float32Array(this.count*3);
   this.positions.fill(-1000);
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(this.positions,3).setUsage(T.DynamicDrawUsage));
   this.points=new T.Points(g,new T.PointsMaterial({color:0xc2d0d5,size:.12,transparent:true,opacity:.23,depthWrite:false}));this.points.frustumCulled=false;
@@ -21,7 +22,7 @@ export class WaterSpray {
    this.velocity[k+1]-=4*dt;for(let a=0;a<3;a++)this.positions[k+a]+=this.velocity[k+a]*dt;
    if(this.positions[k+1]<0){this.life[i]=0;this.positions[k+1]=-1000;}
   }
-  this.carry+=enabled?Math.min(100,speed*5)*dt:0;
+  this.carry+=enabled?Math.min(100,speed*5)*this.density*dt:0;
   while(this.carry>=1){this.carry--;for(const m of wheelMounts()){
    const x=q.x+c*m.x+n*m.z,z=q.z-n*m.x+c*m.z,s=sampleTrack(x,z);
    if(s.wetness<.6||speed<2)continue;

@@ -19,7 +19,7 @@ export class TireEffects {
  private edges=new Map<WheelId,{left:number[];right:number[]}>();
  private localSmoke=new T.Vector3();private inverse=new T.Matrix4();private bodyBounds=new T.Box3();
  private widths=new Map<WheelId,number>();
- private readonly pool=420;
+ 
  private particles:{sprite:T.Sprite;life:number;age:number;vx:number;vz:number;size:number}[]=[];
  private carry=new Map<WheelId,number>();
  private texture:T.CanvasTexture;
@@ -29,7 +29,7 @@ export class TireEffects {
   for(const seg of run.segments){if(this.owners.get(seg.slot)!==seg)continue;const a=seg.a*T.MathUtils.smoothstep(run.distance-seg.start,0,.85),b=seg.b*T.MathUtils.smoothstep(run.distance-seg.end,0,.85);this.markAlpha.set([a,a,b,a,b,b],seg.slot*6);}
   this.marks.getAttribute('markAlpha').needsUpdate=true;this.runs.delete(id);
  }
- constructor(){
+ constructor(private readonly density=1){
   this.marks.setAttribute('position',new T.BufferAttribute(this.vertices,3).setUsage(T.DynamicDrawUsage));this.marks.setAttribute('uv',new T.BufferAttribute(this.markUV,2).setUsage(T.DynamicDrawUsage));this.marks.setAttribute('markAlpha',new T.BufferAttribute(this.markAlpha,1).setUsage(T.DynamicDrawUsage));this.marks.setDrawRange(0,0);
   this.markMesh=new T.Mesh(this.marks,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,vertexShader:`attribute float markAlpha;varying float vAlpha;varying vec2 vMark;void main(){vAlpha=markAlpha;vMark=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying float vAlpha;varying vec2 vMark;void main(){float edge=smoothstep(0.,.13,vMark.x)*smoothstep(0.,.13,1.-vMark.x);float grain=fract(sin(dot(floor(vMark*vec2(36.,85.)),vec2(12.9898,78.233)))*43758.5453);float tread=.86+.14*smoothstep(.15,.45,fract(vMark.x*5.));gl_FragColor=vec4(vec3(.012,.012,.013),vAlpha*edge*tread*(.83+.17*grain));
  #include <tonemapping_fragment>
@@ -38,7 +38,7 @@ export class TireEffects {
   const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d')!;
   for(let i=0;i<36;i++){const a=i*2.39996,r=30*Math.sqrt(i/36),x=64+Math.cos(a)*r,y=64+Math.sin(a)*r,rad=22+10*Math.sin(i*1.7);const g=ctx.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,'rgba(255,255,255,0.19)');g.addColorStop(.55,'rgba(255,255,255,0.10)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,128,128);}
   this.texture=new T.CanvasTexture(canvas);
-  for(let i=0;i<this.pool;i++){const sprite=new T.Sprite(new T.SpriteMaterial({map:this.texture,color:0xc9c9c7,transparent:true,opacity:0,depthWrite:false}));sprite.visible=false;this.root.add(sprite);this.particles.push({sprite,life:0,age:0,vx:0,vz:0,size:0});}
+  for(let i=0;i<Math.max(1,Math.round(420*this.density));i++){const sprite=new T.Sprite(new T.SpriteMaterial({map:this.texture,color:0xc9c9c7,transparent:true,opacity:0,depthWrite:false}));sprite.visible=false;this.root.add(sprite);this.particles.push({sprite,life:0,age:0,vx:0,vz:0,size:0});}
  }
  measure(rig:VehicleRig){
   rig.root.updateMatrixWorld(true);this.bodyBounds.setFromObject(rig.body);this.bodyBounds.applyMatrix4(new T.Matrix4().copy(rig.root.matrixWorld).invert());
@@ -75,7 +75,7 @@ export class TireEffects {
     }
    }else{this.finish(id);this.previous.delete(id);this.edges.delete(id);}
    const intensity=Math.max(drift&&id.startsWith('R')?clamp((Math.abs(w.slipAngle)-.15)*3+Math.abs(w.slip)*.6):0,burnout?clamp((w.slip-.12)*2)*clamp(w.load/1500):0);
-   let carry=(this.carry.get(id)??0)+intensity*65*dt;
+   let carry=(this.carry.get(id)??0)+intensity*65*this.density*dt;
    while(carry>=1){carry--;const p=this.particles.find(p=>p.life<=0);if(!p)break;p.life=2.2+Math.random()*1.3;p.age=0;p.size=.48+Math.random()*.38;const outward=new T.Vector3(id.endsWith('L')?-1:1,0,1.3).transformDirection(rig.root.matrixWorld);p.vx=q.vx*.12+outward.x*2.2+(Math.random()-.5)*.6;p.vz=q.vz*.12+outward.z*2.2+(Math.random()-.5)*.6;p.sprite.position.set(x+(Math.random()-.5)*width,y+.16,z+(Math.random()-.5)*width);p.sprite.material.rotation=Math.random()*6.28;p.sprite.material.opacity=0;p.sprite.scale.setScalar(p.size);p.sprite.visible=true;}
    this.carry.set(id,carry);
   }

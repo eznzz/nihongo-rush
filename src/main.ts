@@ -14,6 +14,7 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createNightReflection } from './rendering/NightReflection';
+import { effectsQuality } from './rendering/EffectsQuality';
 import { lightingQuality } from './rendering/LightingQuality';
 import { shadowQuality } from './rendering/ShadowQuality';
 import { graphicsProfile } from './rendering/GraphicsProfile';
@@ -55,6 +56,7 @@ const cacheReady=registerCache();
 const requestedProfile=new URLSearchParams(location.search).get('quality');
 const graphics=graphicsProfile(requestedProfile);
 const lighting=lightingQuality(requestedProfile);
+const effects=effectsQuality(requestedProfile);
 const textureProfile=requestedProfile==='low'||requestedProfile==='full'?requestedProfile:'eco';
 const originalModel=!calibrated||new URLSearchParams(location.search).get('model')!=='optimized';
 const useKtx2=!originalModel&&import.meta.env.PROD&&new URLSearchParams(location.search).get('textures')==='ktx2';
@@ -100,7 +102,7 @@ function fail(label:string){stage.textContent=label;status.classList.add('failed
 document.querySelector('#loading-retry')!.addEventListener('click',()=>location.reload());
 loading(5,'INITIALIZING ENGINE');
 async function boot(){
-  const scene=new T.Scene();const collisionFx=params.get('collisionFx')!=='0'?new CollisionEffects():null;if(collisionFx)scene.add(collisionFx.root);window.addEventListener('pagehide',e=>{if(!e.persisted)collisionFx?.dispose();});scene.background=nightSky(true);scene.backgroundIntensity=.86;scene.fog=new T.FogExp2(0x141517,params.get('map')==='expressway'?.0055:.003);
+  const scene=new T.Scene();const collisionFx=params.get('collisionFx')!=='0'?new CollisionEffects(effects.density):null;if(collisionFx)scene.add(collisionFx.root);window.addEventListener('pagehide',e=>{if(!e.persisted)collisionFx?.dispose();});scene.background=nightSky(true);scene.backgroundIntensity=.86;scene.fog=new T.FogExp2(0x141517,params.get('map')==='expressway'?.0055:.003);
   const camera=new T.PerspectiveCamera(55,1,0.1,300);
   const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1));
   const basisManager=new T.LoadingManager();basisManager.setURLModifier(url=>/basis_transcoder\.(js|wasm)$/.test(url)?url+'?v='+T.REVISION:url);
@@ -120,8 +122,8 @@ async function boot(){
   if(legacyReflections){const pmrem=new T.PMREMGenerator(renderer);const env=new RoomEnvironment();scene.environment=pmrem.fromScene(env).texture;scene.environmentIntensity=.22;env.dispose();pmrem.dispose();}
   else if(road){const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromEquirectangular(scene.background as T.Texture).texture;pmrem.dispose();scene.environmentIntensity=.55;}
   else {scene.environment=createNightReflection(renderer,scene).texture;scene.environmentIntensity=.55;}
-  const spray=new WaterSpray();scene.add(spray.points);
-  let cgHeight:number=vehicleSpec.cgHeight;const rig=new VehicleRig();scene.add(rig.root);const tireFx=params.get('tireFx')!=='0'?new TireEffects():null;if(tireFx)scene.add(tireFx.root);window.addEventListener('pagehide',e=>{if(!e.persisted)tireFx?.dispose();});const lights=new VehicleLights(rig.body,selected.id,v14);const liveReflection=expressway&&graphics.liveReflection&&params.get('liveReflection')==='1'&&renderer.extensions.has('EXT_color_buffer_float')?new LiveReflection():null;window.addEventListener('pagehide',e=>{if(!e.persisted)liveReflection?.dispose();});
+  const spray=new WaterSpray(effects.density);scene.add(spray.points);
+  let cgHeight:number=vehicleSpec.cgHeight;const rig=new VehicleRig();scene.add(rig.root);const tireFx=params.get('tireFx')!=='0'?new TireEffects(effects.density):null;if(tireFx)scene.add(tireFx.root);window.addEventListener('pagehide',e=>{if(!e.persisted)tireFx?.dispose();});const lights=new VehicleLights(rig.body,selected.id,v14);const liveReflection=expressway&&graphics.liveReflection&&params.get('liveReflection')==='1'&&renderer.extensions.has('EXT_color_buffer_float')?new LiveReflection():null;window.addEventListener('pagehide',e=>{if(!e.persisted)liveReflection?.dispose();});
   const geometryShadows=expressway&&params.get('geometryShadows')!=='0'?new GeometryShadows(params.get('contactShadowDebug')==='1',params.get('shadowOptimize')!=='0',shadowQuality(requestedProfile)):null;if(geometryShadows){scene.add(geometryShadows.mesh);geometryShadows.mesh.visible=params.get('contactShadows')!=='0';}
   const shadows=new ContactShadows(100,params.get('contactShadowDebug')==='1');scene.add(shadows.mesh);shadows.mesh.visible=!geometryShadows&&params.get('contactShadows')!=='0';
   const requestedCars=Number(new URLSearchParams(location.search).get('cars')??'4');
