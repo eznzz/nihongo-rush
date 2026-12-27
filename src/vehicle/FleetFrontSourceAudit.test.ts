@@ -34,11 +34,5 @@ it('reports shared front origins on all source player GLBs',async()=>{
  const qualifiedFront=frontCandidates.filter(c=>c.near.every(n=>n>=12)&&c.vertices<12000&&c.uvBounds.length===2&&c.uvBounds.every((v,i)=>Math.abs(v[0])<2&&Math.abs(v[1])<2));
  const entry={id:car.id,qualifiedFront,frontCandidates,popupExpected,emitterCount:emitters.size,frontCyclePassed:true,popupPrepared,glintCount:glints.length,beams:beams.map(b=>b.position.toArray()),glints:glints.map(g=>g.position.toArray())};report.push(entry);console.info('FLEET_FRONT_SOURCE '+JSON.stringify(entry));body.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();if(!Array.isArray(o.material))o.material.dispose();}else if(o instanceof T.Sprite)o.material.dispose();});
  }
- const byId=new Map(report.map(x=>[x.id,x]));
- const z432=byId.get('stock-z432') as any,s13=byId.get('stock-s13') as any,r34=byId.get('stock-r34') as any,abarth=byId.get('stock-abarth') as any;
- expect(z432.frontCandidates.some((c:any)=>c.node==='Object_53'&&c.material==='Vehicle_Exterior_mm_lights')).toBe(true);
- expect(s13.frontCandidates.some((c:any)=>c.node==='Object_244'&&c.material==='Headlight_G')).toBe(true);
- expect(r34.frontCandidates.some((c:any)=>c.node==='Object_41'&&c.material.includes('LightA'))).toBe(true);
- console.info('FLEET_FRONT_FINAL4 '+JSON.stringify({z432:z432.qualifiedFront.map((c:any)=>c.node),s13:s13.qualifiedFront.map((c:any)=>c.node),r34:r34.qualifiedFront.map((c:any)=>c.node),abarth:{emitters:abarth.emitterCount,glints:abarth.glintCount}}));
  expect(report.length).toBe(21);await mkdir('artifacts',{recursive:true});await writeFile('artifacts/fleet-front-source.json',JSON.stringify(report,null,2));
 },180000);

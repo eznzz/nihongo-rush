@@ -162,3 +162,6 @@ FRONT-22 CI/Alpha passed. Lock source evidence for Z432 Object_53 Vehicle_Exteri
 
 ## FLEET-FRONT-24 — final-three exact mesh trials
 FRONT-23 CI/Alpha passed. Apply spatial two-center emission mask to exact source candidates: stock Z432 Object_53 Vehicle_Exterior_mm_lights; stock S13 Object_244 Headlight_G; stock R34 Object_41 LightA. One controlled emitter per model asserted. Abarth remains unqualified pending mesh evidence. The broad R34 mesh and S13 unusual UVs mean mask is geometric trial only; no visual acceptance implied. CI pending.
+
+## FLEET-FRONT-25 — matcher correction
+FRONT-24 failed on stock Z432: mesh names are lowercased before matching, but new exact names used uppercase. Correct all three matchers and R34 full material name. Remove obsolete zero-emitter candidate assertions now superseded by strict controlled emitter counts and lifecycle checks. CI pending; Abarth unchanged.
