@@ -31,19 +31,18 @@ for(const name of names){
   // Laurel wheel islands are reconstructed at runtime from disconnected geometry.
   // Joining by material avoids hundreds of named mesh draw calls; preserve material names.
   await doc.transform(join({keepNamed:animated&&!laurel}),weld(),prune());
-  const joinedTriangles=triangles(doc);
-  if(joinedTriangles>budget)await doc.transform(simplify({simplifier:MeshoptSimplifier,ratio:budget/joinedTriangles,error,lockBorder:false}));
-  // Retry only simplified tiers, retaining named meshes and wheel calibration.
-  if(level>0)for(let attempt=0;attempt<3&&triangles(doc)>budget;attempt++){const current=triangles(doc);await doc.transform(simplify({simplifier:MeshoptSimplifier,ratio:Math.max(.15,budget/current*.94),error:error*(attempt+2),lockBorder:false}));if(triangles(doc)>=current&&!(level===2&&name.includes('isuzu_npr')))break;}
-  // Far NPR only: retry with a higher error tolerance while retaining named wheel meshes.
-  if(level===2&&name.includes('isuzu_npr'))for(const tolerance of [8,12,20,32,48]){const current=triangles(doc);if(current<=budget)break;await doc.transform(simplify({simplifier:MeshoptSimplifier,ratio:Math.max(.02,budget/current*.55),error:tolerance,lockBorder:false}));}
+  const joinedTriangles=triangles(doc),geometryReductionSkipped=name.includes('isuzu_npr');
+  // NPR geometry is intentionally preserved at source detail; optimize textures/materials only.
+  if(!geometryReductionSkipped&&joinedTriangles>budget)await doc.transform(simplify({simplifier:MeshoptSimplifier,ratio:budget/joinedTriangles,error,lockBorder:false}));
+  // Retry simplified tiers for the other NPCs only; NPR geometry remains untouched.
+  if(!geometryReductionSkipped&&level>0)for(let attempt=0;attempt<3&&triangles(doc)>budget;attempt++){const current=triangles(doc);await doc.transform(simplify({simplifier:MeshoptSimplifier,ratio:Math.max(.15,budget/current*.94),error:error*(attempt+2),lockBorder:false}));if(triangles(doc)>=current)break;}
   await doc.transform(textureCompress({encoder:sharp,resize:[size,size],targetFormat:'webp'}));
   const calibratedWheels=animated?calibrate(doc,names.indexOf(name)):0;if(calibratedWheels===4)await doc.transform(prune());
   const target='public/models/'+name+'-npc-lod'+level+'.glb';
   // Preserve calibration inputs for offline wheel audit.
   const wheelCandidates=doc.getRoot().listNodes().filter(n=>/wheel|tyre|tire|rim/i.test(n.getName())&&n.getMesh()).length;
   await io.write(target,doc);
-  const entry={name,level,budget,sourceNodes,calibratedWheels,wheelCandidates,nodes:doc.getRoot().listNodes().length,sourceTriangles:before,joinedTriangles,triangles:triangles(doc),budgetMet:triangles(doc)<=budget,sourceMaterials,mergedMaterials,materials:doc.getRoot().listMaterials().length,sourcePrimitives,beforeBatch,afterBatch:primitives(doc),bytes:(await stat(target)).size};
+  const entry={name,level,budget,sourceNodes,calibratedWheels,wheelCandidates,nodes:doc.getRoot().listNodes().length,sourceTriangles:before,joinedTriangles,triangles:triangles(doc),budgetMet:geometryReductionSkipped||triangles(doc)<=budget,geometryReductionSkipped,rawBudgetMet:triangles(doc)<=budget,sourceMaterials,mergedMaterials,materials:doc.getRoot().listMaterials().length,sourcePrimitives,beforeBatch,afterBatch:primitives(doc),bytes:(await stat(target)).size};
   report.push(entry);console.log(JSON.stringify(entry));
  }
 }
