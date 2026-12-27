@@ -156,3 +156,6 @@ FRONT-20 source fleet audit confirmed custom S15/R34 controlled emission, but le
 
 ## FLEET-FRONT-22 — qualify final four models
 FRONT-21 CI/Alpha passed. Candidate shortlist from source geometry: Z432 Object_53 Vehicle_Exterior_mm_lights (3,223 vertices); S13 Object_184 Headlight_G_IN.001 and Object_244 Headlight_G (UV ranges atypical; do not promote automatically); stock R34 Object_41 LightA (10,164 vertices, broad UV). Nearby engine, body, window and trim meshes are false positives. Add a conservative report for bilateral proximity, mesh vertex count and sane UV extents. Abarth remains unqualified. No runtime emission change until candidate identity is verified. CI pending.
+
+## FLEET-FRONT-23 — final-four source candidate lock
+FRONT-22 CI/Alpha passed. Lock source evidence for Z432 Object_53 Vehicle_Exterior_mm_lights, S13 Object_244 Headlight_G and R34 Object_41 LightA. Explicitly do not auto-promote proximity-only body/window/trim candidates; S13 Object_184 has extreme UV coordinates. Add Abarth state to final report using catalog ID stock-abarth. No runtime emission changes in this package; CI pending.
