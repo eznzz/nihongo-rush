@@ -23,7 +23,7 @@ export class ExpresswayTraffic{
  private bounds=new Map<string,{width:number;length:number}>();private beam=new T.SpotLight(0xffefd8,450,38,.42,.65,2);private loading?:Promise<void>;private templates=new Map<string,T.Group>();private variants=new Map<string,T.Group>();private pool=new Map<string,T.Group[]>();private attachBudget=1;private pooledCount=0;private poolHits=0;private poolMisses=0;private droppedModels=0;private others:TrafficObstacle[]=[];private candidates=0;private queries=0;
  private retiredMaterials=new Set<T.Material>();private disposedMaterials=0;
  private retireVariant(root:T.Group){root.traverse(o=>{if(o instanceof T.Mesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(trafficPaintSource.has(m))this.retiredMaterials.add(m);});}
- private collectRetired(){for(const m of this.retiredMaterials){m.dispose();this.disposedMaterials++;}this.retiredMaterials.clear();}
+ private collectRetired(){if(!this.retiredMaterials.size)return;for(const m of this.retiredMaterials){m.dispose();this.disposedMaterials++;}this.retiredMaterials.clear();}
  visitShadowModels(visit:(model:T.Group)=>void){for(const c of this.slots)if(c.model)visit(c.model);}
  visitAudio(visit:(id:number,x:number,z:number,speed:number,model:string)=>void){this.slots.forEach((c,i)=>{if(c.model&&c.entry)visit(i,c.model.position.x,c.model.position.z,c.speed,c.entry.id);});}
  visitShadows(visit:(x:number,z:number,yaw:number,width:number,length:number)=>void){for(const c of this.slots)if(c.model&&c.entry)visit(c.model.position.x,c.model.position.z,c.model.rotation.y,this.bounds.get(c.entry.id)?.width??1.8,c.entry.length);}
@@ -78,14 +78,16 @@ export class ExpresswayTraffic{
   });
   const dimensions=(c:Slot)=>this.bounds.get(c.entry?.id??'')??fallbackBounds;
   const obstacle=(c:Slot):TrafficObstacle=>{const b=c.obstacle??(c.obstacle={s:0,o:0,speed:0,length:0,width:0});const d=dimensions(c);b.s=c.s;b.o=c.o;b.speed=c.speed;b.lateralSpeed=c.lateralVelocity??0;b.target=LANES[c.target];b.length=d.length;b.width=d.width;return b;};
+  for(const c of this.slots)if(c.model)obstacle(c);
   this.candidates=0;this.queries=0;
   for(const c of this.slots){
    if(!c.entry)continue;
-   const others=this.others;{others.length=0;for(const b of this.slots)if(b!==c&&b.model)others.push(obstacle(b));if(player)others.push(player);others.push(...staticObstacles);}this.candidates+=others.length;this.queries++;
+   const others=this.others;{others.length=0;for(const b of this.slots)if(b!==c&&b.model)others.push(b.obstacle??obstacle(b));if(player)others.push(player);others.push(...staticObstacles);}this.candidates+=others.length;this.queries++;
    const d=dimensions(c);
    if(!c.model&&Math.abs(c.s-s)<=240&&others.some(b=>Math.abs(b.s-c.s)<(b.length+d.length)/2+4&&Math.abs(b.o-c.o)<(b.width+d.width)/2+.4)){c.s+=c.speed*Math.min(.1,Math.max(0,dt));continue;}
    const previousS=c.s,previousO=c.o;c.planIn=(c.planIn??0)-Math.min(.1,Math.max(0,dt));const plan=c.planIn<=0;if(plan)c.planIn+=.1;driveTraffic(c,d.length,d.width,others,dt,plan);c.o=Math.max(-HALF_WIDTH+d.width/2,Math.min(HALF_WIDTH-d.width/2,c.o));
    c.wheelDistance=(c.wheelDistance??0)+Math.hypot(c.s-previousS,c.o-previousO);if(Math.abs(c.s-s)<=240)this.attach(c);
+   if(c.model)obstacle(c);
    if(c.model){c.impactRate=((c.impactRate??0)-(c.impactYaw??0)*5*dt)*Math.exp(-3*dt);c.impactYaw=Math.max(-.65,Math.min(.65,(c.impactYaw??0)+c.impactRate*dt));if((c.lod??3)<3)animateTrafficWheels(c.model,c.wheelDistance??0,trafficSteer(trafficPose(c.s-2,c.lane,c.o).yaw,trafficPose(c.s+2,c.lane,c.o).yaw,4,d.length*.6,c.speed,c.lateralVelocity??0));}
   }
   this.collideFleet();for(const c of this.slots)if(c.model){const p=trafficPose(c.s,c.lane,c.o,c.o+trafficHeadingOffset(c.speed,c.lateralVelocity??0));c.model.position.set(p.x,p.y,p.z);c.model.rotation.y=p.yaw+(c.impactYaw??0);}
