@@ -637,3 +637,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - PERF-06 IMPLEMENT: generate NPC LOD1/2 target 12k/6k triangles and 512 textures, preserve named geometry and wheel calibration; low/eco select by distance with hysteresis and LOD0 fallback, high retains original LOD0 only. Player unchanged. PERF-04/05 CI and Alpha passed. New build, actual triangle budgets, switching visuals and GPU benchmarks pending.
 
 - PERF-06A: CI 52060179136 / Alpha 52060179181 passed; all 15 variants calibrated four wheels. LOD totals 76213/53729/33594 triangles; five simplified variants exceeded targets (largest NPR LOD2 8865/6000). Add bounded simplification retries before wheel calibration, preserve LOD0. Recheck generated report and visual wheel/paint integrity; budgets remain targets, not hard guarantees. PERF-07 pending.
+
+- PERF-07A IMPLEMENT: add preset/viewport/car/fixed-scale/light-bank metadata to existing Wangan benchmark; offline comparison script and repeatable measurement protocol. PERF-06A workflows still in progress when checked; generated report pending. No measured FPS yet.
