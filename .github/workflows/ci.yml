@@ -31,5 +31,6 @@ jobs:
         with:
           name: stock-calibration
           path: artifacts/stock-calibration.json
+      - run: node scripts/limit-textures.mjs --check
       - run: npm test
       - run: npm run build

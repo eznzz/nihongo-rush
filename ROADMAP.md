@@ -643,3 +643,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - PERF-07B: PERF-06A CI 52105221889 and Alpha 52105221958 passed. 14/15 budgets met, all four wheels calibrated per variant; NPR LOD2 7357 retained as explicit exception pending visual review. LOD totals 76213/52100/30829. Add comparator validation and regression tests; actual browser/GPU measurements remain pending. PERF-07A CI in progress at check.
 
 - PERF-07C: PERF-07A CI 52105393425 passed; Alpha and PERF-07B pending at inspection. Audit confirms traffic LOD and particle density wiring. Fix high alias texture profile and low expressway adaptive floor from .65 to .5; fixedScale remains explicit opt-out. Actual GPU and visual acceptance pending.
+
+- PERF-TEX-03 / PERF-07D: add non-mutating source texture ceiling check to CI before build, including standalone KTX2 dimensions. PERF-07B CI 52105566710 passed (Alpha cancelled); PERF-07C CI 52105665564 passed, Alpha running at inspection. New check pending CI. No GPU measurements yet.
