@@ -641,3 +641,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - PERF-07A IMPLEMENT: add preset/viewport/car/fixed-scale/light-bank metadata to existing Wangan benchmark; offline comparison script and repeatable measurement protocol. PERF-06A workflows still in progress when checked; generated report pending. No measured FPS yet.
 
 - PERF-07B: PERF-06A CI 52105221889 and Alpha 52105221958 passed. 14/15 budgets met, all four wheels calibrated per variant; NPR LOD2 7357 retained as explicit exception pending visual review. LOD totals 76213/52100/30829. Add comparator validation and regression tests; actual browser/GPU measurements remain pending. PERF-07A CI in progress at check.
+
+- PERF-07C: PERF-07A CI 52105393425 passed; Alpha and PERF-07B pending at inspection. Audit confirms traffic LOD and particle density wiring. Fix high alias texture profile and low expressway adaptive floor from .65 to .5; fixedScale remains explicit opt-out. Actual GPU and visual acceptance pending.
