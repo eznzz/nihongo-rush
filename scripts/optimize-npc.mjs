@@ -36,7 +36,7 @@ for(const name of names){
   // Retry only simplified tiers, retaining named meshes and wheel calibration.
   if(level>0)for(let attempt=0;attempt<3&&triangles(doc)>budget;attempt++){const current=triangles(doc);await doc.transform(simplify({simplifier:MeshoptSimplifier,ratio:Math.max(.15,budget/current*.94),error:error*(attempt+2),lockBorder:false}));if(triangles(doc)>=current&&!(level===2&&name.includes('isuzu_npr')))break;}
   // Far NPR only: retry with a higher error tolerance while retaining named wheel meshes.
-  if(level===2&&name.includes('isuzu_npr'))for(const tolerance of [.32,.48,.64]){const current=triangles(doc);if(current<=budget)break;await doc.transform(simplify({simplifier:MeshoptSimplifier,ratio:Math.max(.15,budget/current*.90),error:tolerance,lockBorder:false}));}
+  if(level===2&&name.includes('isuzu_npr'))for(const tolerance of [.8,1.2,1.8,2.6,3.8,5.5]){const current=triangles(doc);if(current<=budget)break;await doc.transform(simplify({simplifier:MeshoptSimplifier,ratio:Math.max(.05,budget/current*.72),error:tolerance,lockBorder:false}));}
   await doc.transform(textureCompress({encoder:sharp,resize:[size,size],targetFormat:'webp'}));
   const calibratedWheels=animated?calibrate(doc,names.indexOf(name)):0;if(calibratedWheels===4)await doc.transform(prune());
   const target='public/models/'+name+'-npc-lod'+level+'.glb';

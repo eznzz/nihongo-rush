@@ -690,3 +690,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - PERF-06B IMPLEMENT: targeted far Isuzu NPR simplification retries at higher error tolerance, preserving named meshes and existing wheel calibration; near and medium LOD unchanged. Previous far LOD 7357 triangles versus 6000 target. New triangle count, wheel calibration, CI and visual silhouette pending verification.
 
 - PERF-06C IMPLEMENT: enforce every generated NPC LOD triangle budget as a hard build gate and upload npc-lod-report.json from CI/Alpha even when build fails. Prior success did not prove the 6000-triangle NPR far LOD was within budget because the optimizer only reported budgetMet without failing. New Actions will reveal exact model/tier counts; no visual acceptance implied.
+
+- PERF-06D IMPLEMENT: previous strict LOD gate exposed Isuzu NPR far LOD at 7252/6000; all other NPC LODs meet budgets and all four wheels calibrate. Increased NPR far-only simplification retries with progressively higher error tolerances and lower target ratios; near/mid tiers unchanged. CI must confirm budget and calibration; visual silhouette review remains required.
