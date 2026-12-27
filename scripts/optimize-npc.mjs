@@ -16,9 +16,9 @@ function batchMaterials(doc){const root=doc.getRoot(),canonical=[];let merged=0;
 
 for(const name of names){
  const source='public/vehicles/traffic/'+name+'.glb';
- for(const [level,budget,size,error] of [[0,25000,1024,.025]]){
+ for(const [level,budget,size,error] of [[0,25000,1024,.025],[1,12000,512,.05],[2,6000,512,.08]]){
   const doc=await io.read(source),before=triangles(doc),sourcePrimitives=primitives(doc);
-  const animated=level<2;
+  const animated=true;
   const laurel=name.includes('nissan_laurel');
   // Preserve wheel-sized primitives for runtime pivot extraction; report hierarchy cost.
   const sourceNodes=doc.getRoot().listNodes().length;

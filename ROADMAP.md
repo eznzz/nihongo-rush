@@ -633,3 +633,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - PERF-04 IMPLEMENT: fixed expressway point-light bank 6/12/18 by low/eco/full graphics profile; preserve existing spatial selection, paired forward reserve, fades, ambient and all vehicle optics. Diagnostics expose actual bank size. PERF-03 CI/Alpha passed. New CI, tunnel coverage visual acceptance and GPU benchmark pending.
 
 - PERF-05 IMPLEMENT: tire smoke, water spray and collision particle pool/emission density .25/.5/1 by preset. Preserve skid marks, collision flash/light, exhaust, audio and vehicle optics. PERF-04 CI/Alpha still running at start of package. New CI and visual/performance verification pending.
+
+- PERF-06 IMPLEMENT: generate NPC LOD1/2 target 12k/6k triangles and 512 textures, preserve named geometry and wheel calibration; low/eco select by distance with hysteresis and LOD0 fallback, high retains original LOD0 only. Player unchanged. PERF-04/05 CI and Alpha passed. New build, actual triangle budgets, switching visuals and GPU benchmarks pending.
