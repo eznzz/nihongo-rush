@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {postprocessQuality} from './PostprocessQuality';
 // Keep the central road and chase vehicle sharp; HUD remains outside WebGL.
 export class PeripheralBlur {
  private full=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType});
@@ -6,7 +7,7 @@ export class PeripheralBlur {
  private bokehTarget=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false});
  private grainTexture=(()=>{const data=new Uint8Array(256*256);let seed=123456789;for(let i=0;i<data.length;i++){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;data[i]=seed>>>24;}const t=new T.DataTexture(data,256,256,T.RedFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=t.magFilter=T.NearestFilter;t.needsUpdate=true;return t;})();private grainFrame=0;
  private depth=new T.DepthTexture(1,1);private time=0;
- constructor(private cinematic=false,private v14=false,private grainEnabled=true){this.full.depthTexture=this.depth;this.quad.frustumCulled=false;this.scene.add(this.quad);this.composite.uniforms.cinema.value=cinematic?1:0;this.blur.uniforms.cinema.value=cinematic?1:0;this.composite.uniforms.v14.value=v14?1:0;this.composite.uniforms.grainEnabled.value=grainEnabled?1:0;}
+ constructor(private cinematic=false,private v14=false,private grainEnabled=true,profile:string|null='full'){const quality=postprocessQuality(profile);this.bokeh.defines={...this.bokeh.defines,BOKEH_SAMPLES:quality.bokehSamples};this.full.depthTexture=this.depth;this.quad.frustumCulled=false;this.scene.add(this.quad);this.composite.uniforms.cinema.value=cinematic?1:0;this.blur.uniforms.cinema.value=cinematic?1:0;this.composite.uniforms.v14.value=v14?1:0;this.composite.uniforms.grainEnabled.value=grainEnabled?1:0;}
  private size=new T.Vector2();private width=0;private height=0;private strength=0;
  private scene=new T.Scene();private camera=new T.Camera();private geometry=new T.PlaneGeometry(2,2);
  private vertex='varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -17,7 +18,7 @@ export class PeripheralBlur {
  private bokeh=new T.ShaderMaterial({vertexShader:this.vertex,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{source:{value:this.full.texture},depthMap:{value:this.depth},pixel:{value:new T.Vector2()},nearPlane:{value:.1},farPlane:{value:650}},fragmentShader:`varying vec2 vUv;uniform sampler2D source;uniform sampler2D depthMap;uniform vec2 pixel;uniform float nearPlane;uniform float farPlane;
  float depthAt(vec2 uv){float z=texture2D(depthMap,uv).r;return nearPlane*farPlane/(farPlane-z*(farPlane-nearPlane));}
  void main(){float center=depthAt(vUv);float central=(1.-smoothstep(.14,.32,abs(vUv.x-.5)))*smoothstep(.49,.70,vUv.y);float radius=mix(3.,mix(18.,6.,central),smoothstep(8.,85.,center));vec3 sum=vec3(0.);float total=0.;
- for(int i=0;i<32;i++){float k=float(i)+.5;float a=k*2.39996323;vec2 uv=clamp(vUv+vec2(cos(a),sin(a))*sqrt(k/32.)*radius*pixel,vec2(0.),vec2(1.));float d=depthAt(uv);vec3 c=texture2D(source,uv).rgb;float w=smoothstep(center*.55,center*.90,d);w*=1.+min(2.,max(0.,dot(c,vec3(.2126,.7152,.0722))-.65));sum+=c*w;total+=w;}
+ for(int i=0;i<BOKEH_SAMPLES;i++){float k=float(i)+.5;float a=k*2.39996323;vec2 uv=clamp(vUv+vec2(cos(a),sin(a))*sqrt(k/float(BOKEH_SAMPLES))*radius*pixel,vec2(0.),vec2(1.));float d=depthAt(uv);vec3 c=texture2D(source,uv).rgb;float w=smoothstep(center*.55,center*.90,d);w*=1.+min(2.,max(0.,dot(c,vec3(.2126,.7152,.0722))-.65));sum+=c*w;total+=w;}
  gl_FragColor=vec4(total>.001?sum/total:texture2D(source,vUv).rgb,1.);}`});
  private composite=new T.ShaderMaterial({vertexShader:this.vertex,depthTest:false,depthWrite:false,uniforms:{source:{value:this.full.texture},soft:{value:this.half.texture},bokehMap:{value:this.bokehTarget.texture},depthMap:{value:this.depth},nearPlane:{value:.1},farPlane:{value:650},time:{value:0},amount:{value:0},cinema:{value:0},tunnel:{value:0},v14:{value:0},grainEnabled:{value:1},noiseMap:{value:this.grainTexture},noiseOffset:{value:new T.Vector2()}},fragmentShader:`varying vec2 vUv;uniform sampler2D source;uniform sampler2D soft;uniform sampler2D bokehMap;uniform sampler2D depthMap;uniform float nearPlane;uniform float farPlane;uniform float time;uniform float amount;uniform float cinema;uniform float tunnel;uniform float v14;uniform float grainEnabled;uniform sampler2D noiseMap;uniform vec2 noiseOffset;
  void main(){vec2 p=(vUv-vec2(.5,.48))*vec2(2.5,1.7);float mask=smoothstep(.14,.38,abs(vUv.x-.5))*amount;
