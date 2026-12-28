@@ -8,6 +8,7 @@ export type TunnelSpriteKind='phone'|'fire'|'exit'|'distance';
 export function tunnelSpriteStations(a:number,b:number){const out:{s:number;side:-1|1;kind:TunnelSpriteKind}[]=[];for(let k=Math.ceil((a-40)/160);k*160+40<b;k++){out.push({s:k*160+40,side:k%2===0?-1:1,kind:'phone'});}return out;}
 function tunnelSpriteMaterial(kind:TunnelSpriteKind){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d')!;const palette={phone:'#075b91',fire:'#a52320',exit:'#087347',distance:'#39444d'};x.fillStyle='#182027';x.fillRect(0,0,512,256);x.fillStyle=palette[kind];x.fillRect(8,8,496,240);x.strokeStyle='#e7edf0';x.lineWidth=8;x.strokeRect(16,16,480,224);x.fillStyle='#fff';x.textAlign='center';x.font='bold 72px sans-serif';const labels={phone:['非常電話','EMERGENCY PHONE'],fire:['消火器','FIRE EXTINGUISHER'],exit:['非常口  →','EMERGENCY EXIT'],distance:['湾岸線','WANGAN LINE']};x.fillText(labels[kind][0],256,112);x.font='bold 34px sans-serif';x.fillText(labels[kind][1],256,178);if(kind==='phone'){x.lineWidth=13;x.beginPath();x.arc(256,210,22,Math.PI,0);x.stroke();}if(kind==='fire'){x.fillStyle='#fff';x.fillRect(238,194,36,35);x.fillRect(250,180,12,16);}if(kind==='exit'){x.fillStyle='#fff';x.beginPath();x.moveTo(420,205);x.lineTo(460,230);x.lineTo(420,250);x.fill();}const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;return new T.MeshBasicMaterial({map,toneMapped:false,side:T.DoubleSide});}
 // Vertical lower walls, quarter-ellipse shoulders, flat central crown.
+export function usesProceduralTunnelConcrete(atlasOption:string|null){return atlasOption!=='atlas';}
 export function tunnelSection(extra=0):Section[]{
  const w=HALF_WIDTH+.7+extra, shoulder=3.35, crown=7.15+extra, radius=2.15+extra;
  const left:Section[]=[[-w,.48],[-w,2.4],[-w,shoulder]];
@@ -23,9 +24,11 @@ export class TunnelV2{
  private metal=new T.MeshStandardMaterial({map:this.metalMaps.map,normalMap:this.metalMaps.normalMap,roughnessMap:this.metalMaps.roughnessMap,metalnessMap:this.metalMaps.metalnessMap,color:0xb4bdc0,metalness:.35,roughness:.65,side:T.DoubleSide});
  private darkMaps=createWanganPbrMaps('servicePlastic');private dark=new T.MeshStandardMaterial({map:this.darkMaps.map,normalMap:this.darkMaps.normalMap,roughnessMap:this.darkMaps.roughnessMap,color:0x252d31,roughness:.9,side:T.DoubleSide});
  private redMaps=createWanganPbrMaps('paintedMetal');private red=new T.MeshStandardMaterial({map:this.redMaps.map,normalMap:this.redMaps.normalMap,roughnessMap:this.redMaps.roughnessMap,metalnessMap:this.redMaps.metalnessMap,color:0x8e2524,roughness:.65,emissive:0x4a0808,emissiveIntensity:.3});
- private housingMaps=createWanganPbrMaps('paintedMetal');private housing=new T.MeshStandardMaterial({map:this.housingMaps.map,normalMap:this.housingMaps.normalMap,roughnessMap:this.housingMaps.roughnessMap,metalnessMap:this.housingMaps.metalnessMap,roughness:.72,metalness:.25});
+ // Fixture front face is textured from the shared tunnel atlas `fixture` region; remaining housing faces are neutral metal fallback only.
+ private housing=new T.MeshStandardMaterial({color:0xb4bdc0,roughness:.72,metalness:.25});
  private halo=fixtureHalo(TUNNEL_LIGHT_COLOR);private haloGeometry=new T.PlaneGeometry(1,1);
- private diffuserMaps=createWanganPbrMaps('diffuser');private led=new T.MeshBasicMaterial({color:TUNNEL_LIGHT_COLOR,map:this.diffuserMaps.map,fog:false});
+ // The diffuser is an emitting surface, not a second painted texture: keep it neutral and let the existing light source define its glow.
+ private led=new T.MeshBasicMaterial({color:TUNNEL_LIGHT_COLOR,fog:false,toneMapped:false});
  private green=new T.MeshBasicMaterial({color:0x69c6a2});private spriteGeometry=new T.PlaneGeometry(1,1);private spriteMaterials=(['phone','fire','exit','distance'] as TunnelSpriteKind[]).map(tunnelSpriteMaterial);
  private atlasReadyCallbacks:((map:T.Texture)=>void)[]=[];
  public onAtlasReady(callback:(map:T.Texture)=>void){if(this.atlasMap)callback(this.atlasMap);else if(!this.atlasFailed&&!this.atlasDisposed)this.atlasReadyCallbacks.push(callback);}
@@ -34,10 +37,10 @@ export class TunnelV2{
  private atlasMaterial=new T.MeshBasicMaterial({toneMapped:false,side:T.DoubleSide});
  private equipmentMaterial=new T.MeshStandardMaterial({roughness:.72,metalness:.1,side:T.DoubleSide});
  private atlasSurfaceMaterials=new Map<string,T.MeshStandardMaterial>();
- private readonly smoothConcrete=new URLSearchParams(location.search).get('tunnelConcrete')!=='atlas';
+ private readonly proceduralConcrete=usesProceduralTunnelConcrete(new URLSearchParams(location.search).get('tunnelConcrete'));
  private atlasSurfaces:{mesh:T.Mesh;fallback:T.MeshStandardMaterial;region:AtlasRegion}[]=[];
  private applyAtlasSurface(mesh:T.Mesh,fallback:T.MeshStandardMaterial,region:AtlasRegion){const key=fallback.uuid+':'+region;let mat=this.atlasSurfaceMaterials.get(key);if(!mat){mat=fallback.clone();mat.map=this.atlasMap;mat.normalMap=null;mat.roughnessMap=null;mat.metalnessMap=null;mat.needsUpdate=true;mat.onBeforeCompile=shader=>{const [x0,y0,x1,y1]=atlasRegions[region];const offset=[(x0+2)/1536,1-(y1-2)/1024],scale=[(x1-x0-4)/1536,(y1-y0-4)/1024];shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP\nvec4 sampledDiffuseColor=texture2D(map,vec2(${offset[0]},${offset[1]})+fract(vMapUv)*vec2(${scale[0]},${scale[1]}));\ndiffuseColor *= sampledDiffuseColor;\n#endif`);};mat.customProgramCacheKey=()=> 'wangan-atlas-'+region;this.atlasSurfaceMaterials.set(key,mat);}mesh.material=mat;delete mesh.userData.pendingAtlasSurface;}
- private registerAtlasSurface(mesh:T.Mesh,fallback:T.MeshStandardMaterial,region:AtlasRegion){if(this.smoothConcrete&&(region==='concrete'||region==='ceiling'))return mesh;if(this.atlasMap)this.applyAtlasSurface(mesh,fallback,region);else if(!this.atlasFailed){mesh.userData.pendingAtlasSurface=true;this.atlasSurfaces.push({mesh,fallback,region});}return mesh;}
+ private registerAtlasSurface(mesh:T.Mesh,fallback:T.MeshStandardMaterial,region:AtlasRegion){if(this.proceduralConcrete&&(region==='concrete'||region==='ceiling'))return mesh;if(this.atlasMap)this.applyAtlasSurface(mesh,fallback,region);else if(!this.atlasFailed){mesh.userData.pendingAtlasSurface=true;this.atlasSurfaces.push({mesh,fallback,region});}return mesh;}
  private phoneMaterial=new T.MeshStandardMaterial({color:0xbda344,roughness:.8});
  private equipmentGeometries=new Map<string,T.BufferGeometry>();
  private equipmentMeshes:{mesh:T.InstancedMesh<T.BufferGeometry,T.Material|T.Material[]>;fallback:T.Material;region:AtlasRegion;face:number}[]=[];

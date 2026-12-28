@@ -9,3 +9,5 @@ it('rejects invalid box faces',()=>{expect(()=>atlasBoxFace('exitDoor',6)).toThr
 it('keeps equipment face aspect ratios close to source regions',()=>{expect(1.68/2.20).toBeCloseTo(atlasRegionAspect('exitDoor'),1);expect(.295/.68).toBeCloseTo(atlasRegionAspect('phoneCabinet'),1);expect(.50/.80).toBeCloseTo(atlasRegionAspect('electrical'),1);});
 
 it('uses two draw groups without losing box triangles',()=>{for(let face=0;face<6;face++){const g=atlasBoxFace('exitDoor',face);expect(g.groups.length).toBe(2);expect(g.getIndex()!.count).toBe(36);expect(Array.from(g.getIndex()!.array).slice(30).every(i=>i>=face*4&&i<face*4+4)).toBe(true);g.dispose();}});
+
+it('provides a dedicated tunnel light-fixture atlas region within the approved per-region size cap',()=>{const r=atlasRegions.fixture;expect(r[2]-r[0]).toBeLessThanOrEqual(512);expect(r[3]-r[1]).toBeLessThanOrEqual(512);expect(r[0]).toBeGreaterThanOrEqual(0);expect(r[1]).toBeGreaterThanOrEqual(0);});
