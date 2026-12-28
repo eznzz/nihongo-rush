@@ -19,9 +19,12 @@ it('changes only the concrete atlas rectangle and is deterministic',()=>{
  const a=regenerateTunnelConcretePixels(source,w,h),b=regenerateTunnelConcretePixels(source,w,h);
  expect(a.equals(b)).toBe(true);
  const {x,y,width,height}=TUNNEL_CONCRETE_REGION;
- for(let py=0;py<h;py++)for(let px=0;px<w;px++){
-  const i=(py*w+px)*4,inside=px>=x&&px<x+width&&py>=y&&py<y+height;
-  if(!inside)expect(a.subarray(i,i+4)).toEqual(source.subarray(i,i+4));
+ for(let py=0;py<h;py++){
+  const row=py*w*4,inside=py>=y&&py<y+height;
+  if(!inside){expect(a.subarray(row,row+w*4).equals(source.subarray(row,row+w*4))).toBe(true);continue;}
+  expect(a.subarray(row,row+x*4).equals(source.subarray(row,row+x*4))).toBe(true);
+  const right=(x+width)*4;
+  expect(a.subarray(row+right,row+w*4).equals(source.subarray(row+right,row+w*4))).toBe(true);
  }
  expect(a.subarray((y*w+x)*4,(y*w+x)*4+3)).not.toEqual(source.subarray((y*w+x)*4,(y*w+x)*4+3));
 });
