@@ -68,24 +68,33 @@ export class ExpresswayDetail{
  if(urban&&!inside){for(let s=a+12;s<a+CHUNK-8;s+=16){const p=point(s),before=point(s-8),after=point(s+8),turn=after.x+before.x-2*p.x;const side=turn>0?-1:1;if(Math.abs(turn)>.035){const o=side*(HALF_WIDTH+.43);(turn>0?rightBoards:leftBoards).push({s,o,y:1.55,x:.45,h:.60,z:.025});gantry.push({s:s+.07,o,y:1.22,x:.065,h:.62,z:.065});}}}
 
  batch(this.steel,gantry);batch(this.leftSign,leftBoards);batch(this.rightSign,rightBoards);
- const piers:Item[]=[];const deck:Item[]=[],columns:Item[]=[],girders:Item[]=[],crossheads:Item[]=[],bearings:Item[]=[],utilities:Item[]=[],greenLights:Item[]=[],lampBodies:Item[]=[],lampTrims:Item[]=[],fascia:Item[]=[],parapets:Item[]=[],parapetCaps:Item[]=[],diaphragms:Item[]=[],footings:Item[]=[];
+ const piers:Item[]=[];const deck:Item[]=[],columns:Item[]=[],girders:Item[]=[],crossheads:Item[]=[],bearings:Item[]=[],bearingPlates:Item[]=[],utilities:Item[]=[],greenLights:Item[]=[],lampBodies:Item[]=[],lampTrims:Item[]=[],fascia:Item[]=[],parapets:Item[]=[],parapetCaps:Item[]=[],diaphragms:Item[]=[],footings:Item[]=[];
  if(underpass&&!inside){
  const swept=new Map<T.Material,T.BufferGeometry[]>();const sweep=(mat:T.Material,o:number,y:number,x:number,h:number)=>{const list=swept.get(mat)??[];list.push(viaductSweep(a,a+CHUNK,o,y,x,h));swept.set(mat,list);};
+ // Reinforced-concrete deck slab; the two steel box girders sit directly below it.
  sweep(this.underConcrete,0,7.25,15.6,.65);
- for(const offset of [-5.4,-1.8,1.8,5.4])sweep(this.underConcrete,offset,6.42,.62,.92);
+ // Two closed-cell box girders. Each cell is assembled from continuous top/bottom flanges and twin webs.
+ // The plate overlaps are intentional: they create a closed structural section rather than four isolated beams.
+ for(const center of [-3.8,3.8]){
+  sweep(this.steel,center,6.835,2.15,.18);   // top flange, tied into deck soffit
+  sweep(this.steel,center,5.105,1.55,.18);   // bottom flange
+  for(const web of [-.985,.985])sweep(this.steel,center+web,5.97,.18,1.58);
+  // Longitudinal web stiffener strips and bottom-flange edge returns.
+  for(const web of [-.985,.985])sweep(this.steel,center+web,5.97,.055,1.32);
+ }
+ // Continuous edge fascia, parapet stems and galvanized cap rails.
  for(const side of [-1,1]){
   sweep(this.underConcrete,side*7.58,6.98,.42,.48);
   sweep(this.underConcrete,side*7.62,7.78,.38,.92);
   sweep(this.steel,side*7.62,8.25,.46,.12);
-  sweep(this.steel,side*4.8,6.78,.16,.18);
  }
  for(const [mat,parts] of swept){const merged=mergeGeometries(parts);for(const part of parts)part.dispose();if(merged)g.add(new T.Mesh(merged,mat));}
- for(const at of viaductDiaphragmStations(a,a+CHUNK))diaphragms.push({s:at,o:0,y:6.43,x:14.8,h:.72,z:.42});
+ for(const at of viaductDiaphragmStations(a,a+CHUNK))diaphragms.push({s:at,o:0,y:5.98,x:14.7,h:.34,z:.34});
  for(const s of viaductSupportStations(a,a+CHUNK)){
   crossheads.push({s,o:0,y:6.35,x:14.8,h:.55,z:1.55});
   for(const side of [-1,1]){
    const o=side*6.7;piers.push({s,o,y:3.1,x:.98,h:6.2,z:1.18});
-   columns.push({s,o,y:.35,x:1.9,h:.7,z:2.1});bearings.push({s,o,y:6.72,x:.95,h:.22,z:1.35});footings.push({s,o,y:-.02,x:2.8,h:.42,z:2.8});
+   columns.push({s,o,y:.35,x:1.9,h:.7,z:2.1});bearings.push({s,o,y:6.68,x:1.02,h:.28,z:1.42});bearingPlates.push({s,o,y:6.86,x:.88,h:.10,z:1.24});footings.push({s,o,y:-.02,x:2.8,h:.42,z:2.8});
   }
  }
  for(let s=a+UNDERPASS_FIXTURE_SPACING/2;s<a+CHUNK;s+=UNDERPASS_FIXTURE_SPACING)for(const side of [-1,1]){
@@ -98,7 +107,7 @@ export class ExpresswayDetail{
  }
 }
  if(piers.length){const mesh=new T.InstancedMesh(this.pierGeometry,this.underConcrete,piers.length);piers.forEach((v,i)=>{const p=point(v.s,v.o),q=point(v.s+1,v.o);d.position.set(p.x,p.y+v.y,p.z);d.rotation.set(0,Math.atan2(p.x-q.x,p.z-q.z),0);d.scale.set(v.x,v.h,v.z);d.updateMatrix();mesh.setMatrixAt(i,d.matrix);});mesh.computeBoundingSphere();g.add(mesh);}
- batch(this.underConcrete,deck.concat(columns,girders,crossheads,bearings,fascia,parapets,diaphragms,footings));batch(this.steel,utilities.concat(parapetCaps,lampTrims));batch(this.lampHousing,lampBodies);batch(this.underLamp,greenLights);if(quality.halos)batch(this.underHalo,greenLights.map(v=>({...v,y:v.y-v.h/2-FIXTURE_HALO_GAP,x:.62,h:2.55,z:1})));
+ batch(this.underConcrete,deck.concat(columns,girders,crossheads,bearings,fascia,parapets,footings));batch(this.steel,utilities.concat(parapetCaps,lampTrims,diaphragms,bearingPlates));batch(this.lampHousing,lampBodies);batch(this.underLamp,greenLights);if(quality.halos)batch(this.underHalo,greenLights.map(v=>({...v,y:v.y-v.h/2-FIXTURE_HALO_GAP,x:.62,h:2.55,z:1})));
  
  const arrowPositions:number[]=[],arrowIndices:number[]=[],arrowUV:number[]=[];
  for(let s=a+24;s<a+CHUNK-8;s+=80)for(const o of [-3.25,0,3.25]){
