@@ -13,10 +13,10 @@ export function atlasGeometry<G extends T.BufferGeometry>(g:G,region:AtlasRegion
  return g;
 }
 export function atlasPlane(region:AtlasRegion){return atlasGeometry(new T.PlaneGeometry(1,1),region);}
-export function atlasBoxFace(region:AtlasRegion,face:number){if(!Number.isInteger(face)||face<0||face>5)throw RangeError('Invalid atlas box face');const g=new T.BoxGeometry(1,1,1);const uv=g.getAttribute('uv');for(let i=face*4;i<face*4+4;i++){const [u,v]=atlasUv(region,uv.getX(i),uv.getY(i));uv.setXY(i,u,v);}g.clearGroups();for(let i=0;i<6;i++)g.addGroup(i*6,6,i===face?1:0);return g;}
-export function loadWanganAtlas(ready:(map:T.Texture)=>void){
+export function atlasBoxFace(region:AtlasRegion,face:number){if(!Number.isInteger(face)||face<0||face>5)throw RangeError('Invalid atlas box face');const g=new T.BoxGeometry(1,1,1);const uv=g.getAttribute('uv');for(let i=face*4;i<face*4+4;i++){const [u,v]=atlasUv(region,uv.getX(i),uv.getY(i));uv.setXY(i,u,v);}const index=g.getIndex()!;const original=Array.from(index.array);const reordered:number[]=[];for(let i=0;i<6;i++)if(i!==face)reordered.push(...original.slice(i*6,i*6+6));reordered.push(...original.slice(face*6,face*6+6));g.setIndex(reordered);g.clearGroups();g.addGroup(0,30,0);g.addGroup(30,6,1);return g;}
+export function loadWanganAtlas(ready:(map:T.Texture)=>void,failed:()=>void=()=>{}){
  new T.TextureLoader().load(import.meta.env.BASE_URL+'textures/atlases/wangan-tunnel-v1.webp',map=>{
- if(map.image.width!==atlasWidth||map.image.height!==atlasHeight){map.dispose();console.warn('Wangan atlas dimensions invalid');return;}
+ if(map.image.width!==atlasWidth||map.image.height!==atlasHeight){map.dispose();console.warn('Wangan atlas dimensions invalid');failed();return;}
  map.colorSpace=T.SRGBColorSpace;map.generateMipmaps=false;map.minFilter=T.LinearFilter;map.magFilter=T.LinearFilter;map.userData.wanganAtlas=true;ready(map);
- },undefined,()=>console.info('Wangan atlas unavailable; retaining fallback'));
+ },undefined,()=>{console.info('Wangan atlas unavailable; retaining fallback');failed();});
 }
