@@ -783,3 +783,5 @@ GFX-TEXTURE-01 / GFX-FIXTURE-01 WIP: 5137ada and 1408667 CI/deploy passed. Add f
 GFX-TEXTURE-01 WIP: 7b1b646 CI/deploy passed. Correct wall atlas UV orientation (horizontal along road, vertical by height); add shallow service-channel strip and raised slotted covers outside road envelope. Covers are visual geometry, not functional drainage. Actual door openings, fixture/cable UV regions, asphalt and visual acceptance remain open. CI pending.
 
 GFX-TEXTURE-01 WIP: reduce atlas box face groups from six to two, preserve triangles and UVs, clear pending mesh references after atlas success/failure and avoid retaining newly streamed chunks. Regression tests added. No visual or lighting changes intended. CI pending. Actual atlas pixel inspection and remaining geometry/UV tasks open.
+
+GFX-TEXTURE-01 WIP: split inner left wall around emergency door and recess door leaf behind wall plane, retain outer shell and collision envelope. Closed decorative recess, not traversable exit. CI and visual acceptance pending.

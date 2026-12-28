@@ -32,3 +32,5 @@ Geometry detail package: fixture side trims, fan grille bars clipped to circular
 Wall UV correction: vertical wall textures now use longitudinal U and height V instead of rotated cross-section U. Add service-channel strip and slotted covers at wall base, outside main road envelope; no physics or drainage simulation. Covers use fallback material until atlas region is pixel-verified. 7b1b646 CI/deployment passed; new package pending verification.
 
 Atlas runtime optimization: reorder box indices into two material groups (30 fallback indices, six atlas indices), preserving triangles and face UVs. Pending asynchronous mesh lists are cleared on load success or failure; later chunks bind directly or retain fallback. Regression tests cover all six faces. Runtime memory and draw-call improvement not yet measured.
+
+Emergency door recess: inner wall segments split at door station, upper lintel retained, door leaf behind inner wall plane and deeper jambs. Outer tunnel shell remains intact; no new collision or traversable route. Visual verification pending.
