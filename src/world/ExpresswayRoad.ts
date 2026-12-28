@@ -1,3 +1,4 @@
+import {limitModelTextures,textureLimit} from '../rendering/TextureLimit';
 import {roadPaint,hqSurface,hqTexture} from './RoadPaint';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MAIN_SECTION,MARK_WIDTH} from './RoadCrossSection';
@@ -21,7 +22,7 @@ export class ExpresswayRoad{
    const {scene}=await new GLTFLoader().loadAsync(import.meta.env.BASE_URL+'models/street_light.glb');
    scene.updateMatrixWorld(true);
    const bounds=new T.Box3().setFromObject(scene),h=bounds.max.y-bounds.min.y;
-   this.streetAsset=scene;
+   limitModelTextures(scene,textureLimit(this.quality,'environment'));this.streetAsset=scene;
    if(this.disposed||!Number.isFinite(h)||h<=0){this.disposeStreetLights();return;}
    this.streetScale=8/h;this.streetBase=bounds.min.y;
    scene.traverse(o=>{if(o instanceof T.Mesh)this.streetParts.push(o);});
@@ -176,7 +177,7 @@ export class ExpresswayRoad{
  if((inside&&this.tunnelV2)||(!inside&&this.detailed&&isUnderpassChunk(id)))this.fixturePools?.add(g,id,inside,this.quality);
  yield g;
  this.generatorStage='merge';const batches=new Map<T.Material,T.Mesh[]>();for(const obj of g.children){if(!(obj instanceof T.Mesh)||obj instanceof T.InstancedMesh||obj.geometry===this.box||Array.isArray(obj.material)||obj.material===this.signMaterial)continue;const list=batches.get(obj.material)??[];list.push(obj);batches.set(obj.material,list);}for(const [mat,list] of batches){if(list.length<2)continue;const merged=mergeGeometries(list.map(m=>m.geometry));if(!merged)continue;for(const m of list){g.remove(m);m.geometry.dispose();}merged.computeBoundingSphere();g.add(new T.Mesh(merged,mat));yield g;}
- return g;}
+ limitModelTextures(g,textureLimit(this.quality,'environment'));return g;}
  private releaseChunk(g:T.Group){g.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();else if(o instanceof T.Mesh&&o.geometry!==this.box)o.geometry.dispose();});}
  private cancelBuild(){const g=this.building?.group;if(g)g.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();else if(o instanceof T.Mesh&&o.geometry!==this.box)o.geometry.dispose();});this.building=undefined;}
  get preloadIds(){return [...this.preloaded.keys(),...this.chunks.keys(),...this.warmChunks.keys()].sort((a,b)=>a-b);}

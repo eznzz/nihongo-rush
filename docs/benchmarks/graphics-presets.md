@@ -25,3 +25,5 @@ Cinematic now forces original player and NPC GLB paths; NPC economy materials ar
 Runtime decoded vehicle material images are now resized to 256 px (Eco/Low) or 512 px (Cinematic), including player LOD and ordinary NPC loads. Compressed/data/cube textures and world assets are not covered by this change; CI and visual QA pending.
 
 Texture budgets are independently configurable for player, NPC and environment. Initial track/city decoded mesh material textures use the environment budget; streamed assets and special texture types require further coverage. Source GLBs are unchanged.
+
+Completed expressway chunks, streamed city chunks and asynchronous street-light GLB loads now apply the environment texture budget. Special texture types and other world paths remain pending; source assets unchanged.
