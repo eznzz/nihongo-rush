@@ -69,3 +69,7 @@ Audit and extend the existing viaduct implementation in `src/world/ExpresswayDet
 
 
 2026-12-28 concrete source switch: the regenerated atlas `concrete` region is now TunnelV2 default. The previous procedural PBR concrete is retained as explicit comparison mode `?tunnelConcrete=procedural`; the normal atlas path is default. No tunnel geometry, UV scale, fixture anchors or lighting values changed. Visual acceptance under CINEMATIC A pending.
+
+
+## Viaduct structural correction
+Correct local X (transverse) and Z (longitudinal) dimensions for edge fascia, parapets, caps, diaphragms and fixture trims. Tapered piers now have flat face normals and UVs, batched once per chunk instead of one mesh per pier. Support and diaphragm stations use global phase. Existing concrete and steel PBR materials, light anchors and road collision retained. Curved deck continuity and dedicated atlas remain open; CI and visual acceptance pending.
