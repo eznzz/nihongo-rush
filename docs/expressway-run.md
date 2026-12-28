@@ -58,3 +58,11 @@ Underpass/viaduct deck gains continuous concrete edge fascia, parapets and cap r
 
 
 2026-12-28 tunnel material clarification: default tunnel concrete is procedural PBR (shared cached 512px CanvasTexture maps); `?tunnelConcrete=atlas` explicitly compares the concrete atlas region. The atlas mode remains opt-in because prior visual review identified incorrect/baked striping. Tunnel luminaire housing front now binds the shared atlas `fixture` region; other faces use neutral metallic fallback; diffuser remains a separate untextured emissive surface. Light anchors and lighting values unchanged. CI and in-game texture validation pending.
+
+
+## Tunnel atlas concrete regeneration and fixture binding (2026-12-28)
+The atlas build regenerates only the 349x265 `concrete` region at [4,4] using a neutral low-contrast seamless periodic concrete microtexture; all RGBA pixels outside that rectangle remain unchanged. Production and compact WebP are rebuilt from the same regenerated source. Tunnel luminaire housing uses the existing atlas `fixture` region on its designated face, with neutral metallic fallback on non-textured faces and a separate emissive diffuser. UV binding, exact region isolation and pixel-preservation regression tests added. CI and in-game visual acceptance pending.
+
+
+## Next phase: elevated expressway / overpass (queued after tunnel atlas acceptance)
+Audit and extend the existing viaduct implementation in `src/world/ExpresswayDetail.ts` rather than introducing a parallel system. Current baseline already contains streamed deck slabs, longitudinal girders, edge fascia, parapets/caps, diaphragms, crossheads, tapered piers, bearings, footings and underpass fixtures. Next work should validate structural continuity across chunk boundaries, pier/deck alignment on curved and elevated road profiles, parapet and fascia UV/material consistency, fixture atlas reuse where appropriate, and instancing/draw-call cost. Preserve shared road profile, collision envelope, traffic, tunnel cadence and already accepted tunnel materials/lighting. Do not claim real-world structural compliance: geometry remains an artistic game-world representation. Start implementation only after the regenerated tunnel atlas, fixture UVs and Alpha visual review pass.

@@ -11,3 +11,26 @@ it('keeps equipment face aspect ratios close to source regions',()=>{expect(1.68
 it('uses two draw groups without losing box triangles',()=>{for(let face=0;face<6;face++){const g=atlasBoxFace('exitDoor',face);expect(g.groups.length).toBe(2);expect(g.getIndex()!.count).toBe(36);expect(Array.from(g.getIndex()!.array).slice(30).every(i=>i>=face*4&&i<face*4+4)).toBe(true);g.dispose();}});
 
 it('provides a dedicated tunnel light-fixture atlas region within the approved per-region size cap',()=>{const r=atlasRegions.fixture;expect(r[2]-r[0]).toBeLessThanOrEqual(512);expect(r[3]-r[1]).toBeLessThanOrEqual(512);expect(r[0]).toBeGreaterThanOrEqual(0);expect(r[1]).toBeGreaterThanOrEqual(0);});
+
+import {regenerateTunnelConcretePixels,TUNNEL_CONCRETE_REGION} from '../../scripts/tunnel-concrete-atlas.mjs';
+it('changes only the concrete atlas rectangle and is deterministic',()=>{
+ const w=1536,h=1024,source=Buffer.alloc(w*h*4,127);
+ for(let i=3;i<source.length;i+=4)source[i]=255;
+ const a=regenerateTunnelConcretePixels(source,w,h),b=regenerateTunnelConcretePixels(source,w,h);
+ expect(a.equals(b)).toBe(true);
+ const {x,y,width,height}=TUNNEL_CONCRETE_REGION;
+ for(let py=0;py<h;py++)for(let px=0;px<w;px++){
+  const i=(py*w+px)*4,inside=px>=x&&px<x+width&&py>=y&&py<y+height;
+  if(!inside)expect(a.subarray(i,i+4)).toEqual(source.subarray(i,i+4));
+ }
+ expect(a.subarray((y*w+x)*4,(y*w+x)*4+3)).not.toEqual(source.subarray((y*w+x)*4,(y*w+x)*4+3));
+});
+
+it('maps the dedicated fixture region onto the selected luminaire face only',()=>{
+ const g=atlasBoxFace('fixture',3),uv=g.getAttribute('uv');
+ expect(g.groups.filter(v=>v.materialIndex===1)).toEqual([{start:30,count:6,materialIndex:1}]);
+ const expected=atlasUv('fixture',uv.getY(12),1-uv.getX(12));
+ expect(uv.getX(12)).toBeCloseTo(expected[0]);
+ expect(uv.getY(12)).toBeCloseTo(expected[1]);
+ g.dispose();
+});
