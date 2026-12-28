@@ -36,7 +36,7 @@ function metalMap(){
 export class TunnelV2{
  private panelMap=liningMap(true);private concreteMap=liningMap(false);
  private panel=new T.MeshStandardMaterial({map:this.panelMap,roughness:.72,metalness:0,side:T.DoubleSide,emissive:TUNNEL_LIGHT_COLOR,emissiveIntensity:.12});
- private concrete=new T.MeshStandardMaterial({map:this.concreteMap,roughness:.94,side:T.DoubleSide,emissive:STREET_LIGHT_COLOR,emissiveIntensity:.055});
+ private concrete=new T.MeshStandardMaterial({map:this.concreteMap,roughness:.94,side:T.DoubleSide,emissive:TUNNEL_LIGHT_COLOR,emissiveIntensity:.055});
  private outer=new T.MeshStandardMaterial({color:0x777d80,roughness:.95,side:T.DoubleSide});
  private metalTexture=metalMap();private metal=new T.MeshStandardMaterial({map:this.metalTexture,color:0xb4bdc0,metalness:.35,roughness:.65,side:T.DoubleSide});
  private dark=new T.MeshStandardMaterial({color:0x252d31,roughness:.9,side:T.DoubleSide});
@@ -103,5 +103,5 @@ export class TunnelV2{
  for(const [mat,list] of spriteBatches){const mesh=new T.InstancedMesh(this.spriteGeometry,mat,list.length);list.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();g.add(mesh);}
  for(const [mat,byGeo] of batches)for(const [geo,list] of byGeo){const mesh=new T.InstancedMesh(geo,mat,list.length);list.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();g.add(mesh);yield g;}
  }
- dispose(){for(const m of [this.panel,this.concrete,this.outer,this.metal,this.dark,this.red,this.housing,this.halo,this.led,this.green,this.sign,...this.spriteMaterials])m.dispose();for(const t of [this.panelMap,this.concreteMap,this.signMap,this.metalTexture,this.ledMap,this.housingMap,this.halo.map!])t.dispose();for(const g of [this.box,this.fan,this.ring,this.signGeometry,this.haloGeometry,this.spriteGeometry])g.dispose();}
+ dispose(){for(const m of [this.panel,this.concrete,this.outer,this.metal,this.dark,this.red,this.housing,this.halo,this.led,this.green,this.sign,...this.spriteMaterials]){m.map?.dispose();m.dispose();}for(const t of [this.panelMap,this.concreteMap,this.signMap,this.metalTexture,this.ledMap,this.housingMap,this.halo.map!])t.dispose();for(const g of [this.box,this.fan,this.ring,this.signGeometry,this.haloGeometry,this.spriteGeometry])g.dispose();}
 }
