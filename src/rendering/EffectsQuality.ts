@@ -1,3 +1,1 @@
-export function effectsQuality(profile:string|null){
- return {density:profile==='low'?.25:profile==='full'||profile==='high'?1:.5};
-}
+export function effectsQuality(profile:string|null){return {density:profile==='low'||profile==='eco'?.25:1};}

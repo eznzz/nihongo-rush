@@ -1,5 +1,1 @@
-export function lightingQuality(profile:string|null){
- if(profile==='low')return {highwayLights:6};
- if(profile==='full'||profile==='high')return {highwayLights:18};
- return {highwayLights:12};
-}
+export function lightingQuality(profile:string|null){return {highwayLights:profile==='low'||profile==='eco'?6:18};}
