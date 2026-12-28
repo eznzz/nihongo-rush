@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {atlasPlane,loadWanganAtlas} from './WanganAtlas';
+import {atlasPlane,atlasBoxFace,loadWanganAtlas,type AtlasRegion} from './WanganAtlas';
 import {fixtureHalo} from './FixtureDiffuser';
 import {createWanganPbrMaps} from './WanganTextureLibrary';
 import {HALF_WIDTH,point,tunnel,STREET_LIGHT_COLOR,TUNNEL_LIGHT_COLOR,TUNNEL_FIXTURE_SPACING,TUNNEL_FIXTURE_OFFSET,TUNNEL_FIXTURE_HEIGHT,TUNNEL_DIFFUSER_THICKNESS} from './ExpresswayProfile';
@@ -30,8 +30,17 @@ export class TunnelV2{
  private atlasMap:T.Texture|null=null;private atlasDisposed=false;
  private atlasGeometries=(['phone','fire','exit','distance'] as TunnelSpriteKind[]).map(atlasPlane);
  private atlasMaterial=new T.MeshBasicMaterial({toneMapped:false,side:T.DoubleSide});
+ private equipmentMaterial=new T.MeshStandardMaterial({roughness:.72,metalness:.1});
+ private equipmentGeometries=new Map<string,T.BufferGeometry>();
+ private equipmentMeshes:{mesh:T.InstancedMesh;fallback:T.Material;region:AtlasRegion;face:number}[]=[];
+ private equipmentBindings=new Map<T.BufferGeometry,{fallback:T.Material;region:AtlasRegion;face:number}>();
+ private equipmentGeometry(region:AtlasRegion,face:number,fallback:T.Material){
+ const key=region+':'+face+':'+fallback.uuid;let g=this.equipmentGeometries.get(key);
+ if(!g){g=atlasBoxFace(region,face);this.equipmentGeometries.set(key,g);this.equipmentBindings.set(g,{fallback,region,face});}return g;
+ }
+ private applyEquipment(mesh:T.InstancedMesh,fallback:T.Material){mesh.material=[fallback,this.equipmentMaterial];}
  private atlasMeshes:{mesh:T.InstancedMesh;index:number}[]=[];
- constructor(){loadWanganAtlas(map=>{if(this.atlasDisposed){map.dispose();return;}this.atlasMap=map;this.atlasMaterial.map=map;this.atlasMaterial.needsUpdate=true;for(const {mesh,index} of this.atlasMeshes){mesh.geometry=this.atlasGeometries[index];mesh.material=this.atlasMaterial;}});}
+ constructor(){loadWanganAtlas(map=>{if(this.atlasDisposed){map.dispose();return;}this.atlasMap=map;this.atlasMaterial.map=map;this.atlasMaterial.needsUpdate=true;this.equipmentMaterial.map=map;this.equipmentMaterial.needsUpdate=true;for(const {mesh,fallback} of this.equipmentMeshes)this.applyEquipment(mesh,fallback);for(const {mesh,index} of this.atlasMeshes){mesh.geometry=this.atlasGeometries[index];mesh.material=this.atlasMaterial;}});}
  private box=new T.BoxGeometry(1,1,1);
  private fan=new T.CylinderGeometry(.56,.56,2.6,16,1,true);
  private ring=new T.TorusGeometry(.53,.055,6,16);
@@ -81,14 +90,14 @@ export class TunnelV2{
   for(let s=a+2;s<b;s+=4)add(this.metal,s,side*(w-.11),2.95,.22,.46,.10);
  }
  for(let s=a+TUNNEL_FIXTURE_SPACING/2;s<b;s+=TUNNEL_FIXTURE_SPACING)for(const side of [-1,1]){const diffuserY=TUNNEL_FIXTURE_HEIGHT-.05;add(this.housing,s,side*TUNNEL_FIXTURE_OFFSET,diffuserY+.125,.60,.18,3.4);add(this.led,s,side*TUNNEL_FIXTURE_OFFSET,diffuserY,.48,TUNNEL_DIFFUSER_THICKNESS,3.2);}
- for(let s=a+40;s<b;s+=80)for(const o of [-.9,.9]){add(this.metal,s,o,6.32,1,1,1,this.fan,Math.PI/2);for(const end of [-1.3,1.3]){add(this.metal,s+end,o,6.32,1,1,1,this.ring);add(this.dark,s+end*.96,o,6.32,.93,.93,.04);for(const dx of [-.25,0,.25])add(this.metal,s+end*1.01,o+dx,6.32,.035,.8,.04);}add(this.metal,s,o,6.88,.14,.5,.18);add(this.metal,s-1,o,7.02,.36,.16,.28);add(this.metal,s+1,o,7.02,.36,.16,.28);}
- for(let s=a+20;s<b;s+=40)for(const side of [-1,1]){add(this.dark,s,side*(w-.07),1.35,.13,1.65,.92);add(this.red,s,side*(w-.16),1.35,.12,1.48,.76);add(this.metal,s,side*(w-.24),1.4,.04,.12,.22);add(this.green,s,side*(w-.19),2.3,.10,.10,.48);}
- if(((Math.floor(a/160)%3)+3)%3===1){const s=a+80;add(this.dark,s,-w+.10,1.65,.18,2.34,1.3);add(this.metal,s,-w+.22,1.65,.10,2.16,1.12);add(this.sign,s,-w+.29,2.92,1,1,1,this.signGeometry);}
- for(let s=a+10;s<b;s+=40)for(const side of [-1,1]){add(this.dark,s,side*(w-.18),3.12,.24,.18,.28);add(this.metal,s+.12,side*(w-.25),3.06,.22,.12,.19);}
+ for(let s=a+40;s<b;s+=80)for(const o of [-.9,.9]){add(this.metal,s,o,6.32,1,1,1,this.fan,Math.PI/2);for(const end of [-1.3,1.3]){add(this.metal,s+end,o,6.32,1,1,1,this.ring);add(this.dark,s+end*.96,o,6.32,.93,.93,.04,this.equipmentGeometry('grille',end>0?5:4,this.dark));for(const dx of [-.25,0,.25])add(this.metal,s+end*1.01,o+dx,6.32,.035,.8,.04);}add(this.metal,s,o,6.88,.14,.5,.18);add(this.metal,s-1,o,7.02,.36,.16,.28);add(this.metal,s+1,o,7.02,.36,.16,.28);}
+ for(let s=a+20;s<b;s+=40)for(const side of [-1,1]){add(this.dark,s,side*(w-.07),1.35,.13,1.65,.92);add(this.red,s,side*(w-.16),1.35,.12,1.48,.76,this.equipmentGeometry('fireCabinet',side===1?1:0,this.red));add(this.metal,s,side*(w-.24),1.4,.04,.12,.22);add(this.green,s,side*(w-.19),2.3,.10,.10,.48);}
+ if(((Math.floor(a/160)%3)+3)%3===1){const s=a+80;add(this.dark,s,-w+.10,1.65,.18,2.34,1.3);add(this.metal,s,-w+.22,1.65,.10,2.16,1.12,this.equipmentGeometry('exitDoor',0,this.metal));add(this.sign,s,-w+.29,2.92,1,1,1,this.signGeometry);}
+ for(let s=a+10;s<b;s+=40)for(const side of [-1,1]){add(this.dark,s,side*(w-.18),3.12,.24,.18,.28);add(this.metal,s+.12,side*(w-.25),3.06,.22,.12,.19,this.equipmentGeometry('electrical',side===1?1:0,this.metal));}
  const spriteBatches=new Map<T.Material,T.Matrix4[]>();
  for(const item of tunnelSpriteStations(a,b)){const p=point(item.s,item.side*(w-.035));d.position.set(p.x,p.y+2.15,p.z);d.rotation.set(0,-item.side*Math.PI/2,0);d.scale.set(1.15,.56,1);d.updateMatrix();const mat=this.spriteMaterials[(['phone','fire','exit','distance'] as TunnelSpriteKind[]).indexOf(item.kind)];const list=spriteBatches.get(mat)??[];list.push(d.matrix.clone());spriteBatches.set(mat,list);}
  for(const [mat,list] of spriteBatches){const mesh=new T.InstancedMesh(this.spriteGeometry,mat,list.length);list.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();const index=this.spriteMaterials.indexOf(mat as T.MeshBasicMaterial);if(index>=0){this.atlasMeshes.push({mesh,index});if(this.atlasMap){mesh.geometry=this.atlasGeometries[index];mesh.material=this.atlasMaterial;}}g.add(mesh);}
- for(const [mat,byGeo] of batches)for(const [geo,list] of byGeo){const mesh=new T.InstancedMesh(geo,mat,list.length);list.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();g.add(mesh);yield g;}
+ for(const [mat,byGeo] of batches)for(const [geo,list] of byGeo){const mesh=new T.InstancedMesh(geo,mat,list.length);list.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();const binding=this.equipmentBindings.get(geo);if(binding){this.equipmentMeshes.push({mesh,...binding});if(this.atlasMap)this.applyEquipment(mesh,binding.fallback);}g.add(mesh);yield g;}
  }
- dispose(){this.atlasDisposed=true;this.atlasMap?.dispose();this.atlasMaterial.dispose();this.atlasGeometries.forEach(g=>g.dispose());this.atlasMeshes=[];for(const m of [this.panel,this.concrete,this.outer,this.metal,this.dark,this.red,this.housing,this.halo,this.led,this.green,this.sign,...this.spriteMaterials])m.dispose();for(const m of [...this.spriteMaterials,this.sign])m.map?.dispose();for(const tex of [this.signMap,this.halo.map!])tex.dispose();for(const g of [this.box,this.fan,this.ring,this.signGeometry,this.haloGeometry,this.spriteGeometry])g.dispose();}
+ dispose(){this.atlasDisposed=true;this.atlasMap?.dispose();this.atlasMaterial.dispose();this.equipmentMaterial.dispose();for(const g of this.equipmentGeometries.values())g.dispose();this.equipmentGeometries.clear();this.equipmentBindings.clear();this.equipmentMeshes=[];this.atlasGeometries.forEach(g=>g.dispose());this.atlasMeshes=[];for(const m of [this.panel,this.concrete,this.outer,this.metal,this.dark,this.red,this.housing,this.halo,this.led,this.green,this.sign,...this.spriteMaterials])m.dispose();for(const m of [...this.spriteMaterials,this.sign])m.map?.dispose();for(const tex of [this.signMap,this.halo.map!])tex.dispose();for(const g of [this.box,this.fan,this.ring,this.signGeometry,this.haloGeometry,this.spriteGeometry])g.dispose();}
 }

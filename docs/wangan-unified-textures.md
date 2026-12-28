@@ -16,3 +16,5 @@ One generated 1536 × 1024 PNG; each registered region is at most 512 px. Shared
 Corrected PNG uploaded and renamed to canonical path without modifying image bytes. Initial fallback-only build passed CI and deployment; atlas-enabled build pending.
 
 Production atlas format: lossless WebP generated from retained PNG by scripts/build-wangan-atlas.mjs before asset processing. No UV or dimension changes; GPU decoded footprint unchanged. CI and visual validation pending.
+
+WebP CI and deployment passed (2,971,312 to 1,913,018 bytes). Equipment face integration uses one shared standard material and selected box-face UV groups; other faces retain fallback material. Existing cabinet, door, fan grille and electrical housing positions and dimensions retained. Additional material groups can increase draw calls; benchmark pending. Phone cabinet, tiled walls and light fixtures not migrated yet; avoid baked glow and repeated-atlas bleeding.

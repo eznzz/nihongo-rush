@@ -6,11 +6,13 @@ export function atlasUv(region:AtlasRegion,u:number,v:number):[number,number]{
  const [x0,y0,x1,y1]=atlasRegions[region];
  return [(x0+2+u*(x1-x0-4))/atlasWidth,1-(y1-2-v*(y1-y0-4))/atlasHeight];
 }
-export function atlasPlane(region:AtlasRegion){
- const g=new T.PlaneGeometry(1,1),uv=g.getAttribute('uv');
+export function atlasGeometry(g:T.BufferGeometry,region:AtlasRegion){
+ const uv=g.getAttribute('uv');
  for(let i=0;i<uv.count;i++){const [u,v]=atlasUv(region,uv.getX(i),uv.getY(i));uv.setXY(i,u,v);}
  return g;
 }
+export function atlasPlane(region:AtlasRegion){return atlasGeometry(new T.PlaneGeometry(1,1),region);}
+export function atlasBoxFace(region:AtlasRegion,face:number){const g=new T.BoxGeometry(1,1,1);const uv=g.getAttribute('uv');for(let i=face*4;i<face*4+4;i++){const [u,v]=atlasUv(region,uv.getX(i),uv.getY(i));uv.setXY(i,u,v);}g.clearGroups();for(let i=0;i<6;i++)g.addGroup(i*6,6,i===face?1:0);return g;}
 export function loadWanganAtlas(ready:(map:T.Texture)=>void){
  new T.TextureLoader().load(import.meta.env.BASE_URL+'textures/atlases/wangan-tunnel-v1.webp',map=>{
  if(map.image.width!==atlasWidth||map.image.height!==atlasHeight){map.dispose();console.warn('Wangan atlas dimensions invalid');return;}
