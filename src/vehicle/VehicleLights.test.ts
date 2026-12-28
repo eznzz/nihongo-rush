@@ -27,7 +27,7 @@ it('shares audited stock UV origins even without emissive meshes',()=>{
 it('prioritizes explicit calibration and size over geometry',()=>{
  const {body,holder}=bodyWithHolder();mesh(holder,'headlight_l','headlight_l',-.6);mesh(holder,'headlight_r','headlight_r',.6);
  calibrationProfiles.rx7={front:[{position:[-.5,.4,-1.7],size:[.2,.1]},{position:[.5,.4,-1.7]}]};
- try{new VehicleLights(body,'rx7').bind();const {beams,glints}=expectShared(body);expect(beams[0].position.toArray()).toEqual([-.5,.4,-1.7]);expect(glints[0].scale.toArray()).toEqual([.2,.1,1]);}finally{delete calibrationProfiles.rx7;}
+ try{new VehicleLights(body,'rx7').bind();const {beams,glints}=expectShared(body);expect(beams[0].position.toArray()).toEqual([-.5,.4,-1.7]);expect(glints[0].scale.toArray()).toEqual([.4,.2,1]);}finally{delete calibrationProfiles.rx7;}
 });
 it('uses exact packed RWB front candidates without making the atlas emissive',()=>{
  const {body,holder}=bodyWithHolder();const left=mesh(holder,'wing_lf_ok','comet_lights',-.6),right=mesh(holder,'wing_rf_ok','comet_lights',.6);
@@ -59,3 +59,5 @@ it('limits S15 packed glints and emission to audited front cells',()=>{
 });
 
 it('binds RWB front optics when Blender adds numeric suffixes to lamp nodes and materials',()=>{const {body,holder}=bodyWithHolder();mesh(holder,'Wing_LF_OK_Comet_Lights.001','Comet_Lights.001',-.6);mesh(holder,'Wing_RF_OK_Comet_Lights.002','Comet_Lights.003',.6);new VehicleLights(body,'911').bind();expectShared(body);});
+
+it('uses larger and brighter front headlight glints and beams for every player vehicle',()=>{const {body}=bodyWithHolder();const lights=new VehicleLights(body,'stock-brz');lights.bind();const {beams,glints}=expectShared(body);expect(beams.every(b=>b.intensity===1350)).toBe(true);expect(glints.every(g=>g.scale.x>=.36&&g.scale.y>=.26&&g.material.opacity===.95)).toBe(true);lights.toggle();expect(beams.every(b=>b.intensity===0)).toBe(true);expect(glints.every(g=>g.material.opacity===0)).toBe(true);});

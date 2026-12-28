@@ -59,3 +59,6 @@ Regression correction: TunnelV2 analytic normals had sign opposite to index wind
 
 
 Asphalt finish adjustment: raise procedural roughness map from 0.35–0.83 to 0.55–0.81 and set the CINEMATIC A scalar roughness to 0.95 (0.90 when PBR maps are disabled). Metallic remains zero. This reduces broad specular sheen while retaining wet-road lighting response, normal microstructure, albedo, wear and road lighting. Visual acceptance pending.
+
+
+Headlight optical boost across player and NPC fleets: increase front beam intensity/range and widen SpotLight cone, enlarge and brighten front optical sprites, and expand NPC ground-beam footprint/opacity. Rear lamps unchanged. This is a shared lighting effect, not a per-car texture change. Verify brightness under CINEMATIC A and avoid excessive clipping/bloom; visual acceptance pending.
