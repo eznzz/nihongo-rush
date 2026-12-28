@@ -15,8 +15,8 @@ Baseline: 2026-12-23, V16.4.4 (9966d99). Current sprint supersedes historical en
 - GFX-PROFILE-01 VERIFY: Eco enables Default postprocess and bokeh; Eco/Low use Default 18-light budget. CI and Alpha deployment passed at f31c7a5; visual acceptance pending.
 - GFX-TEXTURE-01 TODO: cap Eco/Low textures at 256 px and Cinematic at 512 px, preserving aspect ratio across all asset paths.
 - GFX-FIXTURE-01 VERIFY: removed synthetic street lamp emissive markers on loaded GLB; tunnel housing extends to crown, diffuser and light position unchanged. Visual verification of actual GLB emitter alignment and housing fit pending.
-- GFX-NAME-01 VERIFY: exactly three menu profiles, Eco/Low/Cinematic; missing and legacy quality values normalize to Cinematic, including benchmark labels. Prior CI/deployment passed at 6971abe; new CI pending.
-- GFX-GLB-01 TODO: retain equal existing geometry LOD for Eco/Low; original geometry without LOD for Cinematic, player and NPC.
+- GFX-NAME-01 VERIFY: exactly three menu profiles, Eco/Low/Cinematic; missing and legacy quality values normalize to Cinematic, including benchmark labels. CI/deployment passed at ee27f7f.
+- GFX-GLB-01 VERIFY: Cinematic forces original player and NPC source GLB, disables optimized player override and NPC economy materials; Eco/Low retain existing identical NPC LOD thresholds and player model selection. Original NPC calibration, player economy LOD coverage and visual/performance acceptance pending.
 
 ## Current sprint — V16.10
 

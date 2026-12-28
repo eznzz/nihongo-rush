@@ -19,3 +19,5 @@ Eco uses Default postprocess and bokeh; Eco and Low share the Default 18-light b
 Cinematic is now exposed in the menu; legacy full/high selection migrates to cinematic. It currently uses Default rendering behavior. Street GLB synthetic emissive markers removed; tunnel housing connects to crown while diffuser position is unchanged. Visual acceptance pending.
 
 Revised approved specification: exactly Eco, Low and Cinematic (default); legacy quality values normalize to Cinematic. Eco/Low retain equal existing LOD and 256 px textures; Cinematic targets original geometry and 512 px textures. Eco variant generation now requests 256 px; existing binaries and runtime caps remain pending.
+
+Cinematic now forces original player and NPC GLB paths; NPC economy materials are restricted to Eco/Low. Existing NPC distance thresholds 35/100 m with 10 m hysteresis retained. Original NPC calibration and performance require runtime QA. Player economy LOD remains conditional on existing optimized model selection.
