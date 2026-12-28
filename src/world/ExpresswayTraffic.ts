@@ -1,4 +1,5 @@
 import {trafficSteer,trafficHeadingOffset} from './TrafficMotion';
+import {TrafficSkidMarks} from './TrafficSkidMarks';
 import {prepareTrafficWheels,animateTrafficWheels} from './TrafficWheels';
 import * as T from 'three';
 import {trafficLod} from './TrafficLod';
@@ -19,7 +20,7 @@ const fallbackBounds={length:4.8,width:1.9};
 const masses:Readonly<Record<string,number>>={"gto":1710,"impreza":1500,"aristo":1680,"townace":1300,"npr":4200};
 const noObstacles:readonly TrafficObstacle[]=[];
 export class ExpresswayTraffic{
- readonly root=new T.Group();private slots:Slot[]=[];private center=NaN;
+ readonly root=new T.Group();private skidMarks=new TrafficSkidMarks();private slots:Slot[]=[];private center=NaN;
  private bounds=new Map<string,{width:number;length:number}>();private beam=new T.SpotLight(0xffefd8,450,38,.42,.65,2);private loading?:Promise<void>;private templates=new Map<string,T.Group>();private variants=new Map<string,T.Group>();private pool=new Map<string,T.Group[]>();private attachBudget=1;private pooledCount=0;private poolHits=0;private poolMisses=0;private droppedModels=0;private others:TrafficObstacle[]=[];private candidates=0;private queries=0;
  private retiredMaterials=new Set<T.Material>();private disposedMaterials=0;
  private retireVariant(root:T.Group){root.traverse(o=>{if(o instanceof T.Mesh)for(const m of Array.isArray(o.material)?o.material:[o.material])if(trafficPaintSource.has(m))this.retiredMaterials.add(m);});}
@@ -43,7 +44,7 @@ export class ExpresswayTraffic{
  const [x,,z]=pair[0];const m=this.groundBeamMaterial??=new T.MeshBasicMaterial({map:this.beamTexture,color:0xfff3df,opacity:.48,transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthTest:true,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});const beam=new T.InstancedMesh(this.beamGeometry,m,2);beam.name='npc-headlight-ground-beam';const transform=new T.Object3D();transform.rotation.x=-Math.PI/2;transform.scale.set(3.2,16,1);for(let i=0;i<2;i++){transform.position.set((i===0?-1:1)*x,.035,z-8);transform.updateMatrix();beam.setMatrixAt(i,transform.matrix);}beam.instanceMatrix.needsUpdate=true;beam.computeBoundingSphere();group.add(beam);}
  model.add(group);this.optics.set(model,group);return group;
  }
- constructor(count=12,private npcLights=false,private quality:string|null='full'){this.beam.visible=npcLights;this.beam.intensity=0;this.root.add(this.beam,this.beam.target);for(let i=0;i<count;i++)this.slots.push({s:0,lane:i%3,speed:20,desired:20,o:LANES[i%3],target:i%3,cooldown:0,mode:'CRUISE',color:0});}
+ constructor(count=12,private npcLights=false,private quality:string|null=null){this.root.add(this.skidMarks.root);this.beam.visible=npcLights;this.beam.intensity=0;this.root.add(this.beam,this.beam.target);for(let i=0;i<count;i++)this.slots.push({s:0,lane:i%3,speed:20,desired:20,o:LANES[i%3],target:i%3,cooldown:0,mode:'CRUISE',color:0});}
  private variantKey(id:string,color:number,lod:number){return id+':'+((id==='gto'||id==='aristo'||id==='impreza'||id==='townace')?color:0)+':'+lod;}
  private release(c:Slot){if(!c.model)return;const key=this.variantKey(c.entry!.id,c.color,c.lod!);let list=this.pool.get(key);c.model.removeFromParent();if((list?.length??0)<2&&this.pooledCount<12){if(!list){list=[];this.pool.set(key,list);}list.push(c.model);this.pooledCount++;}else{this.droppedModels++;const optics=this.optics.get(c.model);if(optics)for(const o of optics.children)if(o instanceof T.Sprite)o.material.dispose();else if(o instanceof T.InstancedMesh)o.dispose();}c.model=undefined;}
  private spawn(c:Slot){this.release(c);c.entry=chooseTraffic(Math.random());c.color=c.entry?.id==='townace'?chooseTownAceColor(Math.random()):(c.entry?.id==='gto'||c.entry?.id==='aristo'||c.entry?.id==='impreza')?chooseTrafficColor(Math.random()):0;c.speed=19+Math.random()*8;c.desired=c.speed;c.target=c.lane;c.o=LANES[c.lane];c.cooldown=0;c.planIn=Math.random()*.1;c.lod=undefined;c.mode='CRUISE';c.wheelDistance=0;c.lateralVelocity=0;c.acceleration=0;c.contactTime=0;c.impactYaw=0;c.impactRate=0;}
@@ -92,7 +93,8 @@ export class ExpresswayTraffic{
    if(c.model)obstacle(c);
    if(c.model){c.impactRate=((c.impactRate??0)-(c.impactYaw??0)*5*dt)*Math.exp(-3*dt);c.impactYaw=Math.max(-.65,Math.min(.65,(c.impactYaw??0)+c.impactRate*dt));if((c.lod??3)<3)animateTrafficWheels(c.model,c.wheelDistance??0,trafficSteer(trafficPose(c.s-2,c.lane,c.o).yaw,trafficPose(c.s+2,c.lane,c.o).yaw,4,d.length*.6,c.speed,c.lateralVelocity??0));}
   }
-  this.collideFleet();for(const c of this.slots)if(c.model){const p=trafficPose(c.s,c.lane,c.o,c.o+trafficHeadingOffset(c.speed,c.lateralVelocity??0));c.model.position.set(p.x,p.y,p.z);c.model.rotation.y=p.yaw+(c.impactYaw??0);}
+  this.collideFleet();for(let i=0;i<this.slots.length;i++){const c=this.slots[i];if(!c.model||!c.entry){this.skidMarks.clearSlot(i);continue;}const p=trafficPose(c.s,c.lane,c.o,c.o+trafficHeadingOffset(c.speed,c.lateralVelocity??0));c.model.position.set(p.x,p.y,p.z);c.model.rotation.y=p.yaw+(c.impactYaw??0);c.model.updateMatrixWorld(true);const slide=Math.abs(c.lateralVelocity??0)+Math.abs(c.impactYaw??0)*c.speed*.55;const intensity=(c.contactTime??0)>0&&c.speed>2&&slide>1?Math.min(.68,.24+slide*.055):0;if(intensity){const d=this.bounds.get(c.entry.id)??fallbackBounds,wheels:T.Vector3[]=[];for(const z of [-d.length*.32,d.length*.32])for(const x of [-d.width*.34,d.width*.34]){const v=c.model.localToWorld(new T.Vector3(x,0,z)),ground=point(c.s-z,c.o+x).y;v.y=ground+.025;wheels.push(v);}this.skidMarks.add(i,wheels,intensity);}else this.skidMarks.clearSlot(i);}
   this.updateLights();this.trimVariants();this.collectRetired();
  }
+ dispose(){this.skidMarks.dispose();this.collectRetired();}
 }

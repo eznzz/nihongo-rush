@@ -13,7 +13,7 @@ export class TrafficSkidMarks{
   this.geometry.setAttribute('position',new T.BufferAttribute(this.positions,3).setUsage(T.DynamicDrawUsage));
   this.geometry.setAttribute('markAlpha',new T.BufferAttribute(this.alpha,1).setUsage(T.DynamicDrawUsage));
   this.geometry.setDrawRange(0,LIMIT*6);
-  const material=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,vertexShader:`attribute float markAlpha;varying float vAlpha;void main(){vAlpha=markAlpha;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying float vAlpha;void main(){gl_FragColor=vec4(vec3(.012,.012,.014),vAlpha);#include <tonemapping_fragment>\n#include <colorspace_fragment>}`});
+  const material=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,vertexShader:`attribute float markAlpha;varying float vAlpha;void main(){vAlpha=markAlpha;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying float vAlpha;void main(){gl_FragColor=vec4(vec3(.012,.012,.014),vAlpha);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>}`});
   this.mesh=new T.Mesh(this.geometry,material);this.mesh.name='npc-collision-skid-marks';this.mesh.frustumCulled=false;this.root.add(this.mesh);
  }
  add(slot:number,wheels:readonly T.Vector3[],intensity:number){
