@@ -755,3 +755,5 @@ GFX-TEXTURE-01 WIP: ?textureAudit=1 logs loaded material texture dimensions by p
 GFX-TEXTURE-01: fix TS2345 in texture audit test by using a real DataTexture instead of an invalid TexImageSource mock. Previous d7da505 CI/deployment failed at TypeScript build; fix verification pending.
 
 GFX-TEXTURE-01: 8f03a91 CI and Alpha deployment passed. Extend opt-in texture audit to standalone scene background and environment textures, deduplicating within the environment report; render targets remain excluded. Added regression test. Actual sky budget compliance and browser verification pending.
+
+GFX-FIXTURE-01 / GFX-GLB-01: user visual logs show suspended tunnel fixtures and five Cinematic NPC original GLB 404s. Compact housing now spans y=6.97–7.15, diffuser center y=6.935; existing lighting anchors unchanged. Cinematic NPC originals load from tracked public/vehicles/traffic instead of generated models. User logs also show immutable WebGL texture errors in all presets and no active live reflection; investigate separately. CI/deployment for 53b30aa passed. New visual/runtime verification pending.
