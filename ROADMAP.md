@@ -12,8 +12,8 @@ Baseline: 2026-12-23, V16.4.4 (9966d99). Current sprint supersedes historical en
 
 ## Wangan viaduct — unified atlas
 
-- GFX-VIADUCT-ATLAS-01 TODO: perform a post-geometry surface audit, then finalize the shared 1536×1024 atlas master, lossless WebP runtime copy and named UV manifest (max 512×512 px per region). Texture generation and integration remain pending until the geometry pass is visually accepted. [Specification](docs/viaduct-atlas-spec.md).
-- GFX-VIADUCT-GEOM-02 VERIFY: twin steel box girders plus web splice plates, bolt heads, weld-bead geometry, stiffeners, elastomer bearing pads, anchor bolts, chunk-end expansion-joint seals, longitudinal drainage runs/clamps and supported cable trays are implemented. Unit tests cover global splice phase and swept chunk continuity; CI and browser visual acceptance (curves, chunk seams, clearances, moving camera, GPU cost) remain required before DONE.
+- GFX-VIADUCT-ATLAS-01 TODO: post-geometry surface audit completed and atlas specification revised. Three synchronized 1536×1024 BaseColor/Normal/ORM atlases, lossless WebP runtime copies and a named UV manifest are specified; source image generation, manifest implementation and runtime integration remain pending. [Surface audit](docs/viaduct-surface-texture-audit.md) · [Specification](docs/viaduct-atlas-spec.md).
+- GFX-VIADUCT-GEOM-02 VERIFY: twin steel box girders, longitudinal fillet-weld geometry, web splice plates, bolt heads, stiffeners, elastomer bearing pads, bearing anchor bolts, chunk-end expansion seals, curved cylindrical drainage with vertical drops/clamps, and open U-section cable trays with supports are implemented. Unit tests and CI/build passed at `ea01e374`; browser visual acceptance (curves, chunk seams, clearances, moving camera, GPU cost) remains required before DONE.
 
 ## Graphics revision — approved
 
