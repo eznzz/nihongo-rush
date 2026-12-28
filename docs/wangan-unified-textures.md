@@ -73,3 +73,7 @@ TunnelV2 concrete has two explicit modes. Default remains procedural shared PBR 
 
 ## Uniform tunnel concrete atlas regeneration (2026-12-28)
 The atlas build now deterministically regenerates only the registered `concrete` rectangle [4,4,353,269] in the canonical 1536x1024 RGBA atlas. The replacement is a neutral, low-contrast, seamless concrete microtexture generated from periodic multi-frequency fields; it removes directional bands and large stains while retaining subtle aggregate variation. Every pixel outside this rectangle is copied unchanged from the source buffer. The same generated atlas feeds the lossless production WebP and 768x512 compact WebP. CI regression test verifies deterministic output and pixel identity outside the concrete rectangle. This is a generated material texture, not a scanned concrete photograph. Fixture region and all other atlas regions are retained unchanged.
+
+
+## Atlas concrete approved as TunnelV2 default (2026-12-28)
+After deterministic regeneration of the concrete region, TunnelV2 now samples the atlas `concrete` region by default. The shared procedural PBR concrete remains available only as an explicit comparison/fallback with `?tunnelConcrete=procedural`. The atlas concrete uses the existing tunnel shader region repeat and scalar roughness; it does not bind unrelated procedural normal/roughness maps. CI regression test verifies the default and explicit override. Visual acceptance under CINEMATIC A remains required before closing the tunnel phase.
