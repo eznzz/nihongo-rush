@@ -6,6 +6,9 @@ import {fixtureHalo} from './FixtureDiffuser';
 import {createWanganPbrMaps} from './WanganTextureLibrary';
 import {CHUNK,HALF_WIDTH,point,isUnderpassChunk,UNDERPASS_FIXTURE_SPACING,UNDERPASS_FIXTURE_OFFSET,UNDERPASS_FIXTURE_HEIGHT,UNDERPASS_DIFFUSER_THICKNESS,FIXTURE_HALO_GAP} from './ExpresswayProfile';
 export function taperedPierGeometry(){const g=new T.BufferGeometry();const v=[-.5,-.5,-.5,.5,-.5,-.5,.5,-.5,.5,-.5,-.5,.5,-.36,.5,-.42,.36,.5,-.42,.36,.5,.42,-.36,.5,.42];const idx=[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7];g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);const flat=g.toNonIndexed();g.dispose();flat.computeVertexNormals();const pos=flat.getAttribute('position'),uv=[];for(let i=0;i<pos.count;i+=3){const n=flat.getAttribute('normal');const axis=Math.abs(n.getX(i))>.5?0:Math.abs(n.getY(i))>.5?1:2;for(let j=i;j<i+3;j++)uv.push((axis===0?pos.getZ(j):pos.getX(j))+.5,(axis===1?pos.getZ(j):pos.getY(j))+.5);}flat.setAttribute('uv',new T.Float32BufferAttribute(uv,2));return flat;}
+export const VIADUCT_BOX_GIRDER_CENTERS=[-3.8,3.8] as const;
+export const VIADUCT_BOX_GIRDER_WIDTH=2.15;
+export const VIADUCT_BOX_GIRDER_WEB_OFFSET=.985;
 export function viaductSupportStations(a:number,b:number,spacing=32){const out:number[]=[];for(let s=Math.ceil((a-spacing/2)/spacing)*spacing+spacing/2;s<b;s+=spacing)out.push(s);return out;}
 export function viaductDiaphragmStations(a:number,b:number,spacing=4){const out:number[]=[];for(let s=Math.ceil((a-spacing/2)/spacing)*spacing+spacing/2;s<b;s+=spacing)out.push(s);return out;}
 // Continuous swept rectangular section, with shared station coordinates at chunk boundaries.
@@ -75,12 +78,10 @@ export class ExpresswayDetail{
  sweep(this.underConcrete,0,7.25,15.6,.65);
  // Two closed-cell box girders. Each cell is assembled from continuous top/bottom flanges and twin webs.
  // The plate overlaps are intentional: they create a closed structural section rather than four isolated beams.
- for(const center of [-3.8,3.8]){
-  sweep(this.steel,center,6.835,2.15,.18);   // top flange, tied into deck soffit
-  sweep(this.steel,center,5.105,1.55,.18);   // bottom flange
-  for(const web of [-.985,.985])sweep(this.steel,center+web,5.97,.18,1.58);
-  // Longitudinal web stiffener strips and bottom-flange edge returns.
-  for(const web of [-.985,.985])sweep(this.steel,center+web,5.97,.055,1.32);
+ for(const center of VIADUCT_BOX_GIRDER_CENTERS){
+  sweep(this.steel,center,6.835,VIADUCT_BOX_GIRDER_WIDTH,.18); // top flange, tied into deck soffit
+  sweep(this.steel,center,5.105,VIADUCT_BOX_GIRDER_WIDTH,.18); // bottom flange
+  for(const web of [-VIADUCT_BOX_GIRDER_WEB_OFFSET,VIADUCT_BOX_GIRDER_WEB_OFFSET])sweep(this.steel,center+web,5.97,.18,1.58);
  }
  // Continuous edge fascia, parapet stems and galvanized cap rails.
  for(const side of [-1,1]){
@@ -94,7 +95,7 @@ export class ExpresswayDetail{
   crossheads.push({s,o:0,y:6.35,x:14.8,h:.55,z:1.55});
   for(const side of [-1,1]){
    const o=side*6.7;piers.push({s,o,y:3.1,x:.98,h:6.2,z:1.18});
-   columns.push({s,o,y:.35,x:1.9,h:.7,z:2.1});bearings.push({s,o,y:6.68,x:1.02,h:.28,z:1.42});bearingPlates.push({s,o,y:6.86,x:.88,h:.10,z:1.24});footings.push({s,o,y:-.02,x:2.8,h:.42,z:2.8});
+   columns.push({s,o,y:.35,x:1.9,h:.7,z:2.1});const bearingO=side*3.8;bearings.push({s,o:bearingO,y:6.68,x:1.02,h:.28,z:1.42});bearingPlates.push({s,o:bearingO,y:6.86,x:.88,h:.10,z:1.24});footings.push({s,o,y:-.02,x:2.8,h:.42,z:2.8});
   }
  }
  for(let s=a+UNDERPASS_FIXTURE_SPACING/2;s<a+CHUNK;s+=UNDERPASS_FIXTURE_SPACING)for(const side of [-1,1]){
