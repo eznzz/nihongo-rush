@@ -787,3 +787,5 @@ GFX-TEXTURE-01 WIP: reduce atlas box face groups from six to two, preserve trian
 GFX-TEXTURE-01 WIP: split inner left wall around emergency door and recess door leaf behind wall plane, retain outer shell and collision envelope. Closed decorative recess, not traversable exit. CI and visual acceptance pending.
 
 GFX-TEXTURE-01 WIP: 7203b77 CI/deploy passed. Match fire cabinet and wall grille geometry to registered atlas aspect ratios; preserve sign aspect ratios and align recessed door header. Pixel verification and remaining fixture/cable/asphalt UV work pending. CI pending.
+
+GFX-TEXTURE-01 WIP: bind existing cables atlas region to inward-facing upper cable channel surface only; retain other faces and supports. Region coordinates remain provisional, visual verification required. CI pending.

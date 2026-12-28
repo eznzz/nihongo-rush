@@ -36,3 +36,5 @@ Atlas runtime optimization: reorder box indices into two material groups (30 fal
 Emergency door recess: inner wall segments split at door station, upper lintel retained, door leaf behind inner wall plane and deeper jambs. Outer tunnel shell remains intact; no new collision or traversable route. Visual verification pending.
 
 Aspect correction: fire cabinet face 1.00 x 1.10 m, service grille .20 x .30 m, sign widths derived from registered atlas rectangles. Door header depth matches jambs. Dimensions based on registered UV bounds, not surveyed equipment or pixel-verified atlas. 7203b77 CI/deploy passed.
+
+Cable channel: inward-facing upper channel surface samples existing cables atlas region; other faces retain original materials. This is provisional UV integration, not pixel-verified. Lighting and collision unchanged.
