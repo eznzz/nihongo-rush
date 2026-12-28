@@ -1,5 +1,6 @@
 import sharp from 'sharp';
-import {readFile,writeFile,rename,stat} from 'node:fs/promises';
+import {rename,stat} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
 
 export const TUNNEL_CONCRETE_REGION={x:4,y:4,width:349,height:265};
 export function regenerateTunnelConcretePixels(input,width,height){
@@ -25,9 +26,10 @@ export function regenerateTunnelConcretePixels(input,width,height){
   return output;
 }
 
+async function buildTunnelAtlas(){
 const source='public/textures/atlases/wangan-tunnel-v1.png';
 const target='public/textures/atlases/wangan-tunnel-v1.webp';
-try{await stat(source);}catch(e){if(e.code==='ENOENT'){console.log('Wangan atlas source absent; fallback retained');process.exit(0);}throw e;}
+try{await stat(source);}catch(e){if(e.code==='ENOENT'){console.log('Wangan atlas source absent; fallback retained');return;}throw e;}
 const decoded=await sharp(source).ensureAlpha().raw().toBuffer({resolveWithObject:true});
 if(decoded.info.width!==1536||decoded.info.height!==1024||decoded.info.channels!==4||decoded.info.format!=='raw')throw Error('Invalid Wangan atlas source');
 const pixels=regenerateTunnelConcretePixels(decoded.data,decoded.info.width,decoded.info.height);
@@ -47,3 +49,6 @@ const small=await sharp(compact+'.tmp').metadata();
 if(small.width!==768||small.height!==512||small.format!=='webp')throw Error('Invalid compact atlas');
 await rename(compact+'.tmp',compact);
 console.log('Wangan compact atlas regenerated',small.width,'x',small.height);
+
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await buildTunnelAtlas();
