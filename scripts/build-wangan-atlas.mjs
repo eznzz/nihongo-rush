@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import {rename} from 'node:fs/promises';
+import {rename,readFile} from 'node:fs/promises';
 const source='public/textures/atlases/wangan-tunnel-v2.webp';
 const png='public/textures/atlases/wangan-tunnel-v2.png';
 const a=await sharp(source).ensureAlpha().raw().toBuffer({resolveWithObject:true});
@@ -9,3 +9,29 @@ const compact='public/textures/atlases/wangan-tunnel-v2-256.webp';
 await sharp(source).resize(768,512,{kernel:'lanczos3'}).webp({lossless:true,effort:6}).toFile(compact+'.tmp');
 await rename(compact+'.tmp',compact);
 console.log('V2 atlas verified against PNG; original assets untouched');
+
+ // Viaduct: all maps share the same pixel grid. The optional PNG originals
+ // are independently compared when supplied; absent originals are not claimed verified.
+ for(const channel of ['basecolor','normal','orm']){
+  const prefix='public/textures/atlases/wangan-viaduct-v1-'+channel;
+  const bytes=await readFile(prefix+'.webp');
+  let lossless=false;
+  for(let offset=12;offset+8<=bytes.length;){const tag=bytes.toString('ascii',offset,offset+4),size=bytes.readUInt32LE(offset+4);if(tag==='VP8L')lossless=true;if(tag==='VP8 ')throw Error('Lossy viaduct atlas: '+channel);offset+=8+size+(size%2);}
+  if(!lossless)throw Error('Expected lossless WebP: '+channel);
+  const {data,info}=await sharp(bytes).removeAlpha().raw().toBuffer({resolveWithObject:true});
+  if(info.width!==1536||info.height!==1024||info.channels!==3)throw Error('Invalid viaduct atlas: '+channel);
+  const original=await readFile(prefix+'.png').catch(error=>{if(error.code==='ENOENT')return null;throw error;});
+  if(original){const png=await sharp(original).removeAlpha().raw().toBuffer({resolveWithObject:true});if(png.info.width!==info.width||png.info.height!==info.height||png.info.channels!==3||!data.equals(png.data))throw Error('Viaduct PNG/WebP mismatch: '+channel);}
+  else console.warn('Viaduct PNG not supplied; source identity unverified: '+channel);
+  // Aligned 2x2 box filter does not cross any region boundary; normalize averaged normals.
+  const w=768,h=512,out=Buffer.alloc(w*h*3);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const i=(y*w+x)*3,p=(y*2*info.width+x*2)*3;
+   const rgb=[0,1,2].map(c=>(data[p+c]+data[p+3+c]+data[p+info.width*3+c]+data[p+info.width*3+3+c])/4);
+   if(channel==='normal'){const v=rgb.map(c=>c/127.5-1),len=Math.hypot(...v);for(let c=0;c<3;c++)out[i+c]=Math.round((len>1e-6?v[c]/len:c===2?1:0)*127.5+127.5);}
+   else for(let c=0;c<3;c++)out[i+c]=Math.round(rgb[c]);
+  }
+  const dest=prefix+'-256.webp';
+  await sharp(out,{raw:{width:w,height:h,channels:3}}).webp({lossless:true,effort:4}).toFile(dest+'.tmp');await rename(dest+'.tmp',dest);
+ }
+ console.log('Viaduct lossless WebP full/compact prepared; source PNG comparison if available.');

@@ -16,6 +16,8 @@ async function limit(data,label,maxDimension=LIMIT){const meta=await sharp(data)
 for await(const path of walk('public')){
  if(path.replaceAll('\\','/').match(/\/textures\/atlases\/wangan-tunnel-v[12]-256\.webp$/)){const meta=await sharp(await readFile(path)).metadata();if(meta.width!==768||meta.height!==512||meta.format!=='webp')throw Error('Invalid compact Wangan atlas: '+path);checked++;continue;}
  if(path.replaceAll('\\','/').match(/\/textures\/atlases\/wangan-tunnel-v[12]\.(png|webp)$/)){const meta=await sharp(await readFile(path)).metadata();if(meta.width!==1536||meta.height!==1024||meta.format!==(path.endsWith('.webp')?'webp':'png'))throw Error('Invalid Wangan atlas: '+path);checked++;continue;}
+ const viaduct=path.replaceAll('\\','/').match(/\/textures\/atlases\/wangan-viaduct-v1-(basecolor|normal|orm)(-256)?\.(webp|png)$/);
+ if(viaduct){const meta=await sharp(await readFile(path)).metadata(),half=Boolean(viaduct[2]);if(meta.width!==(half?768:1536)||meta.height!==(half?512:1024)||meta.format!==viaduct[3]||(half&&viaduct[3]!=='webp'))throw Error('Invalid viaduct atlas: '+path);checked++;continue;}
  const cap=path.includes('/textures/wangan_hq/')?512:LIMIT;
  if(/\.(png|jpe?g|webp)$/i.test(path)){const result=await limit(await readFile(path),path,cap);if(result)await writeFile(path,result);}
  else if(/\.ktx2$/i.test(path)){const v=await readFile(path);if(v.length<28||v.readUInt32LE(20)>LIMIT||v.readUInt32LE(24)>LIMIT)throw Error('Oversized or invalid KTX2: '+path);checked++;}
