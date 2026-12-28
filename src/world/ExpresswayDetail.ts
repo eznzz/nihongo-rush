@@ -26,6 +26,23 @@ export function viaductSweep(a:number,b:number,o:number,y:number,width:number,he
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();return g;
 }
+export function viaductPipeSweep(a:number,b:number,o:number,y:number,radius:number,segments=8){
+ const positions:number[]=[],uv:number[]=[],indices:number[]=[];
+ const stations=[a];for(let at=Math.floor(a/2)*2+2;at<b;at+=2)stations.push(at);stations.push(b);
+ for(const at of stations){
+  const p=point(at,o),before=point(at-.1,o),after=point(at+.1,o),tx=after.x-before.x,tz=after.z-before.z,len=Math.hypot(tx,tz)||1;
+  const sideX=tz/len,sideZ=-tx/len;
+  for(let j=0;j<segments;j++){
+   const angle=j/segments*Math.PI*2,c=Math.cos(angle)*radius,up=Math.sin(angle)*radius;
+   positions.push(p.x+sideX*c,p.y+y+up,p.z+sideZ*c);uv.push(j/segments,at/4);
+  }
+ }
+ for(let i=0;i<stations.length-1;i++)for(let j=0;j<segments;j++){
+  const n=i*segments+j,next=i*segments+(j+1)%segments,upper=n+segments,upperNext=upper+((j+1)%segments-j);
+  indices.push(n,next,upper,next,upperNext,upper);
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();return g;
+}
 export function roadDetailTextures(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d')!;const data=ctx.createImageData(256,256);let seed=71;
  for(let y=0;y<256;y++)for(let x=0;x<256;x++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=100+(seed>>>24)*.48;const i=(y*256+x)*4;data.data[i]=data.data[i+1]=data.data[i+2]=v;data.data[i+3]=255;}
@@ -97,7 +114,7 @@ export class ExpresswayDetail{
   }
   for(const station of viaductDiaphragmStations(a,a+CHUNK))for(const web of [-VIADUCT_BOX_GIRDER_WEB_OFFSET,VIADUCT_BOX_GIRDER_WEB_OFFSET])stiffeners.push({s:station,o:center+web,y:5.97,x:.045,h:1.48,z:.12});
   const outer=center+(center<0?-1:1);
-  drainPipes.push({s:a+CHUNK/2,o:outer*1.18,y:5.28,x:.12,h:.12,z:CHUNK});
+  g.add(new T.Mesh(viaductPipeSweep(a,a+CHUNK,outer*1.18,5.28,.06),this.steel));
   for(const station of viaductDiaphragmStations(a,a+CHUNK))drainBrackets.push({s:station,o:outer*1.18,y:5.28,x:.32,h:.055,z:.10});
   cableTrays.push({s:a+CHUNK/2,o:outer*1.32,y:5.42,x:.22,h:.10,z:CHUNK});
  }
@@ -127,7 +144,7 @@ export class ExpresswayDetail{
  }
 }
  if(piers.length){const mesh=new T.InstancedMesh(this.pierGeometry,this.underConcrete,piers.length);piers.forEach((v,i)=>{const p=point(v.s,v.o),q=point(v.s+1,v.o);d.position.set(p.x,p.y+v.y,p.z);d.rotation.set(0,Math.atan2(p.x-q.x,p.z-q.z),0);d.scale.set(v.x,v.h,v.z);d.updateMatrix();mesh.setMatrixAt(i,d.matrix);});mesh.computeBoundingSphere();g.add(mesh);}
- batch(this.underConcrete,deck.concat(columns,girders,crossheads,fascia,parapets,footings));batch(this.bearingRubber,bearings);batch(this.steel,utilities.concat(parapetCaps,lampTrims,diaphragms,bearingPlates,splicePlates,boltHeads,anchorBolts,stiffeners,weldBeads,drainBrackets,cableTrays));batch(this.steel,drainPipes);batch(this.expansionJoint,jointSeals);batch(this.lampHousing,lampBodies);batch(this.underLamp,greenLights);if(quality.halos)batch(this.underHalo,greenLights.map(v=>({...v,y:v.y-v.h/2-FIXTURE_HALO_GAP,x:.62,h:2.55,z:1})));
+ batch(this.underConcrete,deck.concat(columns,girders,crossheads,fascia,parapets,footings));batch(this.bearingRubber,bearings);batch(this.steel,utilities.concat(parapetCaps,lampTrims,diaphragms,bearingPlates,splicePlates,boltHeads,anchorBolts,stiffeners,weldBeads,drainBrackets,cableTrays));batch(this.expansionJoint,jointSeals);batch(this.lampHousing,lampBodies);batch(this.underLamp,greenLights);if(quality.halos)batch(this.underHalo,greenLights.map(v=>({...v,y:v.y-v.h/2-FIXTURE_HALO_GAP,x:.62,h:2.55,z:1})));
  
  const arrowPositions:number[]=[],arrowIndices:number[]=[],arrowUV:number[]=[];
  for(let s=a+24;s<a+CHUNK-8;s+=80)for(const o of [-3.25,0,3.25]){
