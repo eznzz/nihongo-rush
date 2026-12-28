@@ -31,3 +31,5 @@ Completed expressway chunks, streamed city chunks and asynchronous street-light 
 Explicit player/NPC KTX2 overrides are temporarily disabled in favor of decoded texture paths until capped compressed variants are available. Oversized compressed/data/cube textures encountered during traversal emit warnings rather than being silently resized or corrupted. This is diagnostic coverage, not a universal hard cap.
 
 Unsigned-byte RGBA DataTexture without custom mipmaps is now resized using channel-wise box filtering, avoiding canvas color conversion. Other data formats, cube maps and compressed textures remain diagnostic-only.
+
+Production Eco/Low now automatically select the calibrated 240SX optimized model and existing body-only LOD path, without a model query override. Cinematic retains original geometry. Other player cars do not yet have verified body-only LOD assets; their existing binding path is retained to avoid changing wheel/physics calibration.

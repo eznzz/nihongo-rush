@@ -739,3 +739,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - TRAFFIC-CONTACT-02 refinement: NPC curb-mass estimate for Isuzu NPR corrected from 4200 kg (near-GVWR, too heavy for an unloaded vehicle) to 2400 kg; TownAce estimate 1400 kg. Player collision solver now receives the configured selected-vehicle mass from VehiclePhysics rather than a hard-coded 1500 kg. CI and handling validation pending.
 
 - TRAFFIC-CONTACT-03 WIP: prevent abrupt lateral-velocity clamp when post-impact recovery timer expires. Continue damping lateral momentum until it falls within the normal speed-dependent lateral envelope; test continuity and recovery. This addresses a trajectory discontinuity separate from rigid-body impulse. CI pending.
+
+- GFX-GLB-01 WIP: production Eco/Low automatically select the existing calibrated 240SX optimized body and offline LOD path; Cinematic retains original geometry. Other player cars lack verified body-only LOD assets and remain pending. Runtime calibration and visual acceptance pending.

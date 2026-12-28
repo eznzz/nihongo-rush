@@ -61,7 +61,7 @@ const graphics=graphicsProfile(requestedProfile);
 const lighting=lightingQuality(requestedProfile);
 const effects=effectsQuality(requestedProfile);
 const textureProfile=requestedProfile==='low'||requestedProfile==='eco'?'low':'full';
-const originalModel=requestedProfile==='cinematic'||!calibrated||new URLSearchParams(location.search).get('model')!=='optimized';
+const originalModel=requestedProfile==='cinematic'||!calibrated||!import.meta.env.PROD;
 const useKtx2=false; // Profile caps require decoded images until capped KTX2 variants are available.
 const fleetOptimized=requestedProfile!=='cinematic'&&!calibrated&&import.meta.env.PROD&&new URLSearchParams(location.search).get('model')==='optimized';
 const modelUrl=fleetOptimized?import.meta.env.BASE_URL+'models/'+selected.file.replace(/\.glb$/,'-optimized.glb')+'?v='+__CAR_VERSION__:originalModel?import.meta.env.BASE_URL+'models/'+selected.file+'?v='+__CAR_VERSION__:import.meta.env.PROD?import.meta.env.BASE_URL+'models/nissan-240sx-optimized.glb?v='+__CAR_VERSION__:import.meta.env.BASE_URL+'models/nissan-240sx.glb';
