@@ -62,3 +62,6 @@ Asphalt finish adjustment: raise procedural roughness map from 0.35–0.83 to 0.
 
 
 Headlight optical boost across player and NPC fleets: increase front beam intensity/range and widen SpotLight cone, enlarge and brighten front optical sprites, and expand NPC ground-beam footprint/opacity. Rear lamps unchanged. This is a shared lighting effect, not a per-car texture change. Verify brightness under CINEMATIC A and avoid excessive clipping/bloom; visual acceptance pending.
+
+
+Visual acceptance 2026-12-28: tunnel presentation otherwise accepted by user; side shoulder/guard surfaces were missing their concrete texture. Keep outer shell and portal material unchanged, but bind the two longitudinal inner shoulder barrier strips to the existing textured concrete PBR material (albedo/normal/roughness), avoiding the darker outer-shell material. No geometry, UV scale, lighting, asphalt, vehicle or CINEMATIC A changes. Final check pending.
