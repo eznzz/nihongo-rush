@@ -41,3 +41,5 @@ GFX-GLB-01 WIP: reversible imported body geometry swap infrastructure added with
 GFX-GLB-01 WIP: Meshopt index-only body simplifier added, target ratio 0.45 and error 0.01 with locked borders, preserving vertex attributes. Unit test added; runtime activation and per-car visual validation pending.
 
 GFX-GLB-01 WIP: imported player Eco/Low activate Meshopt body index reduction after wheel, collision, light and exhaust binding. Logs report before/after candidate and protected triangle counts. Cinematic bypasses this path. Per-model visual acceptance and actual reduction remain unverified; unsupported meshes retain original geometry.
+
+GFX-TEXTURE-01 WIP: ?textureAudit=1 logs loaded material texture dimensions by player/NPC/track/city at readiness and on F8. Includes direct shader uniforms and sprites/lines/points, deduplicates within each root and excludes render targets. Pending images and oversized textures are reported; scene background and standalone environment maps are not covered by this audit. Browser validation pending.
