@@ -68,7 +68,7 @@ export class ExpresswayDetail{
  private tunnelDark=new T.MeshStandardMaterial({map:this.tunnelDarkMaps.map,normalMap:this.tunnelDarkMaps.normalMap,roughnessMap:this.tunnelDarkMaps.roughnessMap,metalnessMap:this.tunnelDarkMaps.metalnessMap,color:0x343e45,roughness:.85});
  private tunnelServiceMaps=createWanganPbrMaps('galvanizedSteel');
  private tunnelService=new T.MeshStandardMaterial({map:this.tunnelServiceMaps.map,normalMap:this.tunnelServiceMaps.normalMap,roughnessMap:this.tunnelServiceMaps.roughnessMap,metalnessMap:this.tunnelServiceMaps.metalnessMap,color:0x65727b,roughness:.8,metalness:.25});
- private box=new T.BoxGeometry(1,1,1);private pierGeometry=taperedPierGeometry();
+ private box=new T.BoxGeometry(1,1,1);private drainDownpipeGeometry=new T.CylinderGeometry(.055,.055,5.1,8);private pierGeometry=taperedPierGeometry();
  private rubber=new T.MeshStandardMaterial({color:0x25282b,roughness:.96,transparent:true,opacity:.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});private bearingRubber=new T.MeshStandardMaterial({color:0x202326,roughness:.98,metalness:0});private expansionJoint=new T.MeshStandardMaterial({color:0x292d30,roughness:.94,metalness:.08});
  private seam=new T.MeshStandardMaterial({color:0x36383a,roughness:1});
  private steelMaps=createWanganPbrMaps('galvanizedSteel');
@@ -115,7 +115,7 @@ export class ExpresswayDetail{
   for(const station of viaductDiaphragmStations(a,a+CHUNK))for(const web of [-VIADUCT_BOX_GIRDER_WEB_OFFSET,VIADUCT_BOX_GIRDER_WEB_OFFSET])stiffeners.push({s:station,o:center+web,y:5.97,x:.045,h:1.48,z:.12});
   const outer=center+(center<0?-1:1);
   g.add(new T.Mesh(viaductPipeSweep(a,a+CHUNK,outer*1.18,5.28,.06),this.steel));
-  for(const station of viaductDiaphragmStations(a,a+CHUNK))drainBrackets.push({s:station,o:outer*1.18,y:5.28,x:.32,h:.055,z:.10});
+  for(const station of viaductDiaphragmStations(a,a+CHUNK))drainBrackets.push({s:station,o:outer*1.18,y:5.28,x:.32,h:.055,z:.10});for(const station of viaductSupportStations(a,a+CHUNK)){const p=point(station,outer*1.18),pipe=new T.Mesh(this.drainDownpipeGeometry,this.steel);pipe.position.set(p.x,p.y+2.73,p.z);g.add(pipe);for(const level of [.9,2.2,3.5,4.8])drainBrackets.push({s:station,o:outer*1.18,y:level,x:.18,h:.04,z:.08});}
   const trayO=center+outer*1.32;sweep(this.steel,trayO,5.34,.24,.025);sweep(this.steel,trayO-.12,5.40,.025,.10);sweep(this.steel,trayO+.12,5.40,.025,.10);for(const station of viaductDiaphragmStations(a,a+CHUNK))trayBrackets.push({s:station,o:trayO,y:5.305,x:.34,h:.045,z:.10});
  }
  jointSeals.push({s:a+.08,o:0,y:7.60,x:15.0,h:.055,z:.16},{s:a+CHUNK-.08,o:0,y:7.60,x:15.0,h:.055,z:.16});
@@ -166,5 +166,5 @@ export class ExpresswayDetail{
  batch(this.tunnelDark,vents.concat(recess));batch(this.tunnelService,cable.concat(service));batch(this.tunnelWhite,fixtures);
  if(pavementFx){batch(this.rubber,tracks);batch(this.seam,seams);}batch(this.steel,rails);batch(this.reflector,reflectors);batch(this.concrete,beams);flush();
  }
- dispose(){this.underHaloGeometry.dispose();this.chevron.dispose();this.box.dispose();this.pierGeometry.dispose();for(const m of [this.rubber,this.bearingRubber,this.expansionJoint,this.seam,this.steel,this.reflector,this.concrete,this.marking,this.amberPanel,this.amberLamp,this.underConcrete,this.lampHousing,this.underHalo,this.underLamp,this.leftSign,this.rightSign,this.signBack,this.tunnelWhite,this.tunnelDark,this.tunnelService]){m.dispose();}}
+ dispose(){this.underHaloGeometry.dispose();this.chevron.dispose();this.box.dispose();this.drainDownpipeGeometry.dispose();this.pierGeometry.dispose();for(const m of [this.rubber,this.bearingRubber,this.expansionJoint,this.seam,this.steel,this.reflector,this.concrete,this.marking,this.amberPanel,this.amberLamp,this.underConcrete,this.lampHousing,this.underHalo,this.underLamp,this.leftSign,this.rightSign,this.signBack,this.tunnelWhite,this.tunnelDark,this.tunnelService]){m.dispose();}}
 }
