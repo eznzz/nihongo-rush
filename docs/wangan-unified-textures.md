@@ -85,3 +85,5 @@ V2 uploaded atlas is now canonical at runtime. Build verifies decoded PNG/WebP i
 V2 visual follow-up: shoulder top service strip separated vertically from concrete and transverse UV uses section arc length for shoulder only. Two communication runs represented as round conduits (artistic assumption, not surveyed infrastructure), with plain metal atlas region [930,875,1015,1000] rather than repeating baked cable rack brackets. Existing supports retained. Shared additive halo instanced below each fixture; no new light sources or postprocess passes. Visual/GPU review pending.
 
 User accepted tunnel geometry and materials; remaining optical glare only. Shared halo opacity .85, tone mapping disabled, horizontal footprint 1.65 x 4.8 m plus vertical 1.45 x .85 m lobe for forward viewing. Existing atlas, lighting and geometry unchanged. GPU and visual validation pending.
+
+Tunnel V2 final visual acceptance confirmed by user, including fixture glare. Frozen baseline d90320c (CI and Alpha deployment successful). Viaduct development must not modify tunnel atlas or materials.

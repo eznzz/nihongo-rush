@@ -73,3 +73,5 @@ Audit and extend the existing viaduct implementation in `src/world/ExpresswayDet
 
 ## Viaduct structural correction
 Correct local X (transverse) and Z (longitudinal) dimensions for edge fascia, parapets, caps, diaphragms and fixture trims. Tapered piers now have flat face normals and UVs, batched once per chunk instead of one mesh per pier. Support and diaphragm stations use global phase. Existing concrete and steel PBR materials, light anchors and road collision retained. Curved deck continuity and dedicated atlas remain open; CI and visual acceptance pending.
+
+Viaduct: continuous swept sections at global 2m stations follow road profile, replacing straight 16m boxes. Sections merged by material per chunk; support and lighting anchors unchanged. Tunnel baseline d90320c accepted and frozen. CI and visual acceptance pending.

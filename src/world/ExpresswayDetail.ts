@@ -1,12 +1,27 @@
 import {roadDetailQuality} from './RoadDetailQuality';
 import {roadPaint,hqTexture} from './RoadPaint';
 import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {fixtureHalo} from './FixtureDiffuser';
 import {createWanganPbrMaps} from './WanganTextureLibrary';
 import {CHUNK,HALF_WIDTH,point,isUnderpassChunk,UNDERPASS_FIXTURE_SPACING,UNDERPASS_FIXTURE_OFFSET,UNDERPASS_FIXTURE_HEIGHT,UNDERPASS_DIFFUSER_THICKNESS,FIXTURE_HALO_GAP} from './ExpresswayProfile';
 export function taperedPierGeometry(){const g=new T.BufferGeometry();const v=[-.5,-.5,-.5,.5,-.5,-.5,.5,-.5,.5,-.5,-.5,.5,-.36,.5,-.42,.36,.5,-.42,.36,.5,.42,-.36,.5,.42];const idx=[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7];g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);const flat=g.toNonIndexed();g.dispose();flat.computeVertexNormals();const pos=flat.getAttribute('position'),uv=[];for(let i=0;i<pos.count;i+=3){const n=flat.getAttribute('normal');const axis=Math.abs(n.getX(i))>.5?0:Math.abs(n.getY(i))>.5?1:2;for(let j=i;j<i+3;j++)uv.push((axis===0?pos.getZ(j):pos.getX(j))+.5,(axis===1?pos.getZ(j):pos.getY(j))+.5);}flat.setAttribute('uv',new T.Float32BufferAttribute(uv,2));return flat;}
 export function viaductSupportStations(a:number,b:number,spacing=32){const out:number[]=[];for(let s=Math.ceil((a-spacing/2)/spacing)*spacing+spacing/2;s<b;s+=spacing)out.push(s);return out;}
 export function viaductDiaphragmStations(a:number,b:number,spacing=4){const out:number[]=[];for(let s=Math.ceil((a-spacing/2)/spacing)*spacing+spacing/2;s<b;s+=spacing)out.push(s);return out;}
+// Continuous swept rectangular section, with shared station coordinates at chunk boundaries.
+export function viaductSweep(a:number,b:number,o:number,y:number,width:number,height:number){
+ const positions:number[]=[],uv:number[]=[],indices:number[]=[];
+ const corners=[[-width/2,-height/2],[width/2,-height/2],[width/2,height/2],[-width/2,height/2]];
+ const stations=[a];for(let at=Math.floor(a/2)*2+2;at<b;at+=2)stations.push(at);stations.push(b);
+ for(let face=0;face<4;face++){
+  const base=positions.length/3;
+  for(const at of stations)for(const k of [face,(face+1)%4]){
+   const [x,h]=corners[k],p=point(at,o+x);positions.push(p.x,p.y+y+h,p.z);uv.push(k===face?0:1,at/4);
+  }
+  for(let i=0;i<stations.length-1;i++){const j=base+i*2;indices.push(j,j+2,j+1,j+1,j+2,j+3);}
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();return g;
+}
 export function roadDetailTextures(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d')!;const data=ctx.createImageData(256,256);let seed=71;
  for(let y=0;y<256;y++)for(let x=0;x<256;x++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=100+(seed>>>24)*.48;const i=(y*256+x)*4;data.data[i]=data.data[i+1]=data.data[i+2]=v;data.data[i+3]=255;}
@@ -55,13 +70,17 @@ export class ExpresswayDetail{
  batch(this.steel,gantry);batch(this.leftSign,leftBoards);batch(this.rightSign,rightBoards);
  const piers:Item[]=[];const deck:Item[]=[],columns:Item[]=[],girders:Item[]=[],crossheads:Item[]=[],bearings:Item[]=[],utilities:Item[]=[],greenLights:Item[]=[],lampBodies:Item[]=[],lampTrims:Item[]=[],fascia:Item[]=[],parapets:Item[]=[],parapetCaps:Item[]=[],diaphragms:Item[]=[],footings:Item[]=[];
  if(underpass&&!inside){
- for(let s=a+8;s<a+CHUNK;s+=16){
-  deck.push({s,o:0,y:7.25,x:15.6,h:.65,z:16});
-  for(const offset of [-5.4,-1.8,1.8,5.4])girders.push({s,o:offset,y:6.42,x:.62,h:.92,z:16});
-  // Continuous edge fascia and parapets give the deck a readable structural section.
-  for(const side of [-1,1]){fascia.push({s,o:side*7.58,y:6.98,x:.42,h:.48,z:16});parapets.push({s,o:side*7.62,y:7.78,x:.38,h:.92,z:16});parapetCaps.push({s,o:side*7.62,y:8.25,x:.46,h:.12,z:16});utilities.push({s,o:side*4.8,y:6.78,x:.16,h:.18,z:16});}
-  for(const at of viaductDiaphragmStations(s-8,s+8))diaphragms.push({s:at,o:0,y:6.43,x:14.8,h:.72,z:.42});
+ const swept=new Map<T.Material,T.BufferGeometry[]>();const sweep=(mat:T.Material,o:number,y:number,x:number,h:number)=>{const list=swept.get(mat)??[];list.push(viaductSweep(a,a+CHUNK,o,y,x,h));swept.set(mat,list);};
+ sweep(this.underConcrete,0,7.25,15.6,.65);
+ for(const offset of [-5.4,-1.8,1.8,5.4])sweep(this.underConcrete,offset,6.42,.62,.92);
+ for(const side of [-1,1]){
+  sweep(this.underConcrete,side*7.58,6.98,.42,.48);
+  sweep(this.underConcrete,side*7.62,7.78,.38,.92);
+  sweep(this.steel,side*7.62,8.25,.46,.12);
+  sweep(this.steel,side*4.8,6.78,.16,.18);
  }
+ for(const [mat,parts] of swept){const merged=mergeGeometries(parts);for(const part of parts)part.dispose();if(merged)g.add(new T.Mesh(merged,mat));}
+ for(const at of viaductDiaphragmStations(a,a+CHUNK))diaphragms.push({s:at,o:0,y:6.43,x:14.8,h:.72,z:.42});
  for(const s of viaductSupportStations(a,a+CHUNK)){
   crossheads.push({s,o:0,y:6.35,x:14.8,h:.55,z:1.55});
   for(const side of [-1,1]){
