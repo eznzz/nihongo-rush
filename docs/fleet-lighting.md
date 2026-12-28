@@ -170,3 +170,5 @@ FRONT-24 failed on stock Z432: mesh names are lowercased before matching, but ne
 Texture cap 1024 on either axis for all quality tiers. Build pipeline resizes raster and embedded GLB images after existing asset processing; verifies geometry digest. HDR/EXR and embedded KTX2 are checked and rejected if oversized. Original source binaries remain until a separate verified migration. Recheck optical atlas appearance in Alpha.
 
 - PERF-TEX-03 VERIFY: source migration workflow 52052244095 succeeded; checked 1060 textures, resized 16, committed tracked public assets at 53c252e83ab299623a66860d388be969ec3b014f. Migration npm test passed. Trigger fresh CI/Alpha on migrated source via this documentation commit. Visual acceptance and generated build audit pending.
+
+2026-12-28 lighting construction: tunnel fixture housing uses painted-metal PBR, diffuser uses dedicated diffuser map; underpass fixture adds distinct metal end caps/edge rails/mount detail while preserving light anchor and source. No light color or intensity changes.

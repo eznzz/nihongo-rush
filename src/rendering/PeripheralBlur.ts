@@ -14,8 +14,8 @@ export class PeripheralBlur {
  private vertex='varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
  private blur=new T.ShaderMaterial({vertexShader:this.vertex,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{source:{value:this.full.texture},amount:{value:0},pixel:{value:new T.Vector2()},cinema:{value:0}},fragmentShader:`varying vec2 vUv;uniform sampler2D source;uniform float amount;uniform vec2 pixel;uniform float cinema;
  void main(){vec2 d=(vUv-vec2(.5,.52))*amount*.42;vec2 r=pixel*mix(16.,22.,amount);vec4 sum=texture2D(source,vUv)*2.;vec3 glow=vec3(0.);
- for(int i=0;i<8;i++){float a=float(i)*.785398;vec2 ring=vec2(cos(a),sin(a))*r;vec3 c=texture2D(source,vUv+ring+d*(float(i)/7.-.5)*3.).rgb;sum+=vec4(c,1.);glow+=max(c-vec3(.65),vec3(0.));}
- gl_FragColor=vec4(sum.rgb*.1,dot(glow*.125,vec3(.2126,.7152,.0722))*cinema);}`});
+ for(int i=0;i<6;i++){float a=float(i)*1.04719755;vec2 ring=vec2(cos(a),sin(a))*r;vec3 c=texture2D(source,vUv+ring+d*(float(i)/7.-.5)*3.).rgb;sum+=vec4(c,1.);glow+=max(c-vec3(.65),vec3(0.));}
+ gl_FragColor=vec4(sum.rgb*.125,dot(glow*.1666667,vec3(.2126,.7152,.0722))*cinema);}`});
  private bokeh=new T.ShaderMaterial({vertexShader:this.vertex,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{source:{value:this.full.texture},depthMap:{value:this.depth},pixel:{value:new T.Vector2()},nearPlane:{value:.1},farPlane:{value:650}},fragmentShader:`varying vec2 vUv;uniform sampler2D source;uniform sampler2D depthMap;uniform vec2 pixel;uniform float nearPlane;uniform float farPlane;
  float depthAt(vec2 uv){float z=texture2D(depthMap,uv).r;return nearPlane*farPlane/(farPlane-z*(farPlane-nearPlane));}
  void main(){float center=depthAt(vUv);float central=(1.-smoothstep(.14,.32,abs(vUv.x-.5)))*smoothstep(.49,.70,vUv.y);float radius=mix(3.,mix(18.,6.,central),smoothstep(8.,85.,center));vec3 sum=vec3(0.);float total=0.;
@@ -31,7 +31,7 @@ export class PeripheralBlur {
  dof=max(dof,upperCenter*focus*.25);dof=mix(dof,min(dof,.25),upperCenter);float sourceLum=dot(texture2D(source,vUv).rgb,vec3(.2126,.7152,.0722));dof*=1.-upperCenter*.55*smoothstep(.55,1.2,sourceLum);vec4 blurred=texture2D(soft,vUv);vec3 c=mix(texture2D(source,vUv).rgb,texture2D(bokehMap,vUv).rgb,dof);c=mix(c,blurred.rgb,mask);float haze=smoothstep(45.,230.,dist)*(1.-tunnel)*.34;c=mix(c,vec3(.018,.019,.021),haze);if(cinema>.5){float edge=smoothstep(.18,.46,abs(vUv.x-.5))*smoothstep(18.,65.,dist)*(1.-tunnel);c*=1.-edge*.48;c+=radialAllowed*mix(blurred.a*.65,min(blurred.a,.65)*.32,v14)*vec3(1.,.72,.52);float lum=dot(c,vec3(.2126,.7152,.0722));c=mix(c*vec3(.78,.92,1.12),c*vec3(1.10,1.02,.86),smoothstep(.06,.8,lum));c*=1.-smoothstep(.45,1.25,length(p))*(.12+.17*amount);}gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
- vec3 hash=fract(vec3(floor(gl_FragCoord.xy),mod(floor(time*48.),1024.))*.1031);hash+=dot(hash,hash.yzx+33.33);float grain=fract((hash.x+hash.y)*hash.z)-.5;gl_FragColor.rgb=clamp(gl_FragColor.rgb+mix(grain,texture2D(noiseMap,(floor(gl_FragCoord.xy)+noiseOffset)/256.).r-.5,v14)*grainEnabled*mix(.085,mix(.14,.045,smoothstep(.05,.75,dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722)))),cinema),0.,1.);
+ vec3 hash=fract(vec3(floor(gl_FragCoord.xy),mod(floor(time*48.),1024.))*.1031);hash+=dot(hash,hash.yzx+33.33);float grain=fract((hash.x+hash.y)*hash.z)-.5;gl_FragColor.rgb=clamp(gl_FragColor.rgb+mix(grain,texture2D(noiseMap,(floor(gl_FragCoord.xy)+noiseOffset)/256.).r-.5,v14)*grainEnabled*mix(.035,mix(.055,.018,smoothstep(.05,.75,dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722)))),cinema),0.,1.);
  }`});
  private quad=new T.Mesh(this.geometry,this.blur);
  
