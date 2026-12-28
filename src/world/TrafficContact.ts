@@ -15,11 +15,14 @@ export function resolveTrafficContact(q:ContactState,length:number,width:number,
  const avx=q.vx+q.yawRate*armA.z,avz=q.vz-q.yawRate*armA.x;
  const bvx=otherVx+(npc?.yawRate??0)*armB.z,bvz=otherVz-(npc?.yawRate??0)*armB.x;
  const rvx=avx-bvx,rvz=avz-bvz,closing=rvx*nx+rvz*nz;if(closing>=0)return 0;
- const restitution=.06,normalImpulse=-(1+restitution)*closing/total,tx=-nz,tz=nx,relativeTangent=rvx*tx+rvz*tz,frictionImpulse=clamp(-relativeTangent/total,-.24*normalImpulse,.24*normalImpulse),ix=normalImpulse*nx+frictionImpulse*tx,iz=normalImpulse*nz+frictionImpulse*tz;
- q.vx+=ix*invPlayer;q.vz+=iz*invPlayer;
- const inertiaA=Math.max(1,playerMass*(length*length+width*width)/12),torqueA=armA.z*ix-armA.x*iz;
- q.yawRate=clamp(q.yawRate+torqueA/inertiaA,-.8,.8);
- if(npc){npc.vx-=ix*invNpc;npc.vz-=iz*invNpc;const inertiaB=Math.max(1,npcMass*(npcLength*npcLength+npcWidth*npcWidth)/12),torqueB=-(armB.z*ix-armB.x*iz);npc.yawRate=clamp(npc.yawRate+torqueB/inertiaB,-.8,.8);}
+ const inertiaA=Math.max(1,playerMass*(length*length+width*width)/12),inertiaB=npc?Math.max(1,npcMass*(npcLength*npcLength+npcWidth*npcWidth)/12):Infinity,invInertiaA=1/inertiaA,invInertiaB=npc?1/inertiaB:0;
+ const crossA=armA.z*nx-armA.x*nz,crossB=armB.z*nx-armB.x*nz;
+ const normalMass=total+crossA*crossA*invInertiaA+crossB*crossB*invInertiaB;
+ const restitution=.04,normalImpulse=-(1+restitution)*closing/normalMass,tx=-nz,tz=nx,relativeTangent=rvx*tx+rvz*tz;
+ const tangentA=armA.z*tx-armA.x*tz,tangentB=armB.z*tx-armB.x*tz,tangentMass=total+tangentA*tangentA*invInertiaA+tangentB*tangentB*invInertiaB;
+ const frictionImpulse=clamp(-relativeTangent/tangentMass,-.32*normalImpulse,.32*normalImpulse),ix=normalImpulse*nx+frictionImpulse*tx,iz=normalImpulse*nz+frictionImpulse*tz;
+ q.vx+=ix*invPlayer;q.vz+=iz*invPlayer;q.yawRate=clamp(q.yawRate+(armA.z*ix-armA.x*iz)*invInertiaA,-.8,.8);
+ if(npc){npc.vx-=ix*invNpc;npc.vz-=iz*invNpc;npc.yawRate=clamp(npc.yawRate-(armB.z*ix-armB.x*iz)*invInertiaB,-.8,.8);}
  else q.yawRate*=.85;
  return -closing;
 }
