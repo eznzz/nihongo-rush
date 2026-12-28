@@ -15,8 +15,9 @@ export function atlasGeometry<G extends T.BufferGeometry>(g:G,region:AtlasRegion
 export function atlasPlane(region:AtlasRegion){return atlasGeometry(new T.PlaneGeometry(1,1),region);}
 export function atlasBoxFace(region:AtlasRegion,face:number){if(!Number.isInteger(face)||face<0||face>5)throw RangeError('Invalid atlas box face');const g=new T.BoxGeometry(1,1,1);const uv=g.getAttribute('uv');for(let i=face*4;i<face*4+4;i++){const x=uv.getX(i),y=uv.getY(i);const [u,v]=atlasUv(region,region==='fixture'&&face===3?y:x,region==='fixture'&&face===3?1-x:y);uv.setXY(i,u,v);}const index=g.getIndex()!;const original=Array.from(index.array);const reordered:number[]=[];for(let i=0;i<6;i++)if(i!==face)reordered.push(...original.slice(i*6,i*6+6));reordered.push(...original.slice(face*6,face*6+6));g.setIndex(reordered);g.clearGroups();g.addGroup(0,30,0);g.addGroup(30,6,1);return g;}
 export function loadWanganAtlas(ready:(map:T.Texture)=>void,failed:()=>void=()=>{}){
- new T.TextureLoader().load(import.meta.env.BASE_URL+'textures/atlases/wangan-tunnel-v1.webp',map=>{
- if(map.image.width!==atlasWidth||map.image.height!==atlasHeight){map.dispose();console.warn('Wangan atlas dimensions invalid');failed();return;}
+ const compact=new URLSearchParams(location.search).get('atlas256')==='1';
+ new T.TextureLoader().load(import.meta.env.BASE_URL+'textures/atlases/wangan-tunnel-v1'+(compact?'-256':'')+'.webp',map=>{
+ if(map.image.width!==atlasWidth/(compact?2:1)||map.image.height!==atlasHeight/(compact?2:1)){map.dispose();console.warn('Wangan atlas dimensions invalid');failed();return;}
  map.colorSpace=T.SRGBColorSpace;map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter;map.anisotropy=4;map.magFilter=T.LinearFilter;map.userData.wanganAtlas=true;ready(map);
  },undefined,()=>{console.info('Wangan atlas unavailable; retaining fallback');failed();});
 }
