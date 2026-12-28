@@ -17,3 +17,5 @@ Compare baseline e01cbf0's parent (f184132 or the actual recorded pre-series rev
 Eco uses Default postprocess and bokeh; Eco and Low share the Default 18-light budget. CI, performance and visual acceptance pending. Texture caps (256/512), Cinematic naming, fixture correction and original GLB geometry remain pending.
 
 Cinematic is now exposed in the menu; legacy full/high selection migrates to cinematic. It currently uses Default rendering behavior. Street GLB synthetic emissive markers removed; tunnel housing connects to crown while diffuser position is unchanged. Visual acceptance pending.
+
+Revised approved specification: exactly Eco, Low and Cinematic (default); legacy quality values normalize to Cinematic. Eco/Low retain equal existing LOD and 256 px textures; Cinematic targets original geometry and 512 px textures. Eco variant generation now requests 256 px; existing binaries and runtime caps remain pending.
