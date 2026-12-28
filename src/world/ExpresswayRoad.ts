@@ -39,7 +39,6 @@ export class ExpresswayRoad{
     d.position.set(p.x,p.y,p.z);d.rotation.set(0,Math.atan2(-(q.z-p.z),q.x-p.x),0);d.scale.setScalar(this.streetScale);d.updateMatrix();m.copy(d.matrix).multiply(base).multiply(part.matrixWorld);mesh.setMatrixAt(i,m);}
    mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();group.add(mesh);
   }
-  const markers=new T.InstancedMesh(this.box,this.lamp,8);for(let i=0;i<8;i++){const s=id*CHUNK+(Math.floor(i/2)+.5)*40,side=i%2?1:-1,p=point(s,side*5.25);d.position.set(p.x,p.y+7.7,p.z);d.rotation.set(0,0,0);d.scale.set(.55,.12,.32);d.updateMatrix();markers.setMatrixAt(i,d.matrix);}markers.instanceMatrix.needsUpdate=true;markers.computeBoundingSphere();group.add(markers);
   g.remove(old);old.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();});g.add(group);
  }
  private disposeStreetLights(){

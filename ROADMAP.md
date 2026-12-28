@@ -12,10 +12,10 @@ Baseline: 2026-12-23, V16.4.4 (9966d99). Current sprint supersedes historical en
 
 ## Graphics revision — approved
 
-- GFX-PROFILE-01 VERIFY: Eco enables Default postprocess and bokeh; Eco/Low use Default 18-light budget. CI and visual acceptance pending.
+- GFX-PROFILE-01 VERIFY: Eco enables Default postprocess and bokeh; Eco/Low use Default 18-light budget. CI and Alpha deployment passed at f31c7a5; visual acceptance pending.
 - GFX-TEXTURE-01 TODO: cap Eco/Low textures at 256 px and Default/Cinematic at 512 px, preserving aspect ratio across all asset paths.
-- GFX-FIXTURE-01 TODO: remove obsolete street lamp glow and fit tunnel fixtures flush to ceiling without changing light distribution.
-- GFX-NAME-01 TODO: expose Cinematic in place of Full, retain saved-setting compatibility.
+- GFX-FIXTURE-01 VERIFY: removed synthetic street lamp emissive markers on loaded GLB; tunnel housing extends to crown, diffuser and light position unchanged. Visual verification of actual GLB emitter alignment and housing fit pending.
+- GFX-NAME-01 VERIFY: menu exposes Cinematic and maps legacy full/high URLs to cinematic; rendering currently retains Default behavior. CI and visual acceptance pending.
 - GFX-GLB-01 TODO: preserve original player and NPC geometry, disable simplification and geometric LOD independently of texture resolution.
 
 ## Current sprint — V16.10
