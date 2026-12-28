@@ -116,7 +116,7 @@ export class ExpresswayDetail{
   const outer=center+(center<0?-1:1);
   g.add(new T.Mesh(viaductPipeSweep(a,a+CHUNK,outer*1.18,5.28,.06),this.steel));
   for(const station of viaductDiaphragmStations(a,a+CHUNK))drainBrackets.push({s:station,o:outer*1.18,y:5.28,x:.32,h:.055,z:.10});
-  const trayO=center+outer*1.32;sweep(this.steel,trayO,5.34,.24,.025);sweep(this.steel,trayO-.12,5.40,.025,.10);sweep(this.steel,trayO+.12,5.40,.025,.10);for(const station of viaductDiaphragmStations(a,a+CHUNK))trayBrackets.push({s:station,o:trayO,y:5.28,x:.34,h:.045,z:.10});
+  const trayO=center+outer*1.32;sweep(this.steel,trayO,5.34,.24,.025);sweep(this.steel,trayO-.12,5.40,.025,.10);sweep(this.steel,trayO+.12,5.40,.025,.10);for(const station of viaductDiaphragmStations(a,a+CHUNK))trayBrackets.push({s:station,o:trayO,y:5.305,x:.34,h:.045,z:.10});
  }
  jointSeals.push({s:a+.08,o:0,y:7.60,x:15.0,h:.055,z:.16},{s:a+CHUNK-.08,o:0,y:7.60,x:15.0,h:.055,z:.16});
  // Continuous edge fascia, parapet stems and galvanized cap rails.
