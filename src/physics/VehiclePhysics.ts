@@ -15,7 +15,8 @@ export class VehiclePhysics {
  telemetry={speedKmh:0,acceleration:0,dragN:0,rollingN:0,downforceN:0};
  private cdA=.70;private crr=.012;private wheelbase=2.6;
  configureRoadLoad(id:string){this.downforceArea=({'240sx':.12,'180sx':.12,s15:.18,'911':.45,ae86:.06,rx7:.25,r34:.30,gt3rs:1.15} as Record<string,number>)[id]??0;this.aeroFront=id==='911'||id==='gt3rs'?.40:.45;this.cdA=({ '240sx':.68,'180sx':.66,s15:.66,'911':.82,ae86:.70,rx7:.64,r34:.76,gt3rs:.95 } as Record<string,number>)[id]??.70;}
- private mounts=wheelMounts();private mass:number=s.mass;private radii=new Map<WheelId,number>();private wangan=false;private cgHeight:number=s.cgHeight;private fraction:number=s.frontWeightFraction;
+ private mounts=wheelMounts();private mass:number=s.mass;
+ get massKg(){return this.mass;}private radii=new Map<WheelId,number>();private wangan=false;private cgHeight:number=s.cgHeight;private fraction:number=s.frontWeightFraction;
  setWangan(enabled:boolean){this.wangan=enabled;this.suspension.configure(this.mounts,this.mass,this.cgHeight*(enabled?.72:1),this.fraction);}
  configure(mounts:WheelMount[],radii:Map<WheelId,number>,mass:number,cgHeight:number,fraction:number){this.mounts=mounts;this.wheelbase=Math.max(1,Math.max(...mounts.map(m=>m.z))-Math.min(...mounts.map(m=>m.z)));this.radii=radii;this.mass=mass;this.cgHeight=cgHeight;this.fraction=fraction;this.setWangan(this.wangan);}
  state=initial(); previous=initial();

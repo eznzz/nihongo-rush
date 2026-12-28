@@ -17,7 +17,7 @@ export {LANES} from './TrafficAI';
 export function trafficPose(s:number,lane:number,o:number=LANES[lane],nextO:number=o){const p=point(s,o),q=point(s+1,nextO);return {...p,yaw:Math.atan2(p.x-q.x,p.z-q.z)};}
 type Slot=TrafficDriver&{entry?:TrafficEntry;color:number;model?:T.Group;lod?:number;planIn?:number;obstacle?:TrafficObstacle;wheelDistance?:number; impactYaw?:number; impactRate?:number};
 const fallbackBounds={length:4.8,width:1.9};
-const masses:Readonly<Record<string,number>>={"gto":1710,"impreza":1500,"aristo":1680,"townace":1300,"npr":4200};
+const masses:Readonly<Record<string,number>>={"gto":1710,"impreza":1500,"aristo":1680,"townace":1400,"npr":2400};
 const noObstacles:readonly TrafficObstacle[]=[];
 export class ExpresswayTraffic{
  readonly root=new T.Group();private skidMarks=new TrafficSkidMarks();private slots:Slot[]=[];private center=NaN;
