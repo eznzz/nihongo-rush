@@ -52,7 +52,7 @@ export class ExpresswayDetail{
  private tunnelServiceMaps=createWanganPbrMaps('galvanizedSteel');
  private tunnelService=new T.MeshStandardMaterial({map:this.tunnelServiceMaps.map,normalMap:this.tunnelServiceMaps.normalMap,roughnessMap:this.tunnelServiceMaps.roughnessMap,metalnessMap:this.tunnelServiceMaps.metalnessMap,color:0x65727b,roughness:.8,metalness:.25});
  private box=new T.BoxGeometry(1,1,1);private pierGeometry=taperedPierGeometry();
- private rubber=new T.MeshStandardMaterial({color:0x25282b,roughness:.96,transparent:true,opacity:.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+ private rubber=new T.MeshStandardMaterial({color:0x25282b,roughness:.96,transparent:true,opacity:.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});private bearingRubber=new T.MeshStandardMaterial({color:0x202326,roughness:.98,metalness:0});private expansionJoint=new T.MeshStandardMaterial({color:0x292d30,roughness:.94,metalness:.08});
  private seam=new T.MeshStandardMaterial({color:0x36383a,roughness:1});
  private steelMaps=createWanganPbrMaps('galvanizedSteel');
  private steel=new T.MeshStandardMaterial({map:this.steelMaps.map,normalMap:this.steelMaps.normalMap,roughnessMap:this.steelMaps.roughnessMap,metalnessMap:this.steelMaps.metalnessMap,color:0x828b91,metalness:.55,roughness:.65});
@@ -127,7 +127,7 @@ export class ExpresswayDetail{
  }
 }
  if(piers.length){const mesh=new T.InstancedMesh(this.pierGeometry,this.underConcrete,piers.length);piers.forEach((v,i)=>{const p=point(v.s,v.o),q=point(v.s+1,v.o);d.position.set(p.x,p.y+v.y,p.z);d.rotation.set(0,Math.atan2(p.x-q.x,p.z-q.z),0);d.scale.set(v.x,v.h,v.z);d.updateMatrix();mesh.setMatrixAt(i,d.matrix);});mesh.computeBoundingSphere();g.add(mesh);}
- batch(this.underConcrete,deck.concat(columns,girders,crossheads,bearings,fascia,parapets,footings));batch(this.steel,utilities.concat(parapetCaps,lampTrims,diaphragms,bearingPlates,splicePlates,boltHeads,anchorBolts,stiffeners,weldBeads,drainBrackets,cableTrays));batch(this.tunnelService,drainPipes);batch(this.seam,jointSeals);batch(this.lampHousing,lampBodies);batch(this.underLamp,greenLights);if(quality.halos)batch(this.underHalo,greenLights.map(v=>({...v,y:v.y-v.h/2-FIXTURE_HALO_GAP,x:.62,h:2.55,z:1})));
+ batch(this.underConcrete,deck.concat(columns,girders,crossheads,fascia,parapets,footings));batch(this.bearingRubber,bearings);batch(this.steel,utilities.concat(parapetCaps,lampTrims,diaphragms,bearingPlates,splicePlates,boltHeads,anchorBolts,stiffeners,weldBeads,drainBrackets,cableTrays));batch(this.steel,drainPipes);batch(this.expansionJoint,jointSeals);batch(this.lampHousing,lampBodies);batch(this.underLamp,greenLights);if(quality.halos)batch(this.underHalo,greenLights.map(v=>({...v,y:v.y-v.h/2-FIXTURE_HALO_GAP,x:.62,h:2.55,z:1})));
  
  const arrowPositions:number[]=[],arrowIndices:number[]=[],arrowUV:number[]=[];
  for(let s=a+24;s<a+CHUNK-8;s+=80)for(const o of [-3.25,0,3.25]){
@@ -149,5 +149,5 @@ export class ExpresswayDetail{
  batch(this.tunnelDark,vents.concat(recess));batch(this.tunnelService,cable.concat(service));batch(this.tunnelWhite,fixtures);
  if(pavementFx){batch(this.rubber,tracks);batch(this.seam,seams);}batch(this.steel,rails);batch(this.reflector,reflectors);batch(this.concrete,beams);flush();
  }
- dispose(){this.underHaloGeometry.dispose();this.chevron.dispose();this.box.dispose();this.pierGeometry.dispose();for(const m of [this.rubber,this.seam,this.steel,this.reflector,this.concrete,this.marking,this.amberPanel,this.amberLamp,this.underConcrete,this.lampHousing,this.underHalo,this.underLamp,this.leftSign,this.rightSign,this.signBack,this.tunnelWhite,this.tunnelDark,this.tunnelService]){m.dispose();}}
+ dispose(){this.underHaloGeometry.dispose();this.chevron.dispose();this.box.dispose();this.pierGeometry.dispose();for(const m of [this.rubber,this.bearingRubber,this.expansionJoint,this.seam,this.steel,this.reflector,this.concrete,this.marking,this.amberPanel,this.amberLamp,this.underConcrete,this.lampHousing,this.underHalo,this.underLamp,this.leftSign,this.rightSign,this.signBack,this.tunnelWhite,this.tunnelDark,this.tunnelService]){m.dispose();}}
 }
