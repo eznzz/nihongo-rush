@@ -16,6 +16,7 @@ export class ExpresswayLighting{
  private slots=new WeakMap<T.PointLight,{key:string;gain:number}>();private lastUpdate=0;private lastS=NaN;
  private candidateKey='';private candidates:{s:number;side:number;inside:boolean;offset:number;height:number;distance:number;key:string;rank:number;position:ReturnType<typeof point>}[]=[];
  private color=new T.Color();private ambient=new T.Color();
+ private readonly tunnelLightTrial=typeof location!=='undefined'&&new URLSearchParams(location.search).get('tunnelLightTrial')==='1';
  update(s:number,lights:T.PointLight[],hemisphere:T.HemisphereLight,cinematic=false,v14=false,forward=0,continuous=true){
  const boundary=Math.round(s/CHUNK)*CHUNK,a=profiles[zone(boundary-1)],b=profiles[zone(boundary+1)],t=T.MathUtils.smoothstep(s,boundary-60,boundary+60);
  const mix=(x:number,y:number)=>T.MathUtils.lerp(x,y,t);
@@ -59,7 +60,8 @@ export class ExpresswayLighting{
   slot.gain=advanceLightGain(slot.gain,dt,true);
   const p=c.position;l.position.set(p.x,p.y+c.height,p.z);
   const profile=profiles[zone(c.s)];l.color.copy(continuous?profile.lightColor:this.color);l.distance=continuous?(c.inside?100:64):48;
-  l.intensity=slot.gain*(continuous?profile.intensity:mix(a.intensity,b.intensity))*(v14?.8:cinematic?1:1)*(1-T.MathUtils.smoothstep(c.distance,(continuous?(c.inside?65:42):32)*LIGHT_ACTIVATION_SCALE,(continuous?(c.inside?110:80):64)*LIGHT_ACTIVATION_SCALE));
+  if(this.tunnelLightTrial&&c.inside){l.distance=24;}
+  l.intensity=(this.tunnelLightTrial&&c.inside?.55:1)*slot.gain*(continuous?profile.intensity:mix(a.intensity,b.intensity))*(v14?.8:cinematic?1:1)*(1-T.MathUtils.smoothstep(c.distance,(continuous?(c.inside?65:42):32)*LIGHT_ACTIVATION_SCALE,(continuous?(c.inside?110:80):64)*LIGHT_ACTIVATION_SCALE));
  }
  }
 }
