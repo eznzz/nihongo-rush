@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {fixtureDiffuser,fixtureHousing,fixtureHalo} from './FixtureDiffuser';
+import {fixtureHalo} from './FixtureDiffuser';
 import {createWanganPbrMaps} from './WanganTextureLibrary';
 import {HALF_WIDTH,point,tunnel,TUNNEL_LIGHT_COLOR,TUNNEL_FIXTURE_SPACING,TUNNEL_FIXTURE_OFFSET,TUNNEL_FIXTURE_HEIGHT,TUNNEL_DIFFUSER_THICKNESS} from './ExpresswayProfile';
 type Section=[number,number];
@@ -22,9 +22,9 @@ export class TunnelV2{
  private metal=new T.MeshStandardMaterial({map:this.metalMaps.map,normalMap:this.metalMaps.normalMap,roughnessMap:this.metalMaps.roughnessMap,metalnessMap:this.metalMaps.metalnessMap,color:0xb4bdc0,metalness:.35,roughness:.65,side:T.DoubleSide});
  private darkMaps=createWanganPbrMaps('servicePlastic');private dark=new T.MeshStandardMaterial({map:this.darkMaps.map,normalMap:this.darkMaps.normalMap,roughnessMap:this.darkMaps.roughnessMap,color:0x252d31,roughness:.9,side:T.DoubleSide});
  private redMaps=createWanganPbrMaps('paintedMetal');private red=new T.MeshStandardMaterial({map:this.redMaps.map,normalMap:this.redMaps.normalMap,roughnessMap:this.redMaps.roughnessMap,metalnessMap:this.redMaps.metalnessMap,color:0x8e2524,roughness:.65,emissive:0x4a0808,emissiveIntensity:.3});
- private housingMap=fixtureHousing();private housing=new T.MeshStandardMaterial({map:this.housingMap,roughness:.72,metalness:.25});
+ private housingMaps=createWanganPbrMaps('paintedMetal');private housing=new T.MeshStandardMaterial({map:this.housingMaps.map,normalMap:this.housingMaps.normalMap,roughnessMap:this.housingMaps.roughnessMap,metalnessMap:this.housingMaps.metalnessMap,roughness:.72,metalness:.25});
  private halo=fixtureHalo(TUNNEL_LIGHT_COLOR);private haloGeometry=new T.PlaneGeometry(1,1);
- private ledMap=fixtureDiffuser();private led=new T.MeshBasicMaterial({color:TUNNEL_LIGHT_COLOR,map:this.ledMap,fog:false});
+ private diffuserMaps=createWanganPbrMaps('diffuser');private led=new T.MeshBasicMaterial({color:TUNNEL_LIGHT_COLOR,map:this.diffuserMaps.map,fog:false});
  private green=new T.MeshBasicMaterial({color:0x69c6a2});private spriteGeometry=new T.PlaneGeometry(1,1);private spriteMaterials=(['phone','fire','exit','distance'] as TunnelSpriteKind[]).map(tunnelSpriteMaterial);
  private box=new T.BoxGeometry(1,1,1);
  private fan=new T.CylinderGeometry(.56,.56,2.6,16,1,true);
@@ -84,5 +84,5 @@ export class TunnelV2{
  for(const [mat,list] of spriteBatches){const mesh=new T.InstancedMesh(this.spriteGeometry,mat,list.length);list.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();g.add(mesh);}
  for(const [mat,byGeo] of batches)for(const [geo,list] of byGeo){const mesh=new T.InstancedMesh(geo,mat,list.length);list.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();g.add(mesh);yield g;}
  }
- dispose(){for(const m of [this.panel,this.concrete,this.outer,this.metal,this.dark,this.red,this.housing,this.halo,this.led,this.green,this.sign,...this.spriteMaterials])m.dispose();for(const m of [...this.spriteMaterials,this.sign])m.map?.dispose();for(const tex of [this.signMap,this.ledMap,this.housingMap,this.halo.map!])tex.dispose();for(const g of [this.box,this.fan,this.ring,this.signGeometry,this.haloGeometry,this.spriteGeometry])g.dispose();}
+ dispose(){for(const m of [this.panel,this.concrete,this.outer,this.metal,this.dark,this.red,this.housing,this.halo,this.led,this.green,this.sign,...this.spriteMaterials])m.dispose();for(const m of [...this.spriteMaterials,this.sign])m.map?.dispose();for(const tex of [this.signMap,this.halo.map!])tex.dispose();for(const g of [this.box,this.fan,this.ring,this.signGeometry,this.haloGeometry,this.spriteGeometry])g.dispose();}
 }

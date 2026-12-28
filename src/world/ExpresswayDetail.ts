@@ -1,7 +1,7 @@
 import {roadDetailQuality} from './RoadDetailQuality';
 import {roadPaint,hqTexture} from './RoadPaint';
 import * as T from 'three';
-import {fixtureDiffuser,fixtureHousing,fixtureHalo} from './FixtureDiffuser';
+import {fixtureHalo} from './FixtureDiffuser';
 import {createWanganPbrMaps} from './WanganTextureLibrary';
 import {createWanganPbrMaps} from './WanganTextureLibrary';
 import {CHUNK,HALF_WIDTH,point,isUnderpassChunk,UNDERPASS_FIXTURE_SPACING,UNDERPASS_FIXTURE_OFFSET,UNDERPASS_FIXTURE_HEIGHT,UNDERPASS_DIFFUSER_THICKNESS,FIXTURE_HALO_GAP} from './ExpresswayProfile';
@@ -18,9 +18,11 @@ export class ExpresswayDetail{
  private amberLamp=new T.MeshBasicMaterial({color:0xffb35b,fog:false});
  private underConcreteMaps=createWanganPbrMaps('concrete');
  private underConcrete=new T.MeshStandardMaterial({map:this.underConcreteMaps.map,normalMap:this.underConcreteMaps.normalMap,roughnessMap:this.underConcreteMaps.roughnessMap,color:0x9a9da0,roughness:.94,metalness:0});
- private lampHousing=new T.MeshStandardMaterial({map:fixtureHousing(),roughness:.72,metalness:.25});
+ private lampHousingMaps=createWanganPbrMaps('paintedMetal');
+ private lampHousing=new T.MeshStandardMaterial({map:this.lampHousingMaps.map,normalMap:this.lampHousingMaps.normalMap,roughnessMap:this.lampHousingMaps.roughnessMap,metalnessMap:this.lampHousingMaps.metalnessMap,roughness:.72,metalness:.25});
  private underHalo=fixtureHalo(0xc9f2d4);private underHaloGeometry=new T.PlaneGeometry(1,1);
- private underLamp=new T.MeshBasicMaterial({color:0xc9f2d4,map:fixtureDiffuser(),fog:false});
+ private diffuserMaps=createWanganPbrMaps('diffuser');
+ private underLamp=new T.MeshBasicMaterial({color:0xc9f2d4,map:this.diffuserMaps.map,fog:false});
  private chevron= hqTexture('chevron_right');
  private leftSign=this.curveSign(true);private rightSign=this.curveSign(false);
  private curveSign(left:boolean){const map=this.chevron.clone();map.wrapS=map.wrapT=T.ClampToEdgeWrapping;if(left){map.repeat.x=-1;map.offset.x=1;}return new T.MeshStandardMaterial({map,roughness:.78,metalness:0});}
