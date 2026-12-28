@@ -21,3 +21,5 @@ Cinematic is now exposed in the menu; legacy full/high selection migrates to cin
 Revised approved specification: exactly Eco, Low and Cinematic (default); legacy quality values normalize to Cinematic. Eco/Low retain equal existing LOD and 256 px textures; Cinematic targets original geometry and 512 px textures. Eco variant generation now requests 256 px; existing binaries and runtime caps remain pending.
 
 Cinematic now forces original player and NPC GLB paths; NPC economy materials are restricted to Eco/Low. Existing NPC distance thresholds 35/100 m with 10 m hysteresis retained. Original NPC calibration and performance require runtime QA. Player economy LOD remains conditional on existing optimized model selection.
+
+Runtime decoded vehicle material images are now resized to 256 px (Eco/Low) or 512 px (Cinematic), including player LOD and ordinary NPC loads. Compressed/data/cube textures and world assets are not covered by this change; CI and visual QA pending.
