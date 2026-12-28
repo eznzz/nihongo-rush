@@ -7,6 +7,7 @@ import {FixturePools} from './FixturePools';
 import {TunnelV2} from './TunnelV2';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {CHUNK,HALF_WIDTH,point,tunnel,isUnderpassChunk} from './ExpresswayProfile';
+import {cuttingChunk} from './CuttingProfile';
 import {stripData} from './ExpresswayStripData';
 import {ExpresswayDetail,roadDetailTextures} from './ExpresswayDetail';
 import {asphaltMicrostructure} from './AsphaltPBR';
@@ -93,10 +94,10 @@ export class ExpresswayRoad{
  private strip(start:number,end:number,a:number,b:number,ya:number,yb:number,mat:T.Material){
  const data=stripData(start,end,a,b,ya,yb);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(data.position,3));g.setAttribute('uv',new T.BufferAttribute(data.uv,2));g.setIndex(new T.BufferAttribute(data.index,1));g.setAttribute('normal',new T.BufferAttribute(data.normal,3));return new T.Mesh(g,mat);}
 
- private *make(id:number){this.generatorStage='asphaltVertices';const g=new T.Group(),a=id*CHUNK,b=a+CHUNK,inside=tunnel(a+1),w=HALF_WIDTH;g.add(yield* this.asphaltStrip(a,b,-w,w,0,inside&&this.tunnelV2&&this.tunnelAsphalt?this.tunnelAsphalt:this.asphalt,g));yield g;this.generatorStage='barriersAndMarkings';for(const side of [-1,1]){const o=side*w;if(!inside&&(this.smoothBarriers||this.noisePanels)){
+ private *make(id:number){this.generatorStage='asphaltVertices';const g=new T.Group(),a=id*CHUNK,b=a+CHUNK,inside=tunnel(a+1),cutting=cuttingChunk(id,this.detailed),w=HALF_WIDTH;g.add(yield* this.asphaltStrip(a,b,-w,w,0,inside&&this.tunnelV2&&this.tunnelAsphalt?this.tunnelAsphalt:this.asphalt,g));yield g;this.generatorStage='barriersAndMarkings';for(const side of [-1,1]){const o=side*w;if(!inside&&(cutting||this.smoothBarriers||this.noisePanels)){
  const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
  for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];g.add(this.strip(a,b,o+side*x,o+side*u,y,v,this.concrete));yield g;}
- if(this.noisePanels&&((id%12)+12)%12<4){
+ if(!cutting&&this.noisePanels&&((id%12)+12)%12<4){
   const center=o+side*.34;
   if(this.acousticV2){
    const positions:number[]=[],uvs:number[]=[],indices:number[]=[];
@@ -165,7 +166,7 @@ export class ExpresswayRoad{
  }
 
  yield g;
- this.generatorStage='tunnelShell';if(inside&&this.tunnelV2){yield* this.tunnelV2.add(g,a,b);}else if(!inside&&this.tunnelV2){yield* this.tunnelV2.approach(g,a,b);}else if(inside){
+ this.generatorStage='tunnelShell';if(inside&&this.tunnelV2){yield* this.tunnelV2.add(g,a,b);}else if(!inside&&this.tunnelV2&&!cutting){yield* this.tunnelV2.approach(g,a,b);}else if(inside){
  // Closed exterior shell.
  const shell=(o:number,y:number,width:number,h:number,start:number,end:number)=>{const count=Math.ceil((end-start)/4),mesh=new T.InstancedMesh(this.box,this.concrete,count);for(let i=0;i<count;i++){const len=(end-start)/count,s=start+(i+.5)*len,p=point(s,o),q=point(s+1,o);d.position.set(p.x,p.y+y,p.z);d.rotation.set(0,Math.atan2(q.x-p.x,q.z-p.z),0);d.scale.set(width,h,len+.15);d.updateMatrix();mesh.setMatrixAt(i,d.matrix);}g.add(mesh);};
  if(this.stableShell){for(const side of [-1,1]){const inner=side*(w+.7),outer=side*(w+2);g.add(this.strip(a,b,outer,outer,0,6.7,this.concrete),this.strip(a,b,inner,outer,0,0,this.concrete));}g.add(this.strip(a,b,-w-2,w+2,6.7,6.7,this.concrete));}else{for(const side of [-1,1])shell(side*(w+1.35),2.9,1.3,5.8,a,b);shell(0,6.25,2*w+4,.9,a,b);}
@@ -174,7 +175,7 @@ export class ExpresswayRoad{
  if(inside&&!this.tunnelV2){for(const side of [-1,1]){const o=side*w,edge=side*(w+.7),base=side*(w+.12);g.add(this.strip(a,b,o,base,0,.12,this.concrete),this.strip(a,b,base,base,.12,.48,this.concrete),this.strip(a,b,base,edge,.48,.48,this.concrete),this.strip(a,b,side*(w+.18),side*(w+.18),.48,.57,this.steel));}}
  yield g;
  this.generatorStage='detail';if(this.detailed)this.detail.add(g,id,inside,this.pavementFx,!!this.tunnelV2,this.quality);
- if(!inside&&this.detailed&&isUnderpassChunk(id))this.fixturePools?.add(g,id,false,this.quality);
+ if(!inside&&this.detailed&&isUnderpassChunk(id)&&!cutting)this.fixturePools?.add(g,id,false,this.quality);
  yield g;
  this.generatorStage='merge';const batches=new Map<T.Material,T.Mesh[]>();for(const obj of g.children){if(!(obj instanceof T.Mesh)||obj instanceof T.InstancedMesh||obj.userData.pendingAtlasSurface||obj.geometry===this.box||Array.isArray(obj.material)||obj.material===this.signMaterial)continue;const list=batches.get(obj.material)??[];list.push(obj);batches.set(obj.material,list);}for(const [mat,list] of batches){if(list.length<2)continue;const merged=mergeGeometries(list.map(m=>m.geometry));if(!merged)continue;for(const m of list){g.remove(m);m.geometry.dispose();}merged.computeBoundingSphere();g.add(new T.Mesh(merged,mat));yield g;}
  limitModelTextures(g,textureLimit(this.quality,'environment'));return g;}

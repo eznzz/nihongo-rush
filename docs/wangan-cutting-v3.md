@@ -1,0 +1,9 @@
+# Wangan urban cutting V3 — geometry acceptance
+
+Replaces only zone 3 and 4 (320 m per repeating 12-chunk cycle) when road detail is enabled. `legacyViaduct=1` restores rejected viaduct geometry and its original lighting/placement. `roadDetail=0` restores simplified open-road behavior. The road coordinate function, width, collision, asphalt and tunnel interior are unchanged.
+
+- Reinforced concrete retaining walls outside the 5.8 m half-width; gradual 48 m entry taper, nominal 4.8 m wall, local wall height 5.51 m under each bridge. The last wall ends at the modern portal's exterior plane 0.75 m before tunnel start.
+- Two 8 m transverse bridges per 160 m chunk, 80 m spacing, 5.35 m nominal soffit and 6.25 m deck top measured above the local road reference. Continuous raised wall supports penetrate the soffit 0.16 m; integral outer approach wings and parapets. No pier or footing inside the driving envelope.
+- Raised side terraces and existing city proxy instances, not new building assets. City row placement only changes in this zone. No repeated sound screens or former green fixture pools. Two warm lights per station, 40 m apart, shared anchors between hardware and existing pooled PointLights. No new dynamic light count.
+- Metric local UV coordinates, indexed face-wise mesh, explicit winding, stable chunk seam stations and normals, merged concrete geometry, two instanced light-material batches. Neutral materials until geometry acceptance; no atlas sampling or new textures.
+- Caveats: no claim of real civil engineering compliance; terrain at open/tunnel boundaries, camera clearance, visibility, actual shader/lighting, FPS and acoustic mixing must be reviewed in a browser. City base is a provisional embed on grade. The existing acoustic DSP and zone logic are untouched in this package.

@@ -3,6 +3,8 @@ import {roadPaint,hqTexture} from './RoadPaint';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {fixtureHalo} from './FixtureDiffuser';
+import {cuttingChunk,cuttingLampAnchor,cuttingLampStations,CUTTING,legacyViaductEnabled} from './CuttingProfile';
+import {cuttingWalls,cuttingBridges,cuttingTerraces} from './CuttingGeometry';
 import {createWanganPbrMaps} from './WanganTextureLibrary';
 import {applyViaductAtlas,loadViaductAtlas,viaductAtlasMode,type ViaductRegion} from './ViaductAtlas';
 import {CHUNK,HALF_WIDTH,point,isUnderpassChunk,UNDERPASS_FIXTURE_SPACING,UNDERPASS_FIXTURE_OFFSET,UNDERPASS_FIXTURE_HEIGHT,UNDERPASS_DIFFUSER_THICKNESS,FIXTURE_HALO_GAP} from './ExpresswayProfile';
@@ -50,7 +52,10 @@ export function roadDetailTextures(){
  ctx.putImageData(data,0,0);const bump=new T.CanvasTexture(canvas);bump.wrapS=bump.wrapT=T.RepeatWrapping;bump.repeat.set(3,3);return bump;
 }
 export class ExpresswayDetail{
- private cuttingConcrete=new T.MeshStandardMaterial({color:0x92989b,roughness:.95,metalness:0});
+ private cuttingConcrete=new T.MeshStandardMaterial({color:0x999b98,roughness:.95,metalness:0});
+ private cuttingGround=new T.MeshStandardMaterial({color:0x414647,roughness:1,metalness:0});
+ private cuttingMetal=new T.MeshStandardMaterial({color:0x626a6c,roughness:.8,metalness:.15});
+ private cuttingEmitter=new T.MeshBasicMaterial({color:0xffdfad,toneMapped:false});
  private marking=roadPaint(true);
  private amberPanel=new T.MeshStandardMaterial({color:0x74716a,roughness:.82,emissive:0x5b3210,emissiveIntensity:.24});
  private amberLamp=new T.MeshBasicMaterial({color:0xffb35b,fog:false});
@@ -82,7 +87,7 @@ export class ExpresswayDetail{
  private stopAtlas?:()=>void;
  constructor(){
   const mode=viaductAtlasMode(typeof location==='undefined'?null:new URLSearchParams(location.search).get('viaductAtlas'));
-  if(!mode||new URLSearchParams(typeof location==='undefined'?'':location.search).get('legacyViaduct')!=='1')return;
+  if(!mode||!legacyViaductEnabled())return;
   const variants:Partial<Record<ViaductRegion,T.MeshStandardMaterial>>={pierConcrete:this.underConcrete,deckConcrete:this.underConcrete,girderSteel:this.steel,splicePlate:this.steel,drainPipe:this.steel,mountingHardware:this.steel,cableTray:this.steel,rubberJoint:this.expansionJoint,fixtureHousing:this.lampHousing};
   for(const [region,mat] of Object.entries(variants))this.atlasVariants.set(region as ViaductRegion,mat.clone());
   this.stopAtlas=loadViaductAtlas(mode==='compact',maps=>{for(const [region,mat] of this.atlasVariants)applyViaductAtlas(mat,region,maps);});
@@ -103,12 +108,22 @@ export class ExpresswayDetail{
  batch(this.steel,gantry);batch(this.leftSign,leftBoards);batch(this.rightSign,rightBoards);
  const piers:Item[]=[];const deck:Item[]=[],columns:Item[]=[],girders:Item[]=[],crossheads:Item[]=[],bearings:Item[]=[],bearingPlates:Item[]=[],utilities:Item[]=[],splicePlates:Item[]=[],drainBrackets:Item[]=[],trayBrackets:Item[]=[],jointSeals:Item[]=[],greenLights:Item[]=[],lampBodies:Item[]=[],lampTrims:Item[]=[],fascia:Item[]=[],parapets:Item[]=[],parapetCaps:Item[]=[],diaphragms:Item[]=[],footings:Item[]=[];
  const deckMat=this.viaductMaterial('deckConcrete',this.underConcrete),girderMat=this.viaductMaterial('girderSteel',this.steel),pipeMat=this.viaductMaterial('drainPipe',this.steel),trayMat=this.viaductMaterial('cableTray',this.steel),hardwareMat=this.viaductMaterial('mountingHardware',this.steel),spliceMat=this.viaductMaterial('splicePlate',this.steel),jointMat=this.viaductMaterial('rubberJoint',this.expansionJoint),housingMat=this.viaductMaterial('fixtureHousing',this.lampHousing),pierMat=this.viaductMaterial('pierConcrete',this.underConcrete);
- if(underpass&&!inside&&params.get('legacyViaduct')!=='1'){
-  const parts:T.BufferGeometry[]=[];
-  for(const side of [-1,1])parts.push(viaductSweep(a,a+CHUNK,side*(HALF_WIDTH+.85),2.2,.65,4.8));
-  const merged=mergeGeometries(parts);for(const part of parts)part.dispose();if(merged)g.add(new T.Mesh(merged,this.cuttingConcrete));
-  const bridges:Item[]=[];for(const s of viaductSupportStations(a,a+CHUNK,80)){bridges.push({s,o:0,y:6.1,x:2*(HALF_WIDTH+1.3),h:1.0,z:7.5});for(const side of [-1,1])bridges.push({s,o:side*(HALF_WIDTH+.85),y:5.1,x:.65,h:1.0,z:7.5});}
-  batch(this.cuttingConcrete,bridges);
+ if(!inside&&cuttingChunk(id)){
+  const walls=cuttingWalls(id),bridges=cuttingBridges(id),merged=mergeGeometries([walls,bridges]);
+  if(merged){walls.dispose();bridges.dispose();g.add(new T.Mesh(merged,this.cuttingConcrete));}
+  else g.add(new T.Mesh(walls,this.cuttingConcrete),new T.Mesh(bridges,this.cuttingConcrete));
+  g.add(new T.Mesh(cuttingTerraces(id),this.cuttingGround));
+  // One metal batch and one emitter batch; no extra point lights or halos.
+  for(const s of cuttingLampStations(id))for(const side of [-1,1]){
+   const lamp=cuttingLampAnchor(s,side),post=side*CUTTING.lampPost,head=lamp.height;
+   const postBase=head-CUTTING.lampHeight-.10;
+   batch(this.cuttingMetal,[
+    {s,o:post,y:(postBase+head+.18)/2,x:.12,h:head+.18-postBase,z:.12},
+    {s,o:(post+lamp.offset)/2,y:head+.12,x:Math.abs(post-lamp.offset)+.13,h:.10,z:.12},
+    {s,o:lamp.offset,y:head+.055,x:.31,h:.15,z:.68}
+   ]);
+   batch(this.cuttingEmitter,[{s,o:lamp.offset,y:head-.025,x:.27,h:.05,z:.62}]);
+  }
  }else if(underpass&&!inside){
  const swept=new Map<T.Material,T.BufferGeometry[]>();const sweep=(mat:T.Material,o:number,y:number,x:number,h:number,faces:readonly number[]=[0,1,2,3])=>{const list=swept.get(mat)??[];list.push(viaductSweep(a,a+CHUNK,o,y,x,h,faces));swept.set(mat,list);};
  // Reinforced-concrete deck slab; the two steel box girders sit directly below it.
@@ -174,12 +189,12 @@ export class ExpresswayDetail{
  batch(this.marking,markings);batch(this.amberPanel,panels);batch(this.steel,frames);batch(this.amberLamp,amberLights);
  if(pavementFx&&quality.tracks)for(let s=a+2;s<a+CHUNK;s+=4){for(const lane of [-3.7,0,3.7])for(const side of [-1,1])tracks.push({s,o:lane+side*.78,y:.012,x:.22,h:.008,z:3.98});}
  for(let s=a+8;s<a+CHUNK;s+=16){seams.push({s,o:0,y:.016,x:HALF_WIDTH*2-.2,h:.012,z:.035});for(const side of [-1,1]){if(inside&&!tunnelV2)reflectors.push({s,o:side*(HALF_WIDTH-.13),y:1.12,x:.08,h:.09,z:.16});if(inside&&!tunnelV2)beams.push({s,o:side*(HALF_WIDTH-.13),y:2.9,x:.18,h:5.8,z:.28});}}
- if(!inside&&!newBarriers)for(let s=a+2;s<a+CHUNK;s+=4)for(const side of [-1,1])rails.push({s,o:side*(HALF_WIDTH-.04),y:.78,x:.13,h:.19,z:4.03});
+ if(!inside&&!newBarriers&&!cuttingChunk(id))for(let s=a+2;s<a+CHUNK;s+=4)for(const side of [-1,1])rails.push({s,o:side*(HALF_WIDTH-.04),y:.78,x:.13,h:.19,z:4.03});
  if(inside&&!tunnelV2)for(let s=a+8;s<a+CHUNK;s+=16)beams.push({s,o:0,y:5.55,x:HALF_WIDTH*2,h:.35,z:.42});
  const cable:Item[]=[],vents:Item[]=[],fixtures:Item[]=[],service:Item[]=[],recess:Item[]=[];
  if(inside&&!tunnelV2){for(let s=a+2;s<a+CHUNK;s+=4)for(const side of [-1,1]){cable.push({s,o:side*(HALF_WIDTH-.24),y:4.85,x:.13,h:.18,z:3.94},{s,o:side*(HALF_WIDTH-.24),y:4.53,x:.10,h:.10,z:3.94});}for(let s=a+4;s<a+CHUNK;s+=8)for(const side of [-1,1]){fixtures.push({s,o:side*2.7,y:5.48,x:.23,h:.08,z:2.5});service.push({s,o:side*2.7,y:5.57,x:.32,h:.10,z:2.7});}for(let s=a+12;s<a+CHUNK;s+=32){vents.push({s,o:0,y:5.38,x:2.0,h:.22,z:1.2});for(let j=0;j<7;j+=quality.ventStep)service.push({s:s-.45+j*.15,o:0,y:5.25,x:1.85,h:.045,z:.045});for(const side of [-1,1]){recess.push({s,o:side*(HALF_WIDTH+.48),y:1.35,x:.055,h:2.3,z:1.25});service.push({s,o:side*(HALF_WIDTH+.38),y:1.25,x:.08,h:1.8,z:.85});fixtures.push({s,o:side*(HALF_WIDTH+.30),y:2.65,x:.10,h:.12,z:.75});}}}
  batch(this.tunnelDark,vents.concat(recess));batch(this.tunnelService,cable.concat(service));batch(this.tunnelWhite,fixtures);
  if(pavementFx){batch(this.rubber,tracks);batch(this.seam,seams);}batch(this.steel,rails);batch(this.reflector,reflectors);batch(this.concrete,beams);flush();
  }
- dispose(){this.stopAtlas?.();for(const mat of this.atlasVariants.values())mat.dispose();this.atlasVariants.clear();this.underHaloGeometry.dispose();this.chevron.dispose();this.box.dispose();this.pierGeometry.dispose();for(const m of [this.cuttingConcrete,this.rubber,this.bearingRubber,this.expansionJoint,this.seam,this.steel,this.reflector,this.concrete,this.marking,this.amberPanel,this.amberLamp,this.underConcrete,this.lampHousing,this.underHalo,this.underLamp,this.leftSign,this.rightSign,this.signBack,this.tunnelWhite,this.tunnelDark,this.tunnelService]){m.dispose();}}
+ dispose(){this.stopAtlas?.();for(const mat of this.atlasVariants.values())mat.dispose();this.atlasVariants.clear();this.underHaloGeometry.dispose();this.chevron.dispose();this.box.dispose();this.pierGeometry.dispose();for(const m of [this.cuttingConcrete,this.cuttingGround,this.cuttingMetal,this.cuttingEmitter,this.rubber,this.bearingRubber,this.expansionJoint,this.seam,this.steel,this.reflector,this.concrete,this.marking,this.amberPanel,this.amberLamp,this.underConcrete,this.lampHousing,this.underHalo,this.underLamp,this.leftSign,this.rightSign,this.signBack,this.tunnelWhite,this.tunnelDark,this.tunnelService]){m.dispose();}}
 }
