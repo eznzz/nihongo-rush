@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {fixtureDiffuser,fixtureHousing,fixtureHalo} from './FixtureDiffuser';
+import {createWanganPbrMaps,disposeWanganPbrMaps} from './WanganTextureLibrary';
 import {HALF_WIDTH,point,tunnel,TUNNEL_LIGHT_COLOR,TUNNEL_FIXTURE_SPACING,TUNNEL_FIXTURE_OFFSET,TUNNEL_FIXTURE_HEIGHT,TUNNEL_DIFFUSER_THICKNESS} from './ExpresswayProfile';
 type Section=[number,number];
 export type TunnelSpriteKind='phone'|'fire'|'exit'|'distance';
@@ -13,32 +14,12 @@ export function tunnelSection(extra=0):Section[]{
  return [...left,...left.slice().reverse().map(([x,y]):Section=>[-x,y])];
 }
 // Shared, deterministic tileable materials. No network assets or per-chunk textures.
-function liningMap(panel:boolean){
- const n=1024,c=document.createElement('canvas');c.width=c.height=n;const ctx=c.getContext('2d')!,data=ctx.createImageData(n,n);
- let seed=193;
- for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-  const u=x/n*Math.PI*2,v=y/n*Math.PI*2;
-  const grain=(seed>>>24)/255-.5,stain=3*Math.sin(u*7)+2*Math.sin(u*19+Math.sin(v)*.7)+2*Math.cos(v*3+u*2);
-  const seam=panel?(x%512<3||y%256<3):(x<3||y<3);
-  const tone=(panel?211:151)+stain+grain*(panel?5:13)-(seam?42:0);
-  const i=(y*n+x)*4;data.data.set([tone,tone+2,tone+1,255],i);
- }
- ctx.putImageData(data,0,0);
- if(!panel){ctx.fillStyle='#777d7e';for(const y of [64,960])for(const x of [128,384,640,896]){ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();}}
- const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;return map;
-}
-function metalMap(){
- const n=512,data=new Uint8Array(n*n*4);let seed=813;
- for(let y=0;y<n;y++)for(let x=0;x<n;x++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=174+7*Math.sin(x/n*Math.PI*64)+5*Math.cos(y/n*Math.PI*8+x/n*Math.PI*12)+(seed>>>24)/255*9;const i=(y*n+x)*4;data.set([v,v+2,v+3,255],i);}
- const t=new T.DataTexture(data,n,n);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;
-}
 export class TunnelV2{
- private panelMap=liningMap(true);private concreteMap=liningMap(false);
- private panel=new T.MeshStandardMaterial({map:this.panelMap,roughness:.72,metalness:0,side:T.DoubleSide,emissive:TUNNEL_LIGHT_COLOR,emissiveIntensity:.12});
- private concrete=new T.MeshStandardMaterial({map:this.concreteMap,roughness:.94,side:T.DoubleSide,emissive:TUNNEL_LIGHT_COLOR,emissiveIntensity:.055});
+ private panelMaps=createWanganPbrMaps('paintedConcrete');private concreteMaps=createWanganPbrMaps('concrete');private metalMaps=createWanganPbrMaps('galvanizedSteel');
+ private panel=new T.MeshStandardMaterial({map:this.panelMaps.map,normalMap:this.panelMaps.normalMap,roughnessMap:this.panelMaps.roughnessMap,aoMap:this.panelMaps.aoMap,roughness:.72,metalness:0,side:T.DoubleSide,emissive:TUNNEL_LIGHT_COLOR,emissiveIntensity:.12});
+ private concrete=new T.MeshStandardMaterial({map:this.concreteMaps.map,normalMap:this.concreteMaps.normalMap,roughnessMap:this.concreteMaps.roughnessMap,aoMap:this.concreteMaps.aoMap,roughness:.94,side:T.DoubleSide,emissive:TUNNEL_LIGHT_COLOR,emissiveIntensity:.055});
  private outer=new T.MeshStandardMaterial({color:0x777d80,roughness:.95,side:T.DoubleSide});
- private metalTexture=metalMap();private metal=new T.MeshStandardMaterial({map:this.metalTexture,color:0xb4bdc0,metalness:.35,roughness:.65,side:T.DoubleSide});
+ private metal=new T.MeshStandardMaterial({map:this.metalMaps.map,normalMap:this.metalMaps.normalMap,roughnessMap:this.metalMaps.roughnessMap,metalnessMap:this.metalMaps.metalnessMap,aoMap:this.metalMaps.aoMap,color:0xb4bdc0,metalness:.35,roughness:.65,side:T.DoubleSide});
  private dark=new T.MeshStandardMaterial({color:0x252d31,roughness:.9,side:T.DoubleSide});
  private red=new T.MeshStandardMaterial({color:0x8e2524,roughness:.65,emissive:0x4a0808,emissiveIntensity:.3});
  private housingMap=fixtureHousing();private housing=new T.MeshStandardMaterial({map:this.housingMap,roughness:.72,metalness:.25});
@@ -103,5 +84,5 @@ export class TunnelV2{
  for(const [mat,list] of spriteBatches){const mesh=new T.InstancedMesh(this.spriteGeometry,mat,list.length);list.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();g.add(mesh);}
  for(const [mat,byGeo] of batches)for(const [geo,list] of byGeo){const mesh=new T.InstancedMesh(geo,mat,list.length);list.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();g.add(mesh);yield g;}
  }
- dispose(){for(const m of [this.panel,this.concrete,this.outer,this.metal,this.dark,this.red,this.housing,this.halo,this.led,this.green,this.sign,...this.spriteMaterials]){m.map?.dispose();m.dispose();}for(const t of [this.panelMap,this.concreteMap,this.signMap,this.metalTexture,this.ledMap,this.housingMap,this.halo.map!])t.dispose();for(const g of [this.box,this.fan,this.ring,this.signGeometry,this.haloGeometry,this.spriteGeometry])g.dispose();}
+ dispose(){disposeWanganPbrMaps(this.panelMaps);disposeWanganPbrMaps(this.concreteMaps);disposeWanganPbrMaps(this.metalMaps);for(const m of [this.panel,this.concrete,this.outer,this.metal,this.dark,this.red,this.housing,this.halo,this.led,this.green,this.sign,...this.spriteMaterials]){m.map?.dispose();m.dispose();}for(const t of [this.panelMap,this.concreteMap,this.signMap,this.metalTexture,this.ledMap,this.housingMap,this.halo.map!])t.dispose();for(const g of [this.box,this.fan,this.ring,this.signGeometry,this.haloGeometry,this.spriteGeometry])g.dispose();}
 }
