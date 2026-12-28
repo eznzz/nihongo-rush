@@ -33,3 +33,5 @@ Explicit player/NPC KTX2 overrides are temporarily disabled in favor of decoded 
 Unsigned-byte RGBA DataTexture without custom mipmaps is now resized using channel-wise box filtering, avoiding canvas color conversion. Other data formats, cube maps and compressed textures remain diagnostic-only.
 
 Production Eco/Low now automatically select the calibrated 240SX optimized model and existing body-only LOD path, without a model query override. Cinematic retains original geometry. Other player cars do not yet have verified body-only LOD assets; their existing binding path is retained to avoid changing wheel/physics calibration.
+
+Imported player Eco/Low now report post-binding body LOD candidate/protected triangle counts. This audit does not modify geometry or certify candidates as visually safe. Wheels outside the body root are excluded; named optical, moving, transparent and skinned parts are conservatively protected.

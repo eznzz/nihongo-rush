@@ -741,3 +741,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - TRAFFIC-CONTACT-03 WIP: prevent abrupt lateral-velocity clamp when post-impact recovery timer expires. Continue damping lateral momentum until it falls within the normal speed-dependent lateral envelope; test continuity and recovery. This addresses a trajectory discontinuity separate from rigid-body impulse. CI pending.
 
 - GFX-GLB-01 WIP: production Eco/Low automatically select the existing calibrated 240SX optimized body and offline LOD path; Cinematic retains original geometry. Other player cars lack verified body-only LOD assets and remain pending. Runtime calibration and visual acceptance pending.
+
+- GFX-GLB-01 WIP: imported player body audit runs after wheel binding in Eco/Low, reporting candidate and protected triangle counts. No imported geometry simplification enabled yet; per-model optical and body protection validation required.
