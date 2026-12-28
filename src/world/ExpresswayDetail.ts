@@ -91,15 +91,15 @@ export class ExpresswayDetail{
  batch(this.steel,gantry);batch(this.leftSign,leftBoards);batch(this.rightSign,rightBoards);
  const piers:Item[]=[];const deck:Item[]=[],columns:Item[]=[],girders:Item[]=[],crossheads:Item[]=[],bearings:Item[]=[],bearingPlates:Item[]=[],utilities:Item[]=[],splicePlates:Item[]=[],drainBrackets:Item[]=[],trayBrackets:Item[]=[],jointSeals:Item[]=[],greenLights:Item[]=[],lampBodies:Item[]=[],lampTrims:Item[]=[],fascia:Item[]=[],parapets:Item[]=[],parapetCaps:Item[]=[],diaphragms:Item[]=[],footings:Item[]=[];
  if(underpass&&!inside){
- const swept=new Map<T.Material,T.BufferGeometry[]>();const sweep=(mat:T.Material,o:number,y:number,x:number,h:number)=>{const list=swept.get(mat)??[];list.push(viaductSweep(a,a+CHUNK,o,y,x,h));swept.set(mat,list);};
+ const swept=new Map<T.Material,T.BufferGeometry[]>();const sweep=(mat:T.Material,o:number,y:number,x:number,h:number,faces:readonly number[]=[0,1,2,3])=>{const list=swept.get(mat)??[];list.push(viaductSweep(a,a+CHUNK,o,y,x,h,faces));swept.set(mat,list);};
  // Reinforced-concrete deck slab; the two steel box girders sit directly below it.
  sweep(this.underConcrete,0,7.25,15.6,.65);
  // Two closed-cell box girders. Each cell is assembled from continuous top/bottom flanges and twin webs.
  // The plate overlaps are intentional: they create a closed structural section rather than four isolated beams.
  for(const center of VIADUCT_BOX_GIRDER_CENTERS){
-  sweep(this.steel,center,6.835,VIADUCT_BOX_GIRDER_WIDTH,.18);
+  sweep(this.steel,center,6.835,VIADUCT_BOX_GIRDER_WIDTH,.18,[0,1,3]);
   sweep(this.steel,center,5.105,VIADUCT_BOX_GIRDER_WIDTH,.18);
-  for(const web of [-VIADUCT_BOX_GIRDER_WEB_OFFSET,VIADUCT_BOX_GIRDER_WEB_OFFSET]){const parts=swept.get(this.steel)!;parts.push(viaductSweep(a,a+CHUNK,center+web,5.97,.18,1.55,[1,3]));}
+  for(const web of [-VIADUCT_BOX_GIRDER_WEB_OFFSET,VIADUCT_BOX_GIRDER_WEB_OFFSET]){const parts=swept.get(this.steel)!;parts.push(viaductSweep(a,a+CHUNK,center+web,5.97,.18,1.55,[web<0?3:1]));}
  }
  // Keep only silhouette-scale fabrication and service details; microdetail belongs in PBR maps.
  for(const center of VIADUCT_BOX_GIRDER_CENTERS){
@@ -110,8 +110,8 @@ export class ExpresswayDetail{
   const parts=swept.get(this.steel)!;parts.push(viaductPipeSweep(a,a+CHUNK,pipeO,5.28,.06,quality.viaductPipeSegments));
   sweep(this.steel,trayO,5.34,.24,.10);
   for(const station of viaductSupportStations(a,a+CHUNK)){
-   drainBrackets.push({s:station,o:pipeO+side*.65,y:2.65,x:.12,h:5.26,z:.12},{s:station,o:pipeO+side*.325,y:5.28,x:.77,h:.12,z:.12});
-   trayBrackets.push({s:station,o:side*5.04,y:5.26,x:.68,h:.08,z:.16});
+   drainBrackets.push({s:station,o:pipeO+side*.56,y:2.65,x:.12,h:5.26,z:.12},{s:station,o:pipeO+side*.28,y:5.28,x:.68,h:.12,z:.12});
+   trayBrackets.push({s:station,o:side*5.04,y:5.26,x:.68,h:.08,z:.16},{s:station,o:pipeO+side*.56,y:4.55,x:.22,h:.16,z:.20});
   }
  }
  for(const station of viaductSupportStations(a,a+CHUNK))jointSeals.push({s:station,o:0,y:7.60,x:15.0,h:.055,z:.16});
