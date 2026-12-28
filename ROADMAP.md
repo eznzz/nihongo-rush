@@ -12,7 +12,7 @@ Baseline: 2026-12-23, V16.4.4 (9966d99). Current sprint supersedes historical en
 
 ## Wangan viaduct — unified atlas
 
-- GFX-VIADUCT-ATLAS-01 WIP: three lossless WebP uploads present in main at 9ecd13e; full/compact atlas build, texture cap exemption, named UV registry and opt-in shared PBR binding implemented. PNG originals absent; independent source equality, weld region binding, mip bleed, shader/GPU cost, CI and visual A/B acceptance remain pending. Procedural default and tunnel/road baselines retained. [Specification](docs/viaduct-atlas-spec.md).
+- GFX-VIADUCT-ATLAS-01 WIP: three lossless WebP uploads present in main at 9ecd13e; full/compact atlas build, texture cap exemption, named UV registry and opt-in shared PBR binding implemented. Verified all three WebP Git blob IDs against the delivered files and all RGBA pixels against the supplied original PNGs (1536×1024); build pins verified SHA-256. PNG originals are not committed. Weld region binding, mip bleed, shader/GPU cost, CI and visual A/B acceptance remain pending. Procedural default and tunnel/road baselines retained. [Specification](docs/viaduct-atlas-spec.md).
 - GFX-VIADUCT-GEOM-02 VERIFY: twin steel box girders, longitudinal fillet-weld geometry, web splice plates, bolt heads, stiffeners, elastomer bearing pads, bearing anchor bolts, chunk-end expansion seals, curved cylindrical drainage with vertical drops/clamps, and open U-section cable trays with supports are implemented. Unit tests and CI/build passed at `ea01e374`; browser visual acceptance (curves, chunk seams, clearances, moving camera, GPU cost) remains required before DONE.
 
 ## Graphics revision — approved

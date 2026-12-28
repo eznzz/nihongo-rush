@@ -1,6 +1,6 @@
 # Viaduct atlas — performance-first trial
 
-Three aligned 1536×1024 lossless WebP sources: BaseColor (sRGB), Normal (+Y, linear), ORM (R AO, G roughness, B metalness, linear). Source PNG comparison runs if the originals are present; their absence is reported. Compact copies are generated at build (768×512, normal vectors renormalized). Per-region dimensions are at most 512×512 or 256×256 compact; the full container is exempt from ordinary texture size limits.
+Three aligned 1536×1024 lossless WebP sources: BaseColor (sRGB), Normal (+Y, linear), ORM (R AO, G roughness, B metalness, linear). All three uploaded WebP Git blob IDs were matched against the delivered files and independently decoded RGBA byte-for-byte against the original PNGs (1536×1024). Build locks their verified SHA-256 hashes; comparison also runs if PNG originals are present in the repository. Compact copies are generated at build (768×512, normal vectors renormalized). Per-region dimensions are at most 512×512 or 256×256 compact; the full container is exempt from ordinary texture size limits.
 
 The named top-left, exclusive-max UV registry is in `src/world/ViaductAtlas.ts`: pierConcrete, deckConcrete, girderSteel, weldSeam, splicePlate, drainPipe, mountingHardware, cableTray, rubberJoint, fixtureHousing. Every region uses 8 source-pixel gutters (4 compact). The experimental material binding uses shared textures and local UV repetition with explicit gradients. This is not a guarantee of mip-safe sampling at very distant LODs; inspect bleeding and shader cost in motion.
 
