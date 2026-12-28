@@ -171,7 +171,7 @@ export class ExpresswayRoad{
  if(this.stableShell){for(const side of [-1,1]){const inner=side*(w+.7),outer=side*(w+2);g.add(this.strip(a,b,outer,outer,0,6.7,this.concrete),this.strip(a,b,inner,outer,0,0,this.concrete));}g.add(this.strip(a,b,-w-2,w+2,6.7,6.7,this.concrete));}else{for(const side of [-1,1])shell(side*(w+1.35),2.9,1.3,5.8,a,b);shell(0,6.25,2*w+4,.9,a,b);}
  for(const s of [a,b])if(!tunnel(s===a?s-1:s+1)){for(const side of [-1,1])shell(side*(w+1.95),3.1,1.7,6.2,s-1,s+1);shell(0,6.35,2*w+4.8,1.1,s-1,s+1);}
  }
- if(inside){for(const side of [-1,1]){const o=side*w,edge=side*(w+.7),base=side*(w+.12);g.add(this.strip(a,b,o,base,0,.12,this.concrete),this.strip(a,b,base,base,.12,.48,this.concrete),this.strip(a,b,base,edge,.48,.48,this.concrete),this.strip(a,b,side*(w+.18),side*(w+.18),.48,.57,this.steel));}}
+ if(inside&&!this.tunnelV2){for(const side of [-1,1]){const o=side*w,edge=side*(w+.7),base=side*(w+.12);g.add(this.strip(a,b,o,base,0,.12,this.concrete),this.strip(a,b,base,base,.12,.48,this.concrete),this.strip(a,b,base,edge,.48,.48,this.concrete),this.strip(a,b,side*(w+.18),side*(w+.18),.48,.57,this.steel));}}
  yield g;
  this.generatorStage='detail';if(this.detailed)this.detail.add(g,id,inside,this.pavementFx,!!this.tunnelV2,this.quality);
  if(!inside&&this.detailed&&isUnderpassChunk(id))this.fixturePools?.add(g,id,false,this.quality);
