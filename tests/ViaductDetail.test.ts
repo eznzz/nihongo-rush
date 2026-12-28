@@ -1,4 +1,4 @@
-import {it,expect} from 'vitest';import {viaductSupportStations,viaductDiaphragmStations,taperedPierGeometry,viaductSweep,VIADUCT_BOX_GIRDER_CENTERS,VIADUCT_BOX_GIRDER_WIDTH,VIADUCT_BOX_GIRDER_WEB_OFFSET,viaductSpliceStations} from '../src/world/ExpresswayDetail';
+import {it,expect} from 'vitest';import {viaductSupportStations,viaductDiaphragmStations,taperedPierGeometry,viaductSweep,VIADUCT_BOX_GIRDER_CENTERS,VIADUCT_BOX_GIRDER_WIDTH,VIADUCT_BOX_GIRDER_WEB_OFFSET,viaductSpliceStations,viaductPipeSweep} from '../src/world/ExpresswayDetail';
 it('places viaduct support frames at a stable 32m interval',()=>{expect(viaductSupportStations(0,160)).toEqual([16,48,80,112,144]);});
 
 it('places viaduct deck diaphragms at a stable 4m interval',()=>{expect(viaductDiaphragmStations(0,16)).toEqual([2,6,10,14]);});
@@ -11,3 +11,5 @@ it('shares exact swept section boundary positions and UVs between chunks',()=>{c
 it('defines two symmetric box girders with webs contained by the flange width',()=>{expect(VIADUCT_BOX_GIRDER_CENTERS).toEqual([-3.8,3.8]);expect(VIADUCT_BOX_GIRDER_WIDTH).toBeGreaterThan(2*VIADUCT_BOX_GIRDER_WEB_OFFSET);});
 
 it('keeps box-girder field splice stations globally phased across chunks',()=>{expect(viaductSpliceStations(0,64)).toEqual([16,48]);expect(viaductSpliceStations(64,128)).toEqual([80,112]);expect(viaductSpliceStations(-32,32)).toEqual([-16,16]);});
+
+it('keeps cylindrical drainage pipe rings coincident at chunk boundaries',()=>{const a=viaductPipeSweep(0,16,4.9,5.28,.06),b=viaductPipeSweep(16,32,4.9,5.28,.06);const p=a.getAttribute('position'),q=b.getAttribute('position');for(let i=0;i<8;i++)expect([p.getX(64+i),p.getY(64+i),p.getZ(64+i)]).toEqual([q.getX(i),q.getY(i),q.getZ(i)]);a.dispose();b.dispose();});
