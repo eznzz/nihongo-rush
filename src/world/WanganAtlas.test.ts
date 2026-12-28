@@ -27,10 +27,13 @@ it('changes only the concrete atlas rectangle and is deterministic',()=>{
 });
 
 it('maps the dedicated fixture region onto the selected luminaire face only',()=>{
- const g=atlasBoxFace('fixture',3),uv=g.getAttribute('uv');
+ const g=atlasBoxFace('fixture',3),base=new T.BoxGeometry(),uv=g.getAttribute('uv'),source=base.getAttribute('uv');
  expect(g.groups.filter(v=>v.materialIndex===1)).toEqual([{start:30,count:6,materialIndex:1}]);
- const expected=atlasUv('fixture',uv.getY(12),1-uv.getX(12));
- expect(uv.getX(12)).toBeCloseTo(expected[0]);
- expect(uv.getY(12)).toBeCloseTo(expected[1]);
- g.dispose();
+ for(let i=12;i<16;i++){
+  const expected=atlasUv('fixture',source.getY(i),1-source.getX(i));
+  expect(uv.getX(i)).toBeCloseTo(expected[0]);
+  expect(uv.getY(i)).toBeCloseTo(expected[1]);
+ }
+ expect(uv.getX(0)).toBe(source.getX(0));
+ g.dispose();base.dispose();
 });
