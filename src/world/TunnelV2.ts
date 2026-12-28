@@ -37,13 +37,13 @@ export class TunnelV2{
  private registerAtlasSurface(mesh:T.Mesh,fallback:T.MeshStandardMaterial,region:AtlasRegion){this.atlasSurfaces.push({mesh,fallback,region});if(this.atlasMap)this.applyAtlasSurface(mesh,fallback,region);return mesh;}
  private phoneMaterial=new T.MeshStandardMaterial({color:0xbda344,roughness:.8});
  private equipmentGeometries=new Map<string,T.BufferGeometry>();
- private equipmentMeshes:{mesh:T.InstancedMesh;fallback:T.Material;region:AtlasRegion;face:number}[]=[];
+ private equipmentMeshes:{mesh:T.InstancedMesh<T.BufferGeometry,T.Material|T.Material[]>;fallback:T.Material;region:AtlasRegion;face:number}[]=[];
  private equipmentBindings=new Map<T.BufferGeometry,{fallback:T.Material;region:AtlasRegion;face:number}>();
  private equipmentGeometry(region:AtlasRegion,face:number,fallback:T.Material){
  const key=region+':'+face+':'+fallback.uuid;let g=this.equipmentGeometries.get(key);
  if(!g){g=atlasBoxFace(region,face);this.equipmentGeometries.set(key,g);this.equipmentBindings.set(g,{fallback,region,face});}return g;
  }
- private applyEquipment(mesh:T.InstancedMesh,fallback:T.Material){mesh.material=[fallback,this.equipmentMaterial];}
+ private applyEquipment(mesh:T.InstancedMesh<T.BufferGeometry,T.Material|T.Material[]>,fallback:T.Material){mesh.material=[fallback,this.equipmentMaterial];}
  private atlasMeshes:{mesh:T.InstancedMesh;index:number}[]=[];
  constructor(){loadWanganAtlas(map=>{if(this.atlasDisposed){map.dispose();return;}this.atlasMap=map;this.atlasMaterial.map=map;this.atlasMaterial.needsUpdate=true;this.equipmentMaterial.map=map;this.equipmentMaterial.needsUpdate=true;for(const mesh of this.fanFaceMeshes){mesh.geometry=this.atlasFanFace;mesh.material=this.equipmentMaterial;}for(const {mesh,fallback,region} of this.atlasSurfaces)this.applyAtlasSurface(mesh,fallback,region);for(const {mesh,fallback} of this.equipmentMeshes)this.applyEquipment(mesh,fallback);for(const {mesh,index} of this.atlasMeshes){mesh.geometry=this.atlasGeometries[index];mesh.material=this.atlasMaterial;}});}
  private box=new T.BoxGeometry(1,1,1);
@@ -95,12 +95,12 @@ export class TunnelV2{
    // Separate faces retain crisp rectangular edges; global s aligns UVs at chunk boundaries.
    for(const section of [[[lo,bottom],[lo,top]],[[lo,top],[hi,top]],[[hi,top],[hi,bottom]],[[hi,bottom],[lo,bottom]]] as Section[][])g.add(this.surface(a,b,section,mat));
   }
-  for(let s=a+2;s<b;s+=4)add(this.metal,s,side*(w-.11),2.95,.22,.46,.10);
+  for(let s=a+2;s<b;s+=4){add(this.metal,s,side*(w-.055),2.95,.10,.46,.10);add(this.metal,s,side*(w-.15),2.94,.28,.06,.12);add(this.metal,s,side*(w-.15),2.68,.28,.06,.12);}
  }
- for(let s=a+TUNNEL_FIXTURE_SPACING/2;s<b;s+=TUNNEL_FIXTURE_SPACING)for(const side of [-1,1]){const diffuserY=TUNNEL_FIXTURE_HEIGHT-.05;add(this.housing,s,side*TUNNEL_FIXTURE_OFFSET,diffuserY+.125,.60,.18,3.4);add(this.led,s,side*TUNNEL_FIXTURE_OFFSET,diffuserY,.48,TUNNEL_DIFFUSER_THICKNESS,3.2);}
+ for(let s=a+TUNNEL_FIXTURE_SPACING/2;s<b;s+=TUNNEL_FIXTURE_SPACING)for(const side of [-1,1]){const diffuserY=TUNNEL_FIXTURE_HEIGHT-.05;add(this.housing,s,side*TUNNEL_FIXTURE_OFFSET,7.06,.60,.18,3.4);add(this.metal,s-1.62,side*TUNNEL_FIXTURE_OFFSET,7.06,.64,.20,.12);add(this.metal,s+1.62,side*TUNNEL_FIXTURE_OFFSET,7.06,.64,.20,.12);add(this.led,s,side*TUNNEL_FIXTURE_OFFSET,diffuserY,.48,TUNNEL_DIFFUSER_THICKNESS,3.2);}
  for(let s=a+40;s<b;s+=80)for(const o of [-.9,.9]){add(this.metal,s,o,6.32,1,1,1,this.fan,Math.PI/2);for(const end of [-1.3,1.3]){add(this.metal,s+end,o,6.32,1,1,1,this.ring);add(this.dark,s+end*.99,o,6.32,1,1,1,this.fanFace);for(const dx of [-.25,0,.25])add(this.metal,s+end*1.01,o+dx,6.32,.035,.8,.04);}add(this.metal,s,o,6.88,.14,.5,.18);add(this.metal,s-1,o,7.02,.36,.16,.28);add(this.metal,s+1,o,7.02,.36,.16,.28);}
  for(let s=a+20;s<b;s+=40)for(const side of [-1,1]){add(this.dark,s,side*(w-.07),1.35,.13,1.65,.92);add(this.red,s,side*(w-.16),1.35,.12,1.48,.76,this.equipmentGeometry('fireCabinet',side===1?1:0,this.red));add(this.metal,s,side*(w-.24),1.4,.04,.12,.22);add(this.green,s,side*(w-.19),2.3,.10,.10,.48);}
- if(((Math.floor(a/160)%3)+3)%3===1){const s=a+80;add(this.dark,s,-w+.10,1.65,.18,2.34,1.3);add(this.metal,s,-w+.22,1.65,.10,2.16,1.12,this.equipmentGeometry('exitDoor',0,this.metal));add(this.sign,s,-w+.29,2.92,1,1,1,this.signGeometry);}
+ if(((Math.floor(a/160)%3)+3)%3===1){const s=a+80;if(s+1<b){add(this.dark,s,-w+.035,1.60,.07,2.32,1.82);add(this.metal,s,-w+.085,1.60,.08,2.20,1.68,this.equipmentGeometry('exitDoor',0,this.metal));for(const end of [-.88,.88])add(this.metal,s+end,-w+.12,1.60,.16,2.32,.08);add(this.metal,s,-w+.12,2.78,.16,.08,1.84);add(this.sign,s,-w+.21,2.98,1,1,1,this.signGeometry);}}
  for(let s=a+10;s<b;s+=40)for(const side of [-1,1]){add(this.dark,s,side*(w-.09),1.72,.18,.86,.56);add(this.metal,s,side*(w-.20),1.72,.16,.80,.50,this.equipmentGeometry('electrical',side===1?1:0,this.metal));}
  for(const item of tunnelSpriteStations(a,b))if(item.kind==='phone'){add(this.phoneMaterial,item.s,item.side*(w-.13),1.48,.16,.68,.295,this.equipmentGeometry('phoneCabinet',item.side===1?1:0,this.phoneMaterial));}
  const spriteBatches=new Map<T.Material,T.Matrix4[]>();
