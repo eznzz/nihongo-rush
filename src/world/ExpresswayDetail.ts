@@ -11,6 +11,7 @@ export const VIADUCT_BOX_GIRDER_WIDTH=2.15;
 export const VIADUCT_BOX_GIRDER_WEB_OFFSET=.985;
 export function viaductSupportStations(a:number,b:number,spacing=32){const out:number[]=[];for(let s=Math.ceil((a-spacing/2)/spacing)*spacing+spacing/2;s<b;s+=spacing)out.push(s);return out;}
 export function viaductDiaphragmStations(a:number,b:number,spacing=4){const out:number[]=[];for(let s=Math.ceil((a-spacing/2)/spacing)*spacing+spacing/2;s<b;s+=spacing)out.push(s);return out;}
+export function viaductSpliceStations(a:number,b:number,spacing=32){const out:number[]=[];for(let s=Math.ceil((a-spacing/2)/spacing)*spacing+spacing/2;s<b;s+=spacing)out.push(s);return out;}
 // Continuous swept rectangular section, with shared station coordinates at chunk boundaries.
 export function viaductSweep(a:number,b:number,o:number,y:number,width:number,height:number){
  const positions:number[]=[],uv:number[]=[],indices:number[]=[];
@@ -86,7 +87,7 @@ export class ExpresswayDetail{
  // Fabrication details: field splice plates, bolt heads, stiffeners and visible weld beads.
  // These remain real geometry so their silhouette and shadows are not baked into textures.
  for(const center of VIADUCT_BOX_GIRDER_CENTERS){
-  for(let station=a+16;station<a+CHUNK;station+=32){
+  for(const station of viaductSpliceStations(a,a+CHUNK)){
    for(const web of [-VIADUCT_BOX_GIRDER_WEB_OFFSET,VIADUCT_BOX_GIRDER_WEB_OFFSET]){
     const faceO=center+web;
     splicePlates.push({s:station,o:faceO,y:5.97,x:.035,h:1.42,z:.72});
@@ -94,10 +95,10 @@ export class ExpresswayDetail{
     for(const yy of [-.48,-.16,.16,.48])for(const zz of [-.22,.22])boltHeads.push({s:station+zz,o:faceO+(web>0?.025:-.025),y:5.97+yy,x:.075,h:.075,z:.045});
    }
   }
-  for(let station=a+2;station<a+CHUNK;station+=4)for(const web of [-VIADUCT_BOX_GIRDER_WEB_OFFSET,VIADUCT_BOX_GIRDER_WEB_OFFSET])stiffeners.push({s:station,o:center+web,y:5.97,x:.045,h:1.48,z:.12});
+  for(const station of viaductDiaphragmStations(a,a+CHUNK))for(const web of [-VIADUCT_BOX_GIRDER_WEB_OFFSET,VIADUCT_BOX_GIRDER_WEB_OFFSET])stiffeners.push({s:station,o:center+web,y:5.97,x:.045,h:1.48,z:.12});
   const outer=center+(center<0?-1:1);
   drainPipes.push({s:a+CHUNK/2,o:outer*1.18,y:5.28,x:.12,h:.12,z:CHUNK});
-  for(let station=a+4;station<a+CHUNK;station+=4)drainBrackets.push({s:station,o:outer*1.18,y:5.28,x:.32,h:.055,z:.10});
+  for(const station of viaductDiaphragmStations(a,a+CHUNK))drainBrackets.push({s:station,o:outer*1.18,y:5.28,x:.32,h:.055,z:.10});
   cableTrays.push({s:a+CHUNK/2,o:outer*1.32,y:5.42,x:.22,h:.10,z:CHUNK});
  }
  jointSeals.push({s:a+.08,o:0,y:7.60,x:15.0,h:.055,z:.16},{s:a+CHUNK-.08,o:0,y:7.60,x:15.0,h:.055,z:.16});
