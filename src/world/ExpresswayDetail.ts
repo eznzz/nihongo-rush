@@ -13,11 +13,11 @@ export function viaductSupportStations(a:number,b:number,spacing=32){const out:n
 export function viaductDiaphragmStations(a:number,b:number,spacing=8){const out:number[]=[];for(let s=Math.ceil((a-spacing/2)/spacing)*spacing+spacing/2;s<b;s+=spacing)out.push(s);return out;}
 export function viaductSpliceStations(a:number,b:number,spacing=32){const out:number[]=[];for(let s=Math.ceil((a-spacing/2)/spacing)*spacing+spacing/2;s<b;s+=spacing)out.push(s);return out;}
 // Continuous swept rectangular section, with shared station coordinates at chunk boundaries.
-export function viaductSweep(a:number,b:number,o:number,y:number,width:number,height:number){
+export function viaductSweep(a:number,b:number,o:number,y:number,width:number,height:number,faces:readonly number[]=[0,1,2,3]){
  const positions:number[]=[],uv:number[]=[],indices:number[]=[];
  const corners=[[-width/2,-height/2],[width/2,-height/2],[width/2,height/2],[-width/2,height/2]];
  const stations=[a];for(let at=Math.floor(a/2)*2+2;at<b;at+=2)stations.push(at);stations.push(b);
- for(let face=0;face<4;face++){
+ for(const face of faces){
   const base=positions.length/3;
   for(const at of stations)for(const k of [face,(face+1)%4]){
    const [x,h]=corners[k],p=point(at,o+x);positions.push(p.x,p.y+y+h,p.z);uv.push(k===face?0:1,at/4);
@@ -39,9 +39,9 @@ export function viaductPipeSweep(a:number,b:number,o:number,y:number,radius:numb
  }
  for(let i=0;i<stations.length-1;i++)for(let j=0;j<segments;j++){
   const n=i*(segments+1)+j,next=n+1,upper=n+segments+1,upperNext=upper+1;
-  indices.push(n,upper,next,next,upper,upperNext);
+  indices.push(n,next,upper,next,upperNext,upper);
  }
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();const normals=g.getAttribute('normal');for(let i=0;i<stations.length;i++){const p=point(stations[i],o),before=point(stations[i]-.1,o),after=point(stations[i]+.1,o),tx=after.x-before.x,tz=after.z-before.z,len=Math.hypot(tx,tz)||1;for(let j=0;j<=segments;j++){const angle=j/segments*Math.PI*2;normals.setXYZ(i*(segments+1)+j,tz/len*Math.cos(angle),Math.sin(angle),-tx/len*Math.cos(angle));}}return g;
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();const normals=g.getAttribute('normal');for(let i=0;i<stations.length;i++){const before=point(stations[i]-.1,o),after=point(stations[i]+.1,o),tx=after.x-before.x,tz=after.z-before.z,len=Math.hypot(tx,tz)||1;for(let j=0;j<=segments;j++){const angle=j/segments*Math.PI*2;normals.setXYZ(i*(segments+1)+j,tz/len*Math.cos(angle),Math.sin(angle),-tx/len*Math.cos(angle));}}return g;
 }
 export function roadDetailTextures(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d')!;const data=ctx.createImageData(256,256);let seed=71;
@@ -97,9 +97,9 @@ export class ExpresswayDetail{
  // Two closed-cell box girders. Each cell is assembled from continuous top/bottom flanges and twin webs.
  // The plate overlaps are intentional: they create a closed structural section rather than four isolated beams.
  for(const center of VIADUCT_BOX_GIRDER_CENTERS){
-  sweep(this.steel,center,6.835,VIADUCT_BOX_GIRDER_WIDTH,.18); // top flange, tied into deck soffit
-  sweep(this.steel,center,5.105,VIADUCT_BOX_GIRDER_WIDTH,.18); // bottom flange
-  for(const web of [-VIADUCT_BOX_GIRDER_WEB_OFFSET,VIADUCT_BOX_GIRDER_WEB_OFFSET]){sweep(this.steel,center+web,5.97,.18,1.58);}
+  sweep(this.steel,center,6.835,VIADUCT_BOX_GIRDER_WIDTH,.18);
+  sweep(this.steel,center,5.105,VIADUCT_BOX_GIRDER_WIDTH,.18);
+  for(const web of [-VIADUCT_BOX_GIRDER_WEB_OFFSET,VIADUCT_BOX_GIRDER_WEB_OFFSET]){const parts=swept.get(this.steel)!;parts.push(viaductSweep(a,a+CHUNK,center+web,5.97,.18,1.55,[1,3]));}
  }
  // Keep only silhouette-scale fabrication and service details; microdetail belongs in PBR maps.
  for(const center of VIADUCT_BOX_GIRDER_CENTERS){
@@ -110,8 +110,8 @@ export class ExpresswayDetail{
   const parts=swept.get(this.steel)!;parts.push(viaductPipeSweep(a,a+CHUNK,pipeO,5.28,.06,quality.viaductPipeSegments));
   sweep(this.steel,trayO,5.34,.24,.10);
   for(const station of viaductSupportStations(a,a+CHUNK)){
-   drainBrackets.push({s:station,o:pipeO,y:2.65,x:.12,h:5.26,z:.12});
-   trayBrackets.push({s:station,o:trayO,y:5.27,x:.34,h:.06,z:.16});
+   drainBrackets.push({s:station,o:pipeO+side*.65,y:2.65,x:.12,h:5.26,z:.12},{s:station,o:pipeO+side*.325,y:5.28,x:.77,h:.12,z:.12});
+   trayBrackets.push({s:station,o:side*5.04,y:5.26,x:.68,h:.08,z:.16});
   }
  }
  for(const station of viaductSupportStations(a,a+CHUNK))jointSeals.push({s:station,o:0,y:7.60,x:15.0,h:.055,z:.16});

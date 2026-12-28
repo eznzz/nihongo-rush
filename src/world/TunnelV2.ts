@@ -4,6 +4,7 @@ import {fixtureHalo} from './FixtureDiffuser';
 import {createWanganPbrMaps} from './WanganTextureLibrary';
 import {HALF_WIDTH,point,tunnel,STREET_LIGHT_COLOR,TUNNEL_LIGHT_COLOR,TUNNEL_FIXTURE_SPACING,TUNNEL_FIXTURE_OFFSET,TUNNEL_FIXTURE_HEIGHT,TUNNEL_DIFFUSER_THICKNESS} from './ExpresswayProfile';
 type Section=[number,number];
+export const TUNNEL_DETAIL_BUDGET={cableSegments:8,cableSupportSpacing:8,fanSegments:12,fanRingSegments:12,fanRingTubeSegments:4,fanFaceSegments:16} as const;
 export type TunnelSpriteKind='phone'|'fire'|'exit'|'distance';
 export function tunnelSpriteStations(a:number,b:number){const out:{s:number;side:-1|1;kind:TunnelSpriteKind}[]=[];for(let k=Math.ceil((a-40)/160);k*160+40<b;k++){out.push({s:k*160+40,side:k%2===0?-1:1,kind:'phone'});}return out;}
 function tunnelSpriteMaterial(kind:TunnelSpriteKind){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d')!;const palette={phone:'#075b91',fire:'#a52320',exit:'#087347',distance:'#39444d'};x.fillStyle='#182027';x.fillRect(0,0,512,256);x.fillStyle=palette[kind];x.fillRect(8,8,496,240);x.strokeStyle='#e7edf0';x.lineWidth=8;x.strokeRect(16,16,480,224);x.fillStyle='#fff';x.textAlign='center';x.font='bold 72px sans-serif';const labels={phone:['非常電話','EMERGENCY PHONE'],fire:['消火器','FIRE EXTINGUISHER'],exit:['非常口  →','EMERGENCY EXIT'],distance:['湾岸線','WANGAN LINE']};x.fillText(labels[kind][0],256,112);x.font='bold 34px sans-serif';x.fillText(labels[kind][1],256,178);if(kind==='phone'){x.lineWidth=13;x.beginPath();x.arc(256,210,22,Math.PI,0);x.stroke();}if(kind==='fire'){x.fillStyle='#fff';x.fillRect(238,194,36,35);x.fillRect(250,180,12,16);}if(kind==='exit'){x.fillStyle='#fff';x.beginPath();x.moveTo(420,205);x.lineTo(460,230);x.lineTo(420,250);x.fill();}const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;return new T.MeshBasicMaterial({map,toneMapped:false,side:T.DoubleSide});}
@@ -56,13 +57,13 @@ export class TunnelV2{
  constructor(){this.halo.side=T.DoubleSide;this.halo.opacity=.85;this.halo.toneMapped=false;loadWanganAtlas(map=>{if(this.atlasDisposed){map.dispose();return;}this.atlasMap=map;for(const callback of this.atlasReadyCallbacks)callback(map);this.atlasReadyCallbacks=[];this.ledAtlas.map=map;this.ledAtlas.needsUpdate=true;this.atlasMaterial.map=map;this.atlasMaterial.needsUpdate=true;this.equipmentMaterial.map=map;this.equipmentMaterial.needsUpdate=true;for(const mesh of this.fanFaceMeshes){mesh.geometry=this.atlasFanFace;mesh.material=this.equipmentMaterial;}for(const {mesh,fallback,region} of this.atlasSurfaces)this.applyAtlasSurface(mesh,fallback,region);for(const {mesh,fallback} of this.equipmentMeshes)this.applyEquipment(mesh,fallback);for(const {mesh,index} of this.atlasMeshes){mesh.geometry=this.atlasGeometries[index];mesh.material=this.atlasMaterial;}this.clearAtlasPending();},()=>{this.atlasFailed=true;this.atlasReadyCallbacks=[];this.clearAtlasPending();});}
  private clearAtlasPending(){for(const {mesh} of this.atlasSurfaces)delete mesh.userData.pendingAtlasSurface;this.atlasSurfaces=[];this.atlasMeshes=[];this.equipmentMeshes=[];this.fanFaceMeshes=[];}
  private box=new T.BoxGeometry(1,1,1);
- private fan=new T.CylinderGeometry(.56,.56,2.6,16,1,true);
- private ring=new T.TorusGeometry(.53,.055,6,16);
- private fanFace=new T.CircleGeometry(.49,24);
+ private fan=new T.CylinderGeometry(.56,.56,2.6,TUNNEL_DETAIL_BUDGET.fanSegments,1,true);
+ private ring=new T.TorusGeometry(.53,.055,TUNNEL_DETAIL_BUDGET.fanRingTubeSegments,TUNNEL_DETAIL_BUDGET.fanRingSegments);
+ private fanFace=new T.CircleGeometry(.49,TUNNEL_DETAIL_BUDGET.fanFaceSegments);
  private serviceCover=new T.MeshStandardMaterial({color:0x62686a,roughness:.85,metalness:.2});
  private cableAtlasFallback=new T.MeshStandardMaterial({color:0xb4bdc0,roughness:.75,metalness:.2,side:T.DoubleSide});
  private fixtureTrim=new T.MeshStandardMaterial({color:0x9ca5aa,roughness:.65,metalness:.35});
- private atlasFanFace=atlasGeometry(new T.CircleGeometry(.49,24),'fan');
+ private atlasFanFace=atlasGeometry(new T.CircleGeometry(.49,TUNNEL_DETAIL_BUDGET.fanFaceSegments),'fan');
  private fanFaceMeshes:T.InstancedMesh<T.BufferGeometry,T.Material>[]=[];
  private signGeometry=new T.PlaneGeometry(.72,.36).rotateY(Math.PI/2);private signMap=this.makeSign();
  private sign=new T.MeshBasicMaterial({map:this.signMap,side:T.DoubleSide});
@@ -105,10 +106,10 @@ export class TunnelV2{
  const add=(mat:T.Material,s:number,o:number,y:number,x:number,h:number,z:number,geo:T.BufferGeometry=this.box,rx=0)=>{const p=point(s,o),q=point(s+1,o);d.position.set(p.x,p.y+y,p.z);d.rotation.set(0,Math.atan2(p.x-q.x,p.z-q.z),0);d.rotateX(rx);d.scale.set(x,h,z);d.updateMatrix();let byGeo=batches.get(mat);if(!byGeo)batches.set(mat,byGeo=new Map());let list=byGeo.get(geo);if(!list)byGeo.set(geo,list=[]);list.push(d.matrix.clone());};
  for(const side of [-1,1]){
   for(const [o,y,radius] of [[w-.10,3.05,.065],[w-.09,2.75,.05]]){
-   const section:Section[]=Array.from({length:13},(_,i)=>{const angle=i*Math.PI/6;return [side*o+radius*Math.cos(angle),y+radius*Math.sin(angle)];});
+   const section:Section[]=Array.from({length:TUNNEL_DETAIL_BUDGET.cableSegments+1},(_,i)=>{const angle=i*2*Math.PI/TUNNEL_DETAIL_BUDGET.cableSegments;return [side*o+radius*Math.cos(angle),y+radius*Math.sin(angle)];});
    g.add(this.registerAtlasSurface(this.surface(a,b,section,this.cableAtlasFallback),this.cableAtlasFallback,'metalPlain'));
   }
-  for(let s=a+2;s<b;s+=4){add(this.metal,s,side*(w-.055),2.95,.10,.46,.10);add(this.metal,s,side*(w-.15),2.94,.28,.06,.12);add(this.metal,s,side*(w-.15),2.68,.28,.06,.12);}
+  for(let s=a+TUNNEL_DETAIL_BUDGET.cableSupportSpacing/2;s<b;s+=TUNNEL_DETAIL_BUDGET.cableSupportSpacing){add(this.metal,s,side*(w-.055),2.95,.10,.46,.10);add(this.metal,s,side*(w-.15),2.94,.28,.06,.12);add(this.metal,s,side*(w-.15),2.68,.28,.06,.12);}
  }
  for(let s=a+TUNNEL_FIXTURE_SPACING/2;s<b;s+=TUNNEL_FIXTURE_SPACING)for(const side of [-1,1]){const diffuserY=TUNNEL_FIXTURE_HEIGHT-.05;add(this.housing,s,side*TUNNEL_FIXTURE_OFFSET,7.06,.60,.18,3.4,this.equipmentGeometry('fixture',3,this.housing));add(this.fixtureTrim,s-1.62,side*TUNNEL_FIXTURE_OFFSET,7.06,.64,.20,.12);add(this.fixtureTrim,s+1.62,side*TUNNEL_FIXTURE_OFFSET,7.06,.64,.20,.12);for(const edge of [-1,1])add(this.fixtureTrim,s,side*TUNNEL_FIXTURE_OFFSET+edge*.285,6.99,.045,.07,3.2);add(this.led,s,side*TUNNEL_FIXTURE_OFFSET,diffuserY,.48,TUNNEL_DIFFUSER_THICKNESS,3.2,this.equipmentGeometry('fixture',3,this.led));add(this.halo,s,side*TUNNEL_FIXTURE_OFFSET,diffuserY-TUNNEL_DIFFUSER_THICKNESS/2-.025,1.65,4.8,1,this.haloGeometry,Math.PI/2);add(this.halo,s,side*TUNNEL_FIXTURE_OFFSET,diffuserY-.12,1.45,.85,1,this.haloGeometry);}
  for(let s=a+80;s<b;s+=160)for(const o of [-.9,.9]){add(this.metal,s,o,6.32,1,1,1,this.fan,Math.PI/2);for(const end of [-1.3,1.3]){add(this.metal,s+end,o,6.32,1,1,1,this.ring);add(this.dark,s+end*.99,o,6.32,1,1,1,this.fanFace);for(const dx of [-.25,0,.25])add(this.metal,s+end*1.01,o+dx,6.32,.035,2*Math.sqrt(.49*.49-dx*dx),.04);}add(this.metal,s,o,6.88,.14,.5,.18);add(this.metal,s-1,o,7.02,.36,.16,.28);add(this.metal,s+1,o,7.02,.36,.16,.28);}

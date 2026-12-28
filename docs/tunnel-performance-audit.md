@@ -1,0 +1,3 @@
+# Tunnel V2 performance audit
+
+Static audit: retain tunnel envelope, portals, emergency equipment, fixture spacing, diffuser and halo behavior, and existing atlas pixels. Reduce cable radial segments 12 to 8, supports from every 4 m to 8 m, fan shell segments 16 to 12, torus 6x16 to 4x12, fan face 24 to 16. Existing instancing remains. No new dependencies. These changes apply to all profiles pending visual acceptance. Cable sweep triangles decrease from 7680 to 5120 per 160 m chunk (four runs); support instances from 240 to 120. Counts exclude other geometry. No measured FPS claim. Pending: visual moving-camera pass, atlas seam/mip check, GPU frame time and draw calls. Preserve all atlas pixels and structural envelope.

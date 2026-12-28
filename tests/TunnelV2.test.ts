@@ -1,4 +1,6 @@
-import {it,expect} from 'vitest';import {tunnelSection,usesProceduralTunnelConcrete} from '../src/world/TunnelV2';import {HALF_WIDTH} from '../src/world/ExpresswayProfile';
+import {it,expect} from 'vitest';import {tunnelSection,usesProceduralTunnelConcrete,TUNNEL_DETAIL_BUDGET} from '../src/world/TunnelV2';import {HALF_WIDTH} from '../src/world/ExpresswayProfile';
 it('keeps the existing roadway and symmetric continuous tunnel envelope',()=>{const p=tunnelSection(),outer=tunnelSection(.8);expect(p[0]).toEqual([-HALF_WIDTH-.7,.48]);expect(p.at(-1)).toEqual([HALF_WIDTH+.7,.48]);expect(Math.max(...p.map(v=>v[1]))).toBeCloseTo(7.15);for(let i=0;i<p.length;i++){expect(p[i][0]).toBeCloseTo(-p[p.length-1-i][0]);expect(p[i][1]).toBeCloseTo(p[p.length-1-i][1]);expect(Math.abs(outer[i][0])).toBeGreaterThanOrEqual(Math.abs(p[i][0])-1e-9);if(i)expect(p[i][0]).toBeGreaterThanOrEqual(p[i-1][0]);}});
 
 it('uses procedural concrete as the documented fallback unless atlas mode is explicitly selected',()=>{expect(usesProceduralTunnelConcrete(null)).toBe(false);expect(usesProceduralTunnelConcrete('atlas')).toBe(false);expect(usesProceduralTunnelConcrete('procedural')).toBe(true);});
+
+it('bounds service detail without changing tunnel envelope',()=>{expect(TUNNEL_DETAIL_BUDGET).toEqual({cableSegments:8,cableSupportSpacing:8,fanSegments:12,fanRingSegments:12,fanRingTubeSegments:4,fanFaceSegments:16});expect(tunnelSection()).toHaveLength(22);});

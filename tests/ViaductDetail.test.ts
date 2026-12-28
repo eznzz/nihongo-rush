@@ -17,3 +17,5 @@ it('keeps cylindrical drainage pipe rings coincident at chunk boundaries',()=>{c
 it('limits transverse detail density to two stations per 16m',()=>{expect(viaductDiaphragmStations(0,160)).toHaveLength(20);});
 
 it('duplicates pipe UV seam and uses a bounded triangle budget',()=>{for(const segments of [6,8]){const g=viaductPipeSweep(0,16,4.9,5.28,.06,segments),u=g.getAttribute('uv'),n=g.getAttribute('normal');expect(u.getX(0)).toBe(0);expect(u.getX(segments)).toBe(1);expect(n.getX(0)).toBeCloseTo(n.getX(segments));expect(g.index!.count/3).toBe(16*segments);g.dispose();}});
+
+it('omits hidden web faces while preserving the visible face budget',()=>{const full=viaductSweep(0,160,0,5.97,.18,1.55),web=viaductSweep(0,160,0,5.97,.18,1.55,[1,3]);expect(web.index!.count).toBe(full.index!.count/2);full.dispose();web.dispose();});
