@@ -56,3 +56,6 @@ Screenshot correction package: zero emissive on V2 panel/concrete and legacy tun
 Modern TunnelV2 cleanup: legacy shoulder reflectors disabled for tunnelV2; old additive FixturePools road overlays are no longer created inside modern tunnel, but remain for underpasses. Tunnel longitudinal surfaces now compute normals from road tangent and cross-section tangent, avoiding per-chunk edge-normal discontinuity. Existing surface UV phase preserved. This does not yet prove all overlapping geometry removed; inspect side barrier and tile joints after deployment.
 
 Regression correction: TunnelV2 analytic normals had sign opposite to index winding. DoubleSide rendering therefore flipped normals into the wrong hemisphere; corrected by reversing analytic normals to match triangle winding. Removed the duplicate legacy road curb strips when TunnelV2 is active; the V2 curb remains authoritative. This addresses black/unlit tunnel surfaces and one confirmed side-edge Z-fighting source. CI and visual validation pending.
+
+
+Asphalt finish adjustment: raise procedural roughness map from 0.35–0.83 to 0.55–0.81 and set the CINEMATIC A scalar roughness to 0.95 (0.90 when PBR maps are disabled). Metallic remains zero. This reduces broad specular sheen while retaining wet-road lighting response, normal microstructure, albedo, wear and road lighting. Visual acceptance pending.

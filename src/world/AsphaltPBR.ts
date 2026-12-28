@@ -12,7 +12,7 @@ export function asphaltMicrostructure(){
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
  const i=(y*n+x)*4,v=h[y*n+x],dx=h[y*n+mod(x+1,n)]-h[y*n+mod(x-1,n)],dy=h[mod(y+1,n)*n+x]-h[mod(y-1,n)*n+x],q=new T.Vector3(-dx*.65,-dy*.65,1).normalize();
  normal.set([Math.round((q.x*.5+.5)*255),Math.round((q.y*.5+.5)*255),Math.round((q.z*.5+.5)*255),255],i);
- const r=Math.round(255*(.35+.55*v));rough.set([r,r,r,255],i);
+ const r=Math.round(255*(.55+.30*v));rough.set([r,r,r,255],i);
  }
  const texture=(data:Uint8Array)=>{const t=new T.DataTexture(data,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(4,4);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t;};
  return {normalMap:texture(normal),roughnessMap:texture(rough)};
