@@ -1,0 +1,19 @@
+import * as T from 'three';
+export const atlasWidth=1536,atlasHeight=1024;
+export const atlasRegions={"exit":[9,763,206,843],"phone":[215,763,395,843],"fire":[405,763,580,843],"distance":[590,763,755,843],"exitDoor":[4,275,206,539],"equipmentDoor":[215,275,352,539],"electrical":[363,275,526,539],"fireCabinet":[536,276,776,539],"phoneCabinet":[787,276,896,527],"fan":[1129,278,1357,521],"grille":[1368,278,1530,522],"fixture":[7,554,263,666],"cables":[790,544,1104,666],"concrete":[4,4,353,269],"tile":[360,4,679,269],"ceiling":[687,4,1001,269],"asphalt":[1008,4,1226,269],"hatch":[1241,159,1526,269],"drain":[265,860,421,1015]} as const;
+export type AtlasRegion=keyof typeof atlasRegions;
+export function atlasUv(region:AtlasRegion,u:number,v:number):[number,number]{
+ const [x0,y0,x1,y1]=atlasRegions[region];
+ return [(x0+2+u*(x1-x0-4))/atlasWidth,1-(y1-2-v*(y1-y0-4))/atlasHeight];
+}
+export function atlasPlane(region:AtlasRegion){
+ const g=new T.PlaneGeometry(1,1),uv=g.getAttribute('uv');
+ for(let i=0;i<uv.count;i++){const [u,v]=atlasUv(region,uv.getX(i),uv.getY(i));uv.setXY(i,u,v);}
+ return g;
+}
+export function loadWanganAtlas(ready:(map:T.Texture)=>void){
+ new T.TextureLoader().load(import.meta.env.BASE_URL+'textures/atlases/wangan-tunnel-v1.png',map=>{
+ if(map.image.width!==atlasWidth||map.image.height!==atlasHeight){map.dispose();console.warn('Wangan atlas dimensions invalid');return;}
+ map.colorSpace=T.SRGBColorSpace;map.generateMipmaps=false;map.minFilter=T.LinearFilter;map.magFilter=T.LinearFilter;map.userData.wanganAtlas=true;ready(map);
+ },undefined,()=>console.info('Wangan atlas unavailable; retaining fallback'));
+}

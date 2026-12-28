@@ -9,3 +9,6 @@
 - Current integration covers TunnelV2 lining, concrete shell, painted metal, service-plastic details, galvanized metal and ExpresswayDetail structural concrete and steel. Fixture-specific maps, road markings and existing imported source assets remain to be migrated and audited.
 - AO maps are generated and retained in the library but are not bound to meshes until their geometries provide a UV2 channel.
 - Acceptance gates: verify actual dimensions for all channels, visual seams at UV boundaries, correct color spaces, normal orientation, material response under CINEMATIC A lighting, GPU memory, draw calls, FPS and disposal.
+
+## Approved atlas workflow (supersedes standalone cap for atlas containers)
+One generated 1536 × 1024 PNG; each registered region is at most 512 px. Shared GPU map, geometry UVs, no cropped texture files. Initial integration covers four existing wall sign types with fallback until the PNG is uploaded. Other equipment and tiled surfaces remain pending; do not map directional signs to actual exits without route validation. No lighting/postprocess changes. Mipmaps disabled until padded atlas is available. Visual acceptance pending.

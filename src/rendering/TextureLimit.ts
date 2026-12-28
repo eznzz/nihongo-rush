@@ -26,7 +26,7 @@ export function limitModelTextures(root:T.Object3D,limit:number){
  root.traverse(o=>{if(!(o instanceof T.Mesh))return;
  for(const material of Array.isArray(o.material)?o.material:[o.material]){
  for(const value of Object.values(material)){
- if(!(value instanceof T.Texture)||seen.has(value))continue;seen.add(value);
+ if(!(value instanceof T.Texture)||seen.has(value))continue;seen.add(value);if(value.userData.wanganAtlas===true)continue;
  if(value instanceof T.DataTexture&&value.format===T.RGBAFormat&&value.type===T.UnsignedByteType&&value.image.data instanceof Uint8Array&&value.mipmaps.length===0){
  const {data,width,height}=value.image;const [w,h]=limitedDimensions(width,height,limit);
  if(w!==width||h!==height){value.source=new T.Source({data:resizeRgba(data,width,height,w,h),width:w,height:h});value.needsUpdate=true;}continue;
