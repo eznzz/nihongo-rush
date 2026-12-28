@@ -113,7 +113,7 @@ export class ExpresswayDetail{
   crossheads.push({s,o:0,y:6.35,x:14.8,h:.55,z:1.55});
   for(const side of [-1,1]){
    const o=side*6.7;piers.push({s,o,y:3.1,x:.98,h:6.2,z:1.18});
-   columns.push({s,o,y:.35,x:1.9,h:.7,z:2.1});const bearingO=side*3.8;bearings.push({s,o:bearingO,y:6.68,x:1.02,h:.28,z:1.42});bearingPlates.push({s,o:bearingO,y:6.86,x:.88,h:.10,z:1.24});for(const dx of [-.32,.32])for(const dz of [-.42,.42])anchorBolts.push({s,o:bearingO+dx,y:6.94,x:.075,h:.10,z:.075,angle:dz});footings.push({s,o,y:-.02,x:2.8,h:.42,z:2.8});
+   columns.push({s,o,y:.35,x:1.9,h:.7,z:2.1});const bearingO=side*3.8;bearings.push({s,o:bearingO,y:6.68,x:1.02,h:.28,z:1.42});bearingPlates.push({s,o:bearingO,y:6.86,x:.88,h:.10,z:1.24});for(const dx of [-.32,.32])for(const dz of [-.42,.42])anchorBolts.push({s:s+dz,o:bearingO+dx,y:6.94,x:.075,h:.10,z:.075});footings.push({s,o,y:-.02,x:2.8,h:.42,z:2.8});
   }
  }
  for(let s=a+UNDERPASS_FIXTURE_SPACING/2;s<a+CHUNK;s+=UNDERPASS_FIXTURE_SPACING)for(const side of [-1,1]){
