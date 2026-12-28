@@ -763,3 +763,5 @@ GFX-PROFILE-01: experimental fxTest=a/b/c/d control disables new runtime texture
 WANGAN tunnel follow-up: remove legacy emissive road-side light bands from the TunnelV2 asphalt material, align ceiling diffuser tint and point-light color to the cool-white tunnel profile, and match point-light height to the flush-mounted diffuser. Add instanced emergency phone/fire/exit/distance wall sprites. Underpass viaduct detailing now uses tapered piers, footings, crossheads, bearings and four longitudinal girders under a continuous segmented deck. Runtime visual acceptance pending.
 
 GFX-TEXTURE-01 WIP: approved Wangan generated atlas container 1536x1024, per-region <=512, UV registry and four wall sign bindings with fallback. Manual PNG upload pending; remaining equipment integration and visual acceptance pending. Fix observed CI TS2300 duplicate import and TS2304 missing STREET_LIGHT_COLOR import. CI/deploy verification pending.
+
+GFX-TEXTURE-01: f088368 CI and Alpha deployment passed. User uploaded corrected atlas; rename original blob to canonical runtime path without changing bytes. New build and visual acceptance pending.
