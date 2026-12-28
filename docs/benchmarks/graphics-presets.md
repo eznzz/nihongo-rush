@@ -27,3 +27,5 @@ Runtime decoded vehicle material images are now resized to 256 px (Eco/Low) or 5
 Texture budgets are independently configurable for player, NPC and environment. Initial track/city decoded mesh material textures use the environment budget; streamed assets and special texture types require further coverage. Source GLBs are unchanged.
 
 Completed expressway chunks, streamed city chunks and asynchronous street-light GLB loads now apply the environment texture budget. Special texture types and other world paths remain pending; source assets unchanged.
+
+Explicit player/NPC KTX2 overrides are temporarily disabled in favor of decoded texture paths until capped compressed variants are available. Oversized compressed/data/cube textures encountered during traversal emit warnings rather than being silently resized or corrupted. This is diagnostic coverage, not a universal hard cap.

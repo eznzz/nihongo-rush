@@ -16,7 +16,7 @@ export function limitModelTextures(root:T.Object3D,limit:number){
  for(const material of Array.isArray(o.material)?o.material:[o.material]){
  for(const value of Object.values(material)){
  if(!(value instanceof T.Texture)||seen.has(value))continue;seen.add(value);
- if(value instanceof T.CompressedTexture||value instanceof T.DataTexture||value instanceof T.CubeTexture)continue;
+ if(value instanceof T.CompressedTexture||value instanceof T.DataTexture||value instanceof T.CubeTexture){const images=Array.isArray(value.image)?value.image:[value.image];if(images.some(image=>image&&Math.max(image.width??0,image.height??0)>limit))console.warn('Texture budget exceeded by unsupported texture type',value.name,value.uuid,limit);continue;}
  const image=value.image;
  if(!image||!image.width||!image.height)continue;
  const [w,h]=limitedDimensions(image.width,image.height,limit);
