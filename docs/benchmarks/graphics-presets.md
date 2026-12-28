@@ -43,3 +43,5 @@ GFX-GLB-01 WIP: Meshopt index-only body simplifier added, target ratio 0.45 and 
 GFX-GLB-01 WIP: imported player Eco/Low activate Meshopt body index reduction after wheel, collision, light and exhaust binding. Logs report before/after candidate and protected triangle counts. Cinematic bypasses this path. Per-model visual acceptance and actual reduction remain unverified; unsupported meshes retain original geometry.
 
 GFX-TEXTURE-01 WIP: ?textureAudit=1 logs loaded material texture dimensions by player/NPC/track/city at readiness and on F8. Includes direct shader uniforms and sprites/lines/points, deduplicates within each root and excludes render targets. Pending images and oversized textures are reported; scene background and standalone environment maps are not covered by this audit. Browser validation pending.
+
+GFX-TEXTURE-01: fix TS2345 in texture audit test by using a real DataTexture instead of an invalid TexImageSource mock. Previous d7da505 CI/deployment failed at TypeScript build; fix verification pending.
