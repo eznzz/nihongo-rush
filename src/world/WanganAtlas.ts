@@ -1,6 +1,6 @@
 import * as T from 'three';
 export const atlasWidth=1536,atlasHeight=1024;
-export const atlasRegions={"exit":[9,763,206,843],"phone":[215,763,395,843],"fire":[405,763,580,843],"distance":[590,763,755,843],"exitDoor":[4,275,206,539],"equipmentDoor":[215,275,352,539],"electrical":[363,275,526,539],"fireCabinet":[536,276,776,539],"phoneCabinet":[787,276,896,527],"fan":[1129,278,1357,521],"grille":[1368,278,1530,522],"fixture":[7,554,263,666],"cables":[790,544,1104,666],"concrete":[4,4,353,269],"tile":[360,4,679,269],"ceiling":[687,4,1001,269],"asphalt":[1008,4,1226,269],"hatch":[1241,159,1526,269],"drain":[265,860,421,1015]} as const;
+export const atlasRegions={"exit":[9,763,206,843],"phone":[215,763,395,843],"fire":[405,763,580,843],"distance":[590,763,755,843],"exitDoor":[4,275,206,539],"equipmentDoor":[215,275,352,539],"electrical":[363,275,526,539],"fireCabinet":[536,276,776,539],"phoneCabinet":[787,276,896,527],"fan":[1129,278,1357,521],"grille":[1368,278,1530,522],"fixture":[7,554,263,666],"cables":[790,544,1104,666],"concrete":[4,4,353,269],"tile":[360,4,679,269],"ceiling":[687,4,1001,269],"asphalt":[1008,4,1226,269],"hatch":[1241,159,1526,269],"drain":[265,860,421,1015],"metalPlain":[930,875,1015,1000]} as const;
 export type AtlasRegion=keyof typeof atlasRegions;
 export function atlasRegionAspect(region:AtlasRegion){const [x0,y0,x1,y1]=atlasRegions[region];return (x1-x0)/(y1-y0);}
 export function atlasUv(region:AtlasRegion,u:number,v:number):[number,number]{

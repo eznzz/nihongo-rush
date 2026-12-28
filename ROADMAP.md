@@ -819,3 +819,5 @@ GFX-TEXTURE-01: 23bab000 CI/deploy passed; regenerated concrete atlas default, v
 GFX-FIX-05 / GFX-TEXTURE-01: screenshot rejects prior tunnel fix. Route crown and upper walls to regenerated concrete region (previously ceiling); bind visible underside diffuser to fixture atlas; restore road-facing shoulder riser and top with textured concrete and mild ambient visibility. No light anchor or road physics changes. CI and visual acceptance pending.
 
 GFX-TEXTURE-01: activate uploaded V2 atlas, validate PNG/WebP decoded pixel identity, exempt V2 from standalone caps, generate compact V2 only. No procedural source rewrite or UV changes. CI/deploy and visual acceptance pending.
+
+GFX-FIX-05: V2 screenshot confirms uniform concrete, visible fixture textures and shoulder faces; remaining shoulder top flicker traced to coplanar service strip and degenerate transverse UV. Raise strip and covers, use arc-length transverse UV for shoulder only; replace rectangular communication runs with round conduits using plain metal atlas region; add batched additive fixture halo. Visual and GPU acceptance pending.
