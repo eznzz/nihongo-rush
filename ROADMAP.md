@@ -10,6 +10,11 @@ Baseline: 2026-12-23, V16.4.4 (9966d99). Current sprint supersedes historical en
 - Preserve approved Audio Performance V6 baseline, original-model default, approved night sky and 1000 PS limit. Do not reintroduce removed vehicles. Keep experimental features reversible.
 - For each development session: inspect current main and CI, implement coherent tasks, run available tests, update roadmap and subsystem docs, verify deployment when available. Report blockers rather than inventing results.
 
+## Wangan viaduct — unified atlas
+
+- GFX-VIADUCT-ATLAS-01 TODO: one shared 1536×1024 atlas master, lossless WebP runtime copy, named UV manifest, max 512×512 px per material region. Preserve all atlas pixels outside explicitly approved replacement regions. Materials: uniform/weathered concrete, weathered/galvanized/plate steel, rubber bearing, drainage, cable tray, reflective safety, expansion joint. Geometry remains real mesh where silhouette/shadows matter. [Specification](docs/viaduct-atlas-spec.md). Image generation and integration pending.
+- GFX-VIADUCT-GEOM-02 WIP: twin steel box-girder visual structure merged after PR #107; add detailed splice plates, bolts, stiffeners, bearing hardware, drainage and realistic support interfaces. Validate visual proportions and GPU cost before acceptance.
+
 ## Graphics revision — approved
 
 - GFX-PROFILE-01 VERIFY: Eco enables Default postprocess and bokeh; Eco/Low use Default 18-light budget. CI and Alpha deployment passed at f31c7a5; visual acceptance pending.
