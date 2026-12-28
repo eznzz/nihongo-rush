@@ -745,3 +745,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - GFX-GLB-01 WIP: imported player body audit runs after wheel binding in Eco/Low, reporting candidate and protected triangle counts. No imported geometry simplification enabled yet; per-model optical and body protection validation required.
 
 GFX-GLB-01 WIP: reversible imported body geometry swap infrastructure added with tests; original bounds and mesh identity retained. Simplifier integration and visual validation pending; no runtime activation yet.
+
+GFX-GLB-01 WIP: Meshopt index-only body simplifier added, target ratio 0.45 and error 0.01 with locked borders, preserving vertex attributes. Unit test added; runtime activation and per-car visual validation pending.

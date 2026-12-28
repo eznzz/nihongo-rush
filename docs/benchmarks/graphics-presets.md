@@ -37,3 +37,5 @@ Production Eco/Low now automatically select the calibrated 240SX optimized model
 Imported player Eco/Low now report post-binding body LOD candidate/protected triangle counts. This audit does not modify geometry or certify candidates as visually safe. Wheels outside the body root are excluded; named optical, moving, transparent and skinned parts are conservatively protected.
 
 GFX-GLB-01 WIP: reversible imported body geometry swap infrastructure added with tests; original bounds and mesh identity retained. Simplifier integration and visual validation pending; no runtime activation yet.
+
+GFX-GLB-01 WIP: Meshopt index-only body simplifier added, target ratio 0.45 and error 0.01 with locked borders, preserving vertex attributes. Unit test added; runtime activation and per-car visual validation pending.
