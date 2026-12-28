@@ -29,3 +29,5 @@ Texture budgets are independently configurable for player, NPC and environment. 
 Completed expressway chunks, streamed city chunks and asynchronous street-light GLB loads now apply the environment texture budget. Special texture types and other world paths remain pending; source assets unchanged.
 
 Explicit player/NPC KTX2 overrides are temporarily disabled in favor of decoded texture paths until capped compressed variants are available. Oversized compressed/data/cube textures encountered during traversal emit warnings rather than being silently resized or corrupted. This is diagnostic coverage, not a universal hard cap.
+
+Unsigned-byte RGBA DataTexture without custom mipmaps is now resized using channel-wise box filtering, avoiding canvas color conversion. Other data formats, cube maps and compressed textures remain diagnostic-only.

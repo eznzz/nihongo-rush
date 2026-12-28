@@ -9,6 +9,16 @@ export function textureLimit(profile:string|null,category:TextureCategory){retur
 export function limitedDimensions(width:number,height:number,limit:number):[number,number]{
  const scale=Math.min(1,limit/Math.max(width,height));return [Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale))];
 }
+// Box-filter unsigned byte RGBA data without canvas color conversion.
+export function resizeRgba(data:Uint8Array,width:number,height:number,w:number,h:number){
+ const result=new Uint8Array(w*h*4);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+ const x0=Math.floor(x*width/w),x1=Math.max(x0+1,Math.floor((x+1)*width/w));
+ const y0=Math.floor(y*height/h),y1=Math.max(y0+1,Math.floor((y+1)*height/h));
+ const sums=[0,0,0,0];for(let sy=y0;sy<y1;sy++)for(let sx=x0;sx<x1;sx++)for(let c=0;c<4;c++)sums[c]+=data[(sy*width+sx)*4+c];
+ for(let c=0;c<4;c++)result[(y*w+x)*4+c]=Math.round(sums[c]/((x1-x0)*(y1-y0)));
+ }return result;
+}
 // Resize ordinary decoded material images without touching geometry, UVs or sampler settings.
 export function limitModelTextures(root:T.Object3D,limit:number){
  const seen=new Set<T.Texture>();
@@ -16,6 +26,10 @@ export function limitModelTextures(root:T.Object3D,limit:number){
  for(const material of Array.isArray(o.material)?o.material:[o.material]){
  for(const value of Object.values(material)){
  if(!(value instanceof T.Texture)||seen.has(value))continue;seen.add(value);
+ if(value instanceof T.DataTexture&&value.format===T.RGBAFormat&&value.type===T.UnsignedByteType&&value.image.data instanceof Uint8Array&&value.mipmaps.length===0){
+ const {data,width,height}=value.image;const [w,h]=limitedDimensions(width,height,limit);
+ if(w!==width||h!==height){value.source=new T.Source({data:resizeRgba(data,width,height,w,h),width:w,height:h});value.needsUpdate=true;}continue;
+ }
  if(value instanceof T.CompressedTexture||value instanceof T.DataTexture||value instanceof T.CubeTexture){const images=Array.isArray(value.image)?value.image:[value.image];if(images.some(image=>image&&Math.max(image.width??0,image.height??0)>limit))console.warn('Texture budget exceeded by unsupported texture type',value.name,value.uuid,limit);continue;}
  const image=value.image;
  if(!image||!image.width||!image.height)continue;
