@@ -791,3 +791,5 @@ GFX-TEXTURE-01 WIP: 7203b77 CI/deploy passed. Match fire cabinet and wall grille
 GFX-TEXTURE-01 WIP: bind existing cables atlas region to inward-facing upper cable channel surface only; retain other faces and supports. Region coordinates remain provisional, visual verification required. CI pending.
 
 GFX-TEXTURE-01 WIP: bbc6a03 CI/deploy passed. Bind fixture atlas to underside of housing only, rotate UV along long axis; preserve independent emissive diffuser and light anchors. Remove unrelated exit sprite stations (actual door sign retained), normalize negative station modulo. Fixture UV provisional; drain/hatch/asphalt pixel inspection still pending. CI pending.
+
+GFX-TEXTURE-01 WIP: opt-in tunnel asphalt atlas A/B via atlasAsphalt=1, preserve baseline asphalt by default and normal/roughness maps. Prevent merging pending atlas surfaces before async binding; separate valid shared atlas from ordinary texture cap audit. Drain/hatch UV unverified and deferred. CI pending.

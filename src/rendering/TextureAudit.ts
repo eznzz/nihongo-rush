@@ -1,13 +1,13 @@
 import * as T from 'three';
 export function auditTextures(root:T.Object3D,limit:number,extra:readonly unknown[]=[]){
  const seen=new Set<T.Texture>();const oversized:{name:string;type:string;width:number;height:number}[]=[];
- let pending=0,renderTargets=0,maxDimension=0;
+ let pending=0,renderTargets=0,maxDimension=0;const sharedAtlases:{name:string;width:number;height:number}[]=[];
  const visit=(v:unknown)=>{
  if(!(v instanceof T.Texture)||seen.has(v))return;seen.add(v);
  if(v.isRenderTargetTexture){renderTargets++;return;}
  const images=Array.isArray(v.image)?v.image:[v.image];
  if(!images.length||images.some(i=>!i?.width||!i?.height)){pending++;return;}
- for(const i of images){maxDimension=Math.max(maxDimension,i.width,i.height);if(Math.max(i.width,i.height)>limit)oversized.push({name:v.name||v.uuid,type:v.constructor.name,width:i.width,height:i.height});}
+ for(const i of images){if(v.userData.wanganAtlas===true&&i.width===1536&&i.height===1024){sharedAtlases.push({name:v.name||v.uuid,width:i.width,height:i.height});continue;}maxDimension=Math.max(maxDimension,i.width,i.height);if(Math.max(i.width,i.height)>limit)oversized.push({name:v.name||v.uuid,type:v.constructor.name,width:i.width,height:i.height});}
  };
  extra.forEach(visit);
  root.traverse(o=>{if(!(o instanceof T.Mesh||o instanceof T.Sprite||o instanceof T.Points||o instanceof T.Line))return;
@@ -15,5 +15,5 @@ export function auditTextures(root:T.Object3D,limit:number,extra:readonly unknow
  for(const v of Object.values(m))visit(v);
  if(m instanceof T.ShaderMaterial)for(const u of Object.values(m.uniforms)){if(Array.isArray(u.value))u.value.forEach(visit);else visit(u.value);}
  }});
- return {limit,textures:seen.size,renderTargets,pending,maxDimension,oversized};
+ return {limit,textures:seen.size,renderTargets,pending,maxDimension,oversized,sharedAtlases};
 }

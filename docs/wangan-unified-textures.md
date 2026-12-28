@@ -40,3 +40,5 @@ Aspect correction: fire cabinet face 1.00 x 1.10 m, service grille .20 x .30 m, 
 Cable channel: inward-facing upper channel surface samples existing cables atlas region; other faces retain original materials. This is provisional UV integration, not pixel-verified. Lighting and collision unchanged.
 
 Fixture housing underside uses shared fixture atlas with rotated UV along longitudinal axis; emissive diffuser remains separate and light placement unchanged. Exit signage retained at actual door stations rather than arbitrary sprite stations. Negative station modulo normalized. Atlas region still provisional pending visual review.
+
+Experimental tunnel asphalt: atlasAsphalt=1 binds the shared atlas albedo to existing tunnel pavement only; normal/roughness maps, geometry, markings and physics unchanged. Default retains approved asphalt. Pending atlas surface meshes are excluded from chunk merge until binding resolves. Texture audit reports valid 1536x1024 shared atlas separately. Drain/hatch region inspection remains open.
