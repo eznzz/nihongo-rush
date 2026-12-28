@@ -3,6 +3,8 @@ import {roadPaint,hqTexture} from './RoadPaint';
 import * as T from 'three';
 import {fixtureDiffuser,fixtureHousing,fixtureHalo} from './FixtureDiffuser';
 import {CHUNK,HALF_WIDTH,point,isUnderpassChunk,UNDERPASS_FIXTURE_SPACING,UNDERPASS_FIXTURE_OFFSET,UNDERPASS_FIXTURE_HEIGHT,UNDERPASS_DIFFUSER_THICKNESS,FIXTURE_HALO_GAP} from './ExpresswayProfile';
+function taperedPierGeometry(){const g=new T.BufferGeometry();const v=[-.5,-.5,-.5,.5,-.5,-.5,.5,-.5,.5,-.5,-.5,.5,-.36,.5,-.42,.36,.5,-.42,.36,.5,.42,-.36,.5,.42];const idx=[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7];g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();return g;}
+export function viaductSupportStations(a:number,b:number,spacing=32){const out:number[]=[];for(let s=a+16;s<b;s+=spacing)out.push(s);return out;}
 export function roadDetailTextures(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d')!;const data=ctx.createImageData(256,256);let seed=71;
  for(let y=0;y<256;y++)for(let x=0;x<256;x++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=100+(seed>>>24)*.48;const i=(y*256+x)*4;data.data[i]=data.data[i+1]=data.data[i+2]=v;data.data[i+3]=255;}
@@ -12,7 +14,7 @@ export class ExpresswayDetail{
  private marking=roadPaint(true);
  private amberPanel=new T.MeshStandardMaterial({color:0x74716a,roughness:.82,emissive:0x5b3210,emissiveIntensity:.24});
  private amberLamp=new T.MeshBasicMaterial({color:0xffb35b,fog:false});
- private underConcrete=new T.MeshStandardMaterial({color:0x858e89,roughness:.96,emissive:0x304b39,emissiveIntensity:.23});
+ private underConcrete=new T.MeshStandardMaterial({color:0x9a9da0,roughness:.94,metalness:0});
  private lampHousing=new T.MeshStandardMaterial({map:fixtureHousing(),roughness:.72,metalness:.25});
  private underHalo=fixtureHalo(0xc9f2d4);private underHaloGeometry=new T.PlaneGeometry(1,1);
  private underLamp=new T.MeshBasicMaterial({color:0xc9f2d4,map:fixtureDiffuser(),fog:false});
@@ -23,7 +25,7 @@ export class ExpresswayDetail{
  private tunnelWhite=new T.MeshBasicMaterial({color:0xe8f2ff});
  private tunnelDark=new T.MeshStandardMaterial({color:0x343e45,roughness:.85});
  private tunnelService=new T.MeshStandardMaterial({color:0x65727b,roughness:.8,metalness:.25});
- private box=new T.BoxGeometry(1,1,1);
+ private box=new T.BoxGeometry(1,1,1);private pierGeometry=taperedPierGeometry();
  private rubber=new T.MeshStandardMaterial({color:0x25282b,roughness:.96,transparent:true,opacity:.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
  private seam=new T.MeshStandardMaterial({color:0x36383a,roughness:1});
  private steel=new T.MeshStandardMaterial({color:0x828b91,metalness:.55,roughness:.65});
@@ -42,9 +44,27 @@ export class ExpresswayDetail{
  if(urban&&!inside){for(let s=a+12;s<a+CHUNK-8;s+=16){const p=point(s),before=point(s-8),after=point(s+8),turn=after.x+before.x-2*p.x;const side=turn>0?-1:1;if(Math.abs(turn)>.035){const o=side*(HALF_WIDTH+.43);(turn>0?rightBoards:leftBoards).push({s,o,y:1.55,x:.45,h:.60,z:.025});gantry.push({s:s+.07,o,y:1.22,x:.065,h:.62,z:.065});}}}
 
  batch(this.steel,gantry);batch(this.leftSign,leftBoards);batch(this.rightSign,rightBoards);
- const deck:Item[]=[],columns:Item[]=[],utilities:Item[]=[],greenLights:Item[]=[],lampBodies:Item[]=[];
- if(underpass&&!inside){for(let s=a+2;s<a+CHUNK;s+=4){deck.push({s,o:0,y:7.25,x:15.6,h:.65,z:4.08});for(const side of [-1,1])utilities.push({s,o:side*4.8,y:6.78,x:.16,h:.18,z:4.08});}for(let s=a+UNDERPASS_FIXTURE_SPACING/2;s<a+CHUNK;s+=UNDERPASS_FIXTURE_SPACING){deck.push({s,o:0,y:6.55,x:15.4,h:.65,z:.55});for(const side of [-1,1]){lampBodies.push({s,o:side*UNDERPASS_FIXTURE_OFFSET,y:UNDERPASS_FIXTURE_HEIGHT+.15,x:.52,h:.18,z:2.25},{s,o:side*UNDERPASS_FIXTURE_OFFSET,y:6.48,x:.12,h:.22,z:.16});greenLights.push({s,o:side*UNDERPASS_FIXTURE_OFFSET,y:UNDERPASS_FIXTURE_HEIGHT,x:.42,h:UNDERPASS_DIFFUSER_THICKNESS,z:2.1});{columns.push({s,o:side*7.0,y:3.35,x:1.05,h:6.7,z:1.3},{s,o:side*7.0,y:.35,x:1.65,h:.7,z:1.9},{s,o:side*7.0,y:6.35,x:1.7,h:.6,z:2.1});}}}}
- batch(this.underConcrete,deck.concat(columns));batch(this.steel,utilities);batch(this.lampHousing,lampBodies);batch(this.underLamp,greenLights);if(quality.halos)batch(this.underHalo,greenLights.map(v=>({...v,y:v.y-v.h/2-FIXTURE_HALO_GAP,x:.62,h:2.55,z:1})));
+ const deck:Item[]=[],columns:Item[]=[],girders:Item[]=[],crossheads:Item[]=[],bearings:Item[]=[],utilities:Item[]=[],greenLights:Item[]=[],lampBodies:Item[]=[];
+ if(underpass&&!inside){
+ for(let s=a+8;s<a+CHUNK;s+=16){
+  deck.push({s,o:0,y:7.25,x:15.6,h:.65,z:16});
+  for(const offset of [-5.4,-1.8,1.8,5.4])girders.push({s,o:offset,y:6.42,x:.62,h:.92,z:16});
+  for(const side of [-1,1])utilities.push({s,o:side*4.8,y:6.78,x:.16,h:.18,z:16});
+ }
+ for(const s of viaductSupportStations(a,a+CHUNK)){
+  crossheads.push({s,o:0,y:6.35,x:14.8,h:.55,z:1.55});
+  for(const side of [-1,1]){
+   const o=side*6.7,p=point(s,o),q=point(s+1,o);d.position.set(p.x,p.y+3.1,p.z);d.rotation.set(0,Math.atan2(p.x-q.x,p.z-q.z),0);d.scale.set(.98,6.2,1.18);d.updateMatrix();
+   const pier=new T.InstancedMesh(this.pierGeometry,this.underConcrete,1);pier.setMatrixAt(0,d.matrix);pier.computeBoundingSphere();g.add(pier);
+   columns.push({s,o,y:.35,x:1.9,h:.7,z:2.1});bearings.push({s,o,y:6.72,x:.95,h:.22,z:1.35});
+  }
+ }
+ for(let s=a+UNDERPASS_FIXTURE_SPACING/2;s<a+CHUNK;s+=UNDERPASS_FIXTURE_SPACING)for(const side of [-1,1]){
+  lampBodies.push({s,o:side*UNDERPASS_FIXTURE_OFFSET,y:UNDERPASS_FIXTURE_HEIGHT+.15,x:.52,h:.18,z:2.25},{s,o:side*UNDERPASS_FIXTURE_OFFSET,y:6.48,x:.12,h:.22,z:.16});
+  greenLights.push({s,o:side*UNDERPASS_FIXTURE_OFFSET,y:UNDERPASS_FIXTURE_HEIGHT,x:.42,h:UNDERPASS_DIFFUSER_THICKNESS,z:2.1});
+ }
+}
+ batch(this.underConcrete,deck.concat(columns,girders,crossheads,bearings));batch(this.steel,utilities);batch(this.lampHousing,lampBodies);batch(this.underLamp,greenLights);if(quality.halos)batch(this.underHalo,greenLights.map(v=>({...v,y:v.y-v.h/2-FIXTURE_HALO_GAP,x:.62,h:2.55,z:1})));
  
  const arrowPositions:number[]=[],arrowIndices:number[]=[],arrowUV:number[]=[];
  for(let s=a+24;s<a+CHUNK-8;s+=80)for(const o of [-3.25,0,3.25]){
@@ -66,5 +86,5 @@ export class ExpresswayDetail{
  batch(this.tunnelDark,vents.concat(recess));batch(this.tunnelService,cable.concat(service));batch(this.tunnelWhite,fixtures);
  if(pavementFx){batch(this.rubber,tracks);batch(this.seam,seams);}batch(this.steel,rails);batch(this.reflector,reflectors);batch(this.concrete,beams);flush();
  }
- dispose(){this.underHaloGeometry.dispose();this.chevron.dispose();this.box.dispose();for(const m of [this.rubber,this.seam,this.steel,this.reflector,this.concrete,this.marking,this.amberPanel,this.amberLamp,this.underConcrete,this.lampHousing,this.underHalo,this.underLamp,this.leftSign,this.rightSign,this.signBack,this.tunnelWhite,this.tunnelDark,this.tunnelService]){if(m instanceof T.MeshBasicMaterial||m instanceof T.MeshStandardMaterial)m.map?.dispose();m.dispose();}}
+ dispose(){this.underHaloGeometry.dispose();this.chevron.dispose();this.box.dispose();this.pierGeometry.dispose();for(const m of [this.rubber,this.seam,this.steel,this.reflector,this.concrete,this.marking,this.amberPanel,this.amberLamp,this.underConcrete,this.lampHousing,this.underHalo,this.underLamp,this.leftSign,this.rightSign,this.signBack,this.tunnelWhite,this.tunnelDark,this.tunnelService]){if(m instanceof T.MeshBasicMaterial||m instanceof T.MeshStandardMaterial)m.map?.dispose();m.dispose();}}
 }

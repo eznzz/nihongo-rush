@@ -1,9 +1,9 @@
 import * as T from 'three';
-import {CHUNK,point,TUNNEL_FIXTURE_SPACING,TUNNEL_FIXTURE_OFFSET,TUNNEL_FIXTURE_HEIGHT,UNDERPASS_FIXTURE_SPACING,UNDERPASS_FIXTURE_OFFSET,UNDERPASS_FIXTURE_HEIGHT,isUnderpassChunk} from './ExpresswayProfile';
+import {CHUNK,point,TUNNEL_FIXTURE_SPACING,TUNNEL_FIXTURE_OFFSET,TUNNEL_FIXTURE_HEIGHT,TUNNEL_LIGHT_COLOR,UNDERPASS_FIXTURE_SPACING,UNDERPASS_FIXTURE_OFFSET,UNDERPASS_FIXTURE_HEIGHT,isUnderpassChunk} from './ExpresswayProfile';
 const profiles=[
  {color:0xffb35b,ambient:0xb68b60,intensity:330,height:4.1,spacing:8,offset:5.35,fill:.34},
  {color:0xc9f2d4,ambient:0x829f91,intensity:260,height:6.1,spacing:8,offset:3.8,fill:.30},
- {color:0xe8f2ff,ambient:0x9caec4,intensity:220,height:5.4,spacing:8,offset:2.7,fill:.34},
+ {color:TUNNEL_LIGHT_COLOR,ambient:0x9caec4,intensity:220,height:5.4,spacing:8,offset:2.7,fill:.34},
  {color:0xffdfad,ambient:0x819bcf,intensity:350,height:7.7,spacing:40,offset:6.25,fill:.25}
 ].map(p=>({...p,lightColor:new T.Color(p.color),ambientColor:new T.Color(p.ambient)}));
 const replacementPanels=()=>typeof location!=='undefined'&&new URLSearchParams(location.search).get('noisePanels')!=='0';

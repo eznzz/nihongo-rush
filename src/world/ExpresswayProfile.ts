@@ -12,9 +12,9 @@ export function tunnelBlend(s:number){const boundary=Math.round(s/CHUNK)*CHUNK,a
 export function surface(x:number,z:number){const p=project(x,z);return sampleAsphalt(.45-.33*tunnelBlend(p.s));}
 
 // Shared visual fixture layout; no effect on physical road surface.
-export const STREET_LIGHT_COLOR=0xffdfad,TUNNEL_FIXTURE_SPACING=16;
+export const STREET_LIGHT_COLOR=0xffdfad,TUNNEL_LIGHT_COLOR=0xe8f2ff,TUNNEL_FIXTURE_SPACING=16;
 
-export const TUNNEL_FIXTURE_OFFSET=2.65,TUNNEL_FIXTURE_HEIGHT=6.35;
+export const TUNNEL_FIXTURE_OFFSET=2.65,TUNNEL_FIXTURE_HEIGHT=6.985;
 export const UNDERPASS_FIXTURE_SPACING=16,UNDERPASS_FIXTURE_OFFSET=4.5,UNDERPASS_FIXTURE_HEIGHT=6.14;
 export function isUnderpassChunk(id:number){const k=((id%12)+12)%12;return k===3||k===4;}
 

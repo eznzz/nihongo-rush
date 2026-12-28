@@ -1,7 +1,10 @@
 import * as T from 'three';
 import {fixtureDiffuser,fixtureHousing,fixtureHalo} from './FixtureDiffuser';
-import {HALF_WIDTH,point,tunnel,STREET_LIGHT_COLOR,TUNNEL_FIXTURE_SPACING,TUNNEL_FIXTURE_OFFSET,TUNNEL_DIFFUSER_THICKNESS} from './ExpresswayProfile';
+import {HALF_WIDTH,point,tunnel,TUNNEL_LIGHT_COLOR,TUNNEL_FIXTURE_SPACING,TUNNEL_FIXTURE_OFFSET,TUNNEL_FIXTURE_HEIGHT,TUNNEL_DIFFUSER_THICKNESS} from './ExpresswayProfile';
 type Section=[number,number];
+export type TunnelSpriteKind='phone'|'fire'|'exit'|'distance';
+export function tunnelSpriteStations(a:number,b:number){const out:{s:number;side:-1|1;kind:TunnelSpriteKind}[]=[];let i=0;for(let s=a+40;s<b;s+=80){out.push({s,side:(i%2===0?-1:1),kind:(['phone','fire','exit','distance'] as TunnelSpriteKind[])[Math.floor(s/80)%4]});i++;}return out;}
+function tunnelSpriteMaterial(kind:TunnelSpriteKind){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d')!;const palette={phone:'#075b91',fire:'#a52320',exit:'#087347',distance:'#39444d'};x.fillStyle='#182027';x.fillRect(0,0,512,256);x.fillStyle=palette[kind];x.fillRect(8,8,496,240);x.strokeStyle='#e7edf0';x.lineWidth=8;x.strokeRect(16,16,480,224);x.fillStyle='#fff';x.textAlign='center';x.font='bold 72px sans-serif';const labels={phone:['非常電話','EMERGENCY PHONE'],fire:['消火器','FIRE EXTINGUISHER'],exit:['非常口  →','EMERGENCY EXIT'],distance:['湾岸線','WANGAN LINE']};x.fillText(labels[kind][0],256,112);x.font='bold 34px sans-serif';x.fillText(labels[kind][1],256,178);if(kind==='phone'){x.lineWidth=13;x.beginPath();x.arc(256,210,22,Math.PI,0);x.stroke();}if(kind==='fire'){x.fillStyle='#fff';x.fillRect(238,194,36,35);x.fillRect(250,180,12,16);}if(kind==='exit'){x.fillStyle='#fff';x.beginPath();x.moveTo(420,205);x.lineTo(460,230);x.lineTo(420,250);x.fill();}const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;return new T.MeshBasicMaterial({map,toneMapped:false,side:T.DoubleSide});}
 // Vertical lower walls, quarter-ellipse shoulders, flat central crown.
 export function tunnelSection(extra=0):Section[]{
  const w=HALF_WIDTH+.7+extra, shoulder=3.35, crown=7.15+extra, radius=2.15+extra;
@@ -32,16 +35,16 @@ function metalMap(){
 }
 export class TunnelV2{
  private panelMap=liningMap(true);private concreteMap=liningMap(false);
- private panel=new T.MeshStandardMaterial({map:this.panelMap,roughness:.72,metalness:0,side:T.DoubleSide,emissive:STREET_LIGHT_COLOR,emissiveIntensity:.12});
+ private panel=new T.MeshStandardMaterial({map:this.panelMap,roughness:.72,metalness:0,side:T.DoubleSide,emissive:TUNNEL_LIGHT_COLOR,emissiveIntensity:.12});
  private concrete=new T.MeshStandardMaterial({map:this.concreteMap,roughness:.94,side:T.DoubleSide,emissive:STREET_LIGHT_COLOR,emissiveIntensity:.055});
  private outer=new T.MeshStandardMaterial({color:0x777d80,roughness:.95,side:T.DoubleSide});
  private metalTexture=metalMap();private metal=new T.MeshStandardMaterial({map:this.metalTexture,color:0xb4bdc0,metalness:.35,roughness:.65,side:T.DoubleSide});
  private dark=new T.MeshStandardMaterial({color:0x252d31,roughness:.9,side:T.DoubleSide});
  private red=new T.MeshStandardMaterial({color:0x8e2524,roughness:.65,emissive:0x4a0808,emissiveIntensity:.3});
  private housingMap=fixtureHousing();private housing=new T.MeshStandardMaterial({map:this.housingMap,roughness:.72,metalness:.25});
- private halo=fixtureHalo(STREET_LIGHT_COLOR);private haloGeometry=new T.PlaneGeometry(1,1);
- private ledMap=fixtureDiffuser();private led=new T.MeshBasicMaterial({color:STREET_LIGHT_COLOR,map:this.ledMap,fog:false});
- private green=new T.MeshBasicMaterial({color:0x69c6a2});
+ private halo=fixtureHalo(TUNNEL_LIGHT_COLOR);private haloGeometry=new T.PlaneGeometry(1,1);
+ private ledMap=fixtureDiffuser();private led=new T.MeshBasicMaterial({color:TUNNEL_LIGHT_COLOR,map:this.ledMap,fog:false});
+ private green=new T.MeshBasicMaterial({color:0x69c6a2});private spriteGeometry=new T.PlaneGeometry(1,1);private spriteMaterials=(['phone','fire','exit','distance'] as TunnelSpriteKind[]).map(tunnelSpriteMaterial);
  private box=new T.BoxGeometry(1,1,1);
  private fan=new T.CylinderGeometry(.56,.56,2.6,16,1,true);
  private ring=new T.TorusGeometry(.53,.055,6,16);
@@ -90,12 +93,15 @@ export class TunnelV2{
   }
   for(let s=a+2;s<b;s+=4)add(this.metal,s,side*(w-.11),2.95,.22,.46,.10);
  }
- for(let s=a+TUNNEL_FIXTURE_SPACING/2;s<b;s+=TUNNEL_FIXTURE_SPACING)for(const side of [-1,1]){add(this.housing,s,side*TUNNEL_FIXTURE_OFFSET,7.06,.60,.18,3.4);add(this.led,s,side*TUNNEL_FIXTURE_OFFSET,6.935,.48,TUNNEL_DIFFUSER_THICKNESS,3.2);}
+ for(let s=a+TUNNEL_FIXTURE_SPACING/2;s<b;s+=TUNNEL_FIXTURE_SPACING)for(const side of [-1,1]){const diffuserY=TUNNEL_FIXTURE_HEIGHT-.05;add(this.housing,s,side*TUNNEL_FIXTURE_OFFSET,diffuserY+.125,.60,.18,3.4);add(this.led,s,side*TUNNEL_FIXTURE_OFFSET,diffuserY,.48,TUNNEL_DIFFUSER_THICKNESS,3.2);}
  for(let s=a+40;s<b;s+=80)for(const o of [-.9,.9]){add(this.metal,s,o,6.32,1,1,1,this.fan,Math.PI/2);for(const end of [-1.3,1.3]){add(this.metal,s+end,o,6.32,1,1,1,this.ring);add(this.dark,s+end*.96,o,6.32,.93,.93,.04);for(const dx of [-.25,0,.25])add(this.metal,s+end*1.01,o+dx,6.32,.035,.8,.04);}add(this.metal,s,o,6.88,.14,.5,.18);add(this.metal,s-1,o,7.02,.36,.16,.28);add(this.metal,s+1,o,7.02,.36,.16,.28);}
  for(let s=a+20;s<b;s+=40)for(const side of [-1,1]){add(this.dark,s,side*(w-.07),1.35,.13,1.65,.92);add(this.red,s,side*(w-.16),1.35,.12,1.48,.76);add(this.metal,s,side*(w-.24),1.4,.04,.12,.22);add(this.green,s,side*(w-.19),2.3,.10,.10,.48);}
  if(((Math.floor(a/160)%3)+3)%3===1){const s=a+80;add(this.dark,s,-w+.10,1.65,.18,2.34,1.3);add(this.metal,s,-w+.22,1.65,.10,2.16,1.12);add(this.sign,s,-w+.29,2.92,1,1,1,this.signGeometry);}
  for(let s=a+10;s<b;s+=40)for(const side of [-1,1]){add(this.dark,s,side*(w-.18),3.12,.24,.18,.28);add(this.metal,s+.12,side*(w-.25),3.06,.22,.12,.19);}
+ const spriteBatches=new Map<T.Material,T.Matrix4[]>();
+ for(const item of tunnelSpriteStations(a,b)){const p=point(item.s,item.side*(w-.035));d.position.set(p.x,p.y+2.15,p.z);d.rotation.set(0,-item.side*Math.PI/2,0);d.scale.set(1.15,.56,1);d.updateMatrix();const mat=this.spriteMaterials[(['phone','fire','exit','distance'] as TunnelSpriteKind[]).indexOf(item.kind)];const list=spriteBatches.get(mat)??[];list.push(d.matrix.clone());spriteBatches.set(mat,list);}
+ for(const [mat,list] of spriteBatches){const mesh=new T.InstancedMesh(this.spriteGeometry,mat,list.length);list.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();g.add(mesh);}
  for(const [mat,byGeo] of batches)for(const [geo,list] of byGeo){const mesh=new T.InstancedMesh(geo,mat,list.length);list.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();g.add(mesh);yield g;}
  }
- dispose(){for(const m of [this.panel,this.concrete,this.outer,this.metal,this.dark,this.red,this.housing,this.halo,this.led,this.green,this.sign])m.dispose();for(const t of [this.panelMap,this.concreteMap,this.signMap,this.metalTexture,this.ledMap,this.housingMap,this.halo.map!])t.dispose();for(const g of [this.box,this.fan,this.ring,this.signGeometry,this.haloGeometry])g.dispose();}
+ dispose(){for(const m of [this.panel,this.concrete,this.outer,this.metal,this.dark,this.red,this.housing,this.halo,this.led,this.green,this.sign,...this.spriteMaterials])m.dispose();for(const t of [this.panelMap,this.concreteMap,this.signMap,this.metalTexture,this.ledMap,this.housingMap,this.halo.map!])t.dispose();for(const g of [this.box,this.fan,this.ring,this.signGeometry,this.haloGeometry,this.spriteGeometry])g.dispose();}
 }
