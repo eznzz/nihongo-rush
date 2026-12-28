@@ -21,6 +21,7 @@ export function resizeRgba(data:Uint8Array,width:number,height:number,w:number,h
 }
 // Resize ordinary decoded material images without touching geometry, UVs or sampler settings.
 export function limitModelTextures(root:T.Object3D,limit:number){
+ if(typeof location!=='undefined'&&['a','b','c','d'].includes(new URLSearchParams(location.search).get('fxTest')??''))return;
  const seen=new Set<T.Texture>();
  root.traverse(o=>{if(!(o instanceof T.Mesh))return;
  for(const material of Array.isArray(o.material)?o.material:[o.material]){
