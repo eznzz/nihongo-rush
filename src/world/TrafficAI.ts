@@ -36,7 +36,7 @@ export function driveTraffic(c:TrafficDriver,length:number,width:number,obstacle
  if(emergency&&lead)desired=Math.min(desired,Math.max(0,lead.speed));
  const old=c.speed;const wanted=clamp((desired-c.speed)*1.8,-(emergency?9:4.5),2);c.acceleration=(c.acceleration??0)+clamp(wanted-(c.acceleration??0),-12*dt,8*dt);c.speed=Math.max(0,c.speed+c.acceleration*dt);
  if(c.target===c.lane)c.mode=desired<c.desired-1?(desired<c.speed-2?'BRAKE':'FOLLOW'):'CRUISE';
- const offset=LANES[c.target]-c.o;const recovering=(c.contactTime??0)>0;const limit=trafficLateralLimit(c.speed);const lateralTarget=recovering?0:clamp(offset*1.2,-Math.min(limit,Math.sqrt(2*1.2*Math.abs(offset))),Math.min(limit,Math.sqrt(2*1.2*Math.abs(offset))));c.lateralVelocity=(c.lateralVelocity??0)+clamp(lateralTarget-(c.lateralVelocity??0),-(recovering?1.4:2.8)*dt,(recovering?1.4:2.8)*dt);if(!recovering)c.lateralVelocity=clamp(c.lateralVelocity,-limit,limit);c.o+=c.lateralVelocity*dt;
+ const offset=LANES[c.target]-c.o;const limit=trafficLateralLimit(c.speed),recovering=(c.contactTime??0)>0||Math.abs(c.lateralVelocity??0)>limit+.02;const limit=trafficLateralLimit(c.speed);const lateralTarget=recovering?0:clamp(offset*1.2,-Math.min(limit,Math.sqrt(2*1.2*Math.abs(offset))),Math.min(limit,Math.sqrt(2*1.2*Math.abs(offset))));c.lateralVelocity=(c.lateralVelocity??0)+clamp(lateralTarget-(c.lateralVelocity??0),-(recovering?3.2:2.8)*dt,(recovering?3.2:2.8)*dt);if(!recovering)c.lateralVelocity=clamp(c.lateralVelocity,-limit,limit);c.o+=c.lateralVelocity*dt;
  if(Math.abs(LANES[c.target]-c.o)<.025&&Math.abs(c.lateralVelocity)<.1){c.o=LANES[c.target];c.lateralVelocity=0;if(c.lane!==c.target){c.lane=c.target;c.cooldown=2.5;}}
  c.s+=(old+c.speed)*.5*dt;
 }
