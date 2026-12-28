@@ -12,6 +12,8 @@ it('defines two symmetric box girders with webs contained by the flange width',(
 
 it('keeps box-girder field splice stations globally phased across chunks',()=>{expect(viaductSpliceStations(0,64)).toEqual([16,48]);expect(viaductSpliceStations(64,128)).toEqual([80,112]);expect(viaductSpliceStations(-32,32)).toEqual([-16,16]);});
 
-it('keeps cylindrical drainage pipe rings coincident at chunk boundaries',()=>{const a=viaductPipeSweep(0,16,4.9,5.28,.06),b=viaductPipeSweep(16,32,4.9,5.28,.06);const p=a.getAttribute('position'),q=b.getAttribute('position');for(let i=0;i<8;i++)expect([p.getX(64+i),p.getY(64+i),p.getZ(64+i)]).toEqual([q.getX(i),q.getY(i),q.getZ(i)]);a.dispose();b.dispose();});
+it('keeps cylindrical drainage pipe rings coincident at chunk boundaries',()=>{const a=viaductPipeSweep(0,16,4.9,5.28,.06),b=viaductPipeSweep(16,32,4.9,5.28,.06);const p=a.getAttribute('position'),q=b.getAttribute('position');for(let i=0;i<9;i++)expect([p.getX(72+i),p.getY(72+i),p.getZ(72+i)]).toEqual([q.getX(i),q.getY(i),q.getZ(i)]);a.dispose();b.dispose();});
 
 it('limits transverse detail density to two stations per 16m',()=>{expect(viaductDiaphragmStations(0,160)).toHaveLength(20);});
+
+it('duplicates pipe UV seam and uses a bounded triangle budget',()=>{for(const segments of [6,8]){const g=viaductPipeSweep(0,16,4.9,5.28,.06,segments),u=g.getAttribute('uv'),n=g.getAttribute('normal');expect(u.getX(0)).toBe(0);expect(u.getX(segments)).toBe(1);expect(n.getX(0)).toBeCloseTo(n.getX(segments));expect(g.index!.count/3).toBe(16*segments);g.dispose();}});

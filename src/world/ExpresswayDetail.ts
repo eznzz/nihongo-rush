@@ -32,16 +32,16 @@ export function viaductPipeSweep(a:number,b:number,o:number,y:number,radius:numb
  for(const at of stations){
   const p=point(at,o),before=point(at-.1,o),after=point(at+.1,o),tx=after.x-before.x,tz=after.z-before.z,len=Math.hypot(tx,tz)||1;
   const sideX=tz/len,sideZ=-tx/len;
-  for(let j=0;j<segments;j++){
+  for(let j=0;j<=segments;j++){
    const angle=j/segments*Math.PI*2,c=Math.cos(angle)*radius,up=Math.sin(angle)*radius;
    positions.push(p.x+sideX*c,p.y+y+up,p.z+sideZ*c);uv.push(j/segments,at/4);
   }
  }
  for(let i=0;i<stations.length-1;i++)for(let j=0;j<segments;j++){
-  const n=i*segments+j,next=i*segments+(j+1)%segments,upper=n+segments,upperNext=upper+((j+1)%segments-j);
-  indices.push(n,next,upper,next,upperNext,upper);
+  const n=i*(segments+1)+j,next=n+1,upper=n+segments+1,upperNext=upper+1;
+  indices.push(n,upper,next,next,upper,upperNext);
  }
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();return g;
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();const normals=g.getAttribute('normal');for(let i=0;i<stations.length;i++){const p=point(stations[i],o),before=point(stations[i]-.1,o),after=point(stations[i]+.1,o),tx=after.x-before.x,tz=after.z-before.z,len=Math.hypot(tx,tz)||1;for(let j=0;j<=segments;j++){const angle=j/segments*Math.PI*2;normals.setXYZ(i*(segments+1)+j,tz/len*Math.cos(angle),Math.sin(angle),-tx/len*Math.cos(angle));}}return g;
 }
 export function roadDetailTextures(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d')!;const data=ctx.createImageData(256,256);let seed=71;
@@ -104,10 +104,10 @@ export class ExpresswayDetail{
  // Keep only silhouette-scale fabrication and service details; microdetail belongs in PBR maps.
  for(const center of VIADUCT_BOX_GIRDER_CENTERS){
   const side=Math.sign(center),outer=center+side*VIADUCT_BOX_GIRDER_WEB_OFFSET;
-  for(const station of viaductSpliceStations(a,a+CHUNK))
+  if(quality.viaductSplices)for(const station of viaductSpliceStations(a,a+CHUNK))
    splicePlates.push({s:station,o:outer+side*.105,y:5.97,x:.04,h:1.42,z:.72});
   const pipeO=side*6.7,trayO=side*5.25;
-  const parts=swept.get(this.steel)!;parts.push(viaductPipeSweep(a,a+CHUNK,pipeO,5.28,.06));
+  const parts=swept.get(this.steel)!;parts.push(viaductPipeSweep(a,a+CHUNK,pipeO,5.28,.06,quality.viaductPipeSegments));
   sweep(this.steel,trayO,5.34,.24,.10);
   for(const station of viaductSupportStations(a,a+CHUNK)){
    drainBrackets.push({s:station,o:pipeO,y:2.65,x:.12,h:5.26,z:.12});
@@ -122,7 +122,7 @@ export class ExpresswayDetail{
   sweep(this.steel,side*7.62,8.25,.46,.12);
  }
  for(const [mat,parts] of swept){const merged=mergeGeometries(parts);for(const part of parts)part.dispose();if(merged)g.add(new T.Mesh(merged,mat));}
- for(const at of viaductDiaphragmStations(a,a+CHUNK))diaphragms.push({s:at,o:0,y:5.98,x:14.7,h:.34,z:.34});
+ for(const at of viaductDiaphragmStations(a,a+CHUNK,quality.viaductDiaphragmSpacing))diaphragms.push({s:at,o:0,y:5.98,x:14.7,h:.34,z:.34});
  for(const s of viaductSupportStations(a,a+CHUNK)){
   crossheads.push({s,o:0,y:4.55,x:14.8,h:.55,z:1.55});
   for(const side of [-1,1]){

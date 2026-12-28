@@ -1,1 +1,1 @@
-export function roadDetailQuality(profile:string|null){const low=profile==='low'||profile==='eco';return {halos:!low,tracks:!low,ventStep:low?2:1};}
+export function roadDetailQuality(profile:string|null){const low=profile==='low'||profile==='eco';return {halos:!low,tracks:!low,ventStep:low?2:1,viaductSplices:!low,viaductPipeSegments:low?6:8,viaductDiaphragmSpacing:low?16:8};}
