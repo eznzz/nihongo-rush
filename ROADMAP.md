@@ -821,3 +821,5 @@ GFX-FIX-05 / GFX-TEXTURE-01: screenshot rejects prior tunnel fix. Route crown an
 GFX-TEXTURE-01: activate uploaded V2 atlas, validate PNG/WebP decoded pixel identity, exempt V2 from standalone caps, generate compact V2 only. No procedural source rewrite or UV changes. CI/deploy and visual acceptance pending.
 
 GFX-FIX-05: V2 screenshot confirms uniform concrete, visible fixture textures and shoulder faces; remaining shoulder top flicker traced to coplanar service strip and degenerate transverse UV. Raise strip and covers, use arc-length transverse UV for shoulder only; replace rectangular communication runs with round conduits using plain metal atlas region; add batched additive fixture halo. Visual and GPU acceptance pending.
+
+GFX-FIX-05: user visually accepted tunnel V2 concrete, tile, shoulders, conduits, ventilation and fixture geometry; only fixture optical glare remains open. Increase shared additive halo and add vertical viewing-angle lobe in same instance batch; no changes to lights or postprocess. CI and glare visual acceptance pending.
