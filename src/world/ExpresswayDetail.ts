@@ -36,7 +36,7 @@ export class ExpresswayDetail{
  private steel=new T.MeshStandardMaterial({map:this.steelMaps.map,normalMap:this.steelMaps.normalMap,roughnessMap:this.steelMaps.roughnessMap,metalnessMap:this.steelMaps.metalnessMap,color:0x828b91,metalness:.55,roughness:.65});
  private reflector=new T.MeshBasicMaterial({color:0xffd18a});
  private concreteMaps=createWanganPbrMaps('concrete');
- private concrete=new T.MeshStandardMaterial({map:this.concreteMaps.map,normalMap:this.concreteMaps.normalMap,roughnessMap:this.concreteMaps.roughnessMap,aoMap:this.concreteMaps.aoMap,color:0x777b7e,roughness:.95});
+ private concrete=new T.MeshStandardMaterial({map:this.concreteMaps.map,normalMap:this.concreteMaps.normalMap,roughnessMap:this.concreteMaps.roughnessMap,color:0x777b7e,roughness:.95});
  add(g:T.Group,id:number,inside:boolean,pavementFx=false,tunnelV2=false,profile:string|null='full'){
  const quality=roadDetailQuality(profile);
  const a=id*CHUNK,d=new T.Object3D();
