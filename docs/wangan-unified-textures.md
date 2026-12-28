@@ -38,3 +38,5 @@ Emergency door recess: inner wall segments split at door station, upper lintel r
 Aspect correction: fire cabinet face 1.00 x 1.10 m, service grille .20 x .30 m, sign widths derived from registered atlas rectangles. Door header depth matches jambs. Dimensions based on registered UV bounds, not surveyed equipment or pixel-verified atlas. 7203b77 CI/deploy passed.
 
 Cable channel: inward-facing upper channel surface samples existing cables atlas region; other faces retain original materials. This is provisional UV integration, not pixel-verified. Lighting and collision unchanged.
+
+Fixture housing underside uses shared fixture atlas with rotated UV along longitudinal axis; emissive diffuser remains separate and light placement unchanged. Exit signage retained at actual door stations rather than arbitrary sprite stations. Negative station modulo normalized. Atlas region still provisional pending visual review.
