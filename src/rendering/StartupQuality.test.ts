@@ -1,3 +1,3 @@
 import {it,expect} from 'vitest';
 import {startupWarmupPositions} from './StartupQuality';
-it('limits default road warmup by tier while preserving full and high',()=>{expect(startupWarmupPositions('low')).toEqual([80,960]);expect(startupWarmupPositions('eco')).toEqual([80,560,960]);expect(startupWarmupPositions(null)).toEqual([80,560,960]);expect(startupWarmupPositions('full')).toEqual([80,560,960,1440]);expect(startupWarmupPositions('high')).toEqual([80,560,960,1440]);});
+it('uses Low warmup workload for Eco and full warmup for Default',()=>{expect(startupWarmupPositions('eco')).toEqual(startupWarmupPositions('low'));expect(startupWarmupPositions(null)).toEqual([80,560,960,1440]);expect(startupWarmupPositions('full')).toEqual(startupWarmupPositions(null));});

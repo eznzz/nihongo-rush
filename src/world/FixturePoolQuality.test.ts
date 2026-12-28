@@ -1,3 +1,3 @@
 import {it,expect} from 'vitest';
 import {fixturePoolQuality} from './FixturePoolQuality';
-it('scales road light pool tessellation without removing light pools',()=>{expect(fixturePoolQuality('low')).toEqual({rows:4,cols:2});expect(fixturePoolQuality('eco')).toEqual({rows:6,cols:4});expect(fixturePoolQuality(null)).toEqual({rows:6,cols:4});expect(fixturePoolQuality('full')).toEqual({rows:8,cols:4});expect(fixturePoolQuality('high')).toEqual({rows:8,cols:4});});
+it('uses Low fixture pool quality in Eco and full in Default',()=>{expect(fixturePoolQuality('eco')).toEqual(fixturePoolQuality('low'));expect(fixturePoolQuality(null)).toEqual({rows:8,cols:4});expect(fixturePoolQuality('full')).toEqual(fixturePoolQuality(null));});

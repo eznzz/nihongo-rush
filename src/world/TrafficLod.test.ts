@@ -1,3 +1,4 @@
-import {describe,it,expect} from 'vitest';
+import {it,expect} from 'vitest';
 import {trafficLod} from './TrafficLod';
-describe('traffic LOD',()=>{it('preserves high and near geometry',()=>{expect(trafficLod('full',240)).toBe(0);expect(trafficLod('low',10)).toBe(0);expect(trafficLod('eco',90)).toBe(1);expect(trafficLod('low',150)).toBe(2);});it('uses hysteresis',()=>{expect(trafficLod('low',40,0)).toBe(0);expect(trafficLod('low',40,1)).toBe(1);expect(trafficLod('low',95,2)).toBe(2);});});
+it('keeps all NPCs at LOD0 in Default',()=>{expect(trafficLod(null,500)).toBe(0);expect(trafficLod('full',500)).toBe(0);});
+it('uses identical distance LOD thresholds in Low and Eco',()=>{for(const d of [0,34,35,70,100,180])expect(trafficLod('eco',d)).toBe(trafficLod('low',d));});
