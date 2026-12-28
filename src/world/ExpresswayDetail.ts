@@ -2,7 +2,7 @@ import {roadDetailQuality} from './RoadDetailQuality';
 import {roadPaint,hqTexture} from './RoadPaint';
 import * as T from 'three';
 import {fixtureDiffuser,fixtureHousing,fixtureHalo} from './FixtureDiffuser';
-import {createWanganPbrMaps,disposeWanganPbrMaps} from './WanganTextureLibrary';
+import {createWanganPbrMaps} from './WanganTextureLibrary';
 import {CHUNK,HALF_WIDTH,point,isUnderpassChunk,UNDERPASS_FIXTURE_SPACING,UNDERPASS_FIXTURE_OFFSET,UNDERPASS_FIXTURE_HEIGHT,UNDERPASS_DIFFUSER_THICKNESS,FIXTURE_HALO_GAP} from './ExpresswayProfile';
 function taperedPierGeometry(){const g=new T.BufferGeometry();const v=[-.5,-.5,-.5,.5,-.5,-.5,.5,-.5,.5,-.5,-.5,.5,-.36,.5,-.42,.36,.5,-.42,.36,.5,.42,-.36,.5,.42];const idx=[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7];g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();return g;}
 export function viaductSupportStations(a:number,b:number,spacing=32){const out:number[]=[];for(let s=a+16;s<b;s+=spacing)out.push(s);return out;}
@@ -16,7 +16,7 @@ export class ExpresswayDetail{
  private amberPanel=new T.MeshStandardMaterial({color:0x74716a,roughness:.82,emissive:0x5b3210,emissiveIntensity:.24});
  private amberLamp=new T.MeshBasicMaterial({color:0xffb35b,fog:false});
  private underConcreteMaps=createWanganPbrMaps('concrete');
- private underConcrete=new T.MeshStandardMaterial({map:this.underConcreteMaps.map,normalMap:this.underConcreteMaps.normalMap,roughnessMap:this.underConcreteMaps.roughnessMap,aoMap:this.underConcreteMaps.aoMap,color:0x9a9da0,roughness:.94,metalness:0});
+ private underConcrete=new T.MeshStandardMaterial({map:this.underConcreteMaps.map,normalMap:this.underConcreteMaps.normalMap,roughnessMap:this.underConcreteMaps.roughnessMap,color:0x9a9da0,roughness:.94,metalness:0});
  private lampHousing=new T.MeshStandardMaterial({map:fixtureHousing(),roughness:.72,metalness:.25});
  private underHalo=fixtureHalo(0xc9f2d4);private underHaloGeometry=new T.PlaneGeometry(1,1);
  private underLamp=new T.MeshBasicMaterial({color:0xc9f2d4,map:fixtureDiffuser(),fog:false});
@@ -25,7 +25,7 @@ export class ExpresswayDetail{
  private curveSign(left:boolean){const map=this.chevron.clone();map.wrapS=map.wrapT=T.ClampToEdgeWrapping;if(left){map.repeat.x=-1;map.offset.x=1;}return new T.MeshStandardMaterial({map,roughness:.78,metalness:0});}
  private signBack=new T.MeshStandardMaterial({color:0x9ca3a6,roughness:.8,metalness:.45});
  private tunnelWhite=new T.MeshBasicMaterial({color:0xe8f2ff});
- private tunnelDarkMaps=createWanganPbrMaps('paintedMetal');
+ private tunnelDarkMaps=createWanganPbrMaps('servicePlastic');
  private tunnelDark=new T.MeshStandardMaterial({map:this.tunnelDarkMaps.map,normalMap:this.tunnelDarkMaps.normalMap,roughnessMap:this.tunnelDarkMaps.roughnessMap,metalnessMap:this.tunnelDarkMaps.metalnessMap,color:0x343e45,roughness:.85});
  private tunnelServiceMaps=createWanganPbrMaps('galvanizedSteel');
  private tunnelService=new T.MeshStandardMaterial({map:this.tunnelServiceMaps.map,normalMap:this.tunnelServiceMaps.normalMap,roughnessMap:this.tunnelServiceMaps.roughnessMap,metalnessMap:this.tunnelServiceMaps.metalnessMap,color:0x65727b,roughness:.8,metalness:.25});
@@ -92,5 +92,5 @@ export class ExpresswayDetail{
  batch(this.tunnelDark,vents.concat(recess));batch(this.tunnelService,cable.concat(service));batch(this.tunnelWhite,fixtures);
  if(pavementFx){batch(this.rubber,tracks);batch(this.seam,seams);}batch(this.steel,rails);batch(this.reflector,reflectors);batch(this.concrete,beams);flush();
  }
- dispose(){disposeWanganPbrMaps(this.underConcreteMaps);disposeWanganPbrMaps(this.tunnelDarkMaps);disposeWanganPbrMaps(this.tunnelServiceMaps);disposeWanganPbrMaps(this.steelMaps);disposeWanganPbrMaps(this.concreteMaps);this.underHaloGeometry.dispose();this.chevron.dispose();this.box.dispose();this.pierGeometry.dispose();for(const m of [this.rubber,this.seam,this.steel,this.reflector,this.concrete,this.marking,this.amberPanel,this.amberLamp,this.underConcrete,this.lampHousing,this.underHalo,this.underLamp,this.leftSign,this.rightSign,this.signBack,this.tunnelWhite,this.tunnelDark,this.tunnelService]){if(m instanceof T.MeshBasicMaterial||m instanceof T.MeshStandardMaterial)m.map?.dispose();m.dispose();}}
+ dispose(){this.underHaloGeometry.dispose();this.chevron.dispose();this.box.dispose();this.pierGeometry.dispose();for(const m of [this.rubber,this.seam,this.steel,this.reflector,this.concrete,this.marking,this.amberPanel,this.amberLamp,this.underConcrete,this.lampHousing,this.underHalo,this.underLamp,this.leftSign,this.rightSign,this.signBack,this.tunnelWhite,this.tunnelDark,this.tunnelService]){m.dispose();}}
 }
