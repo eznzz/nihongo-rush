@@ -12,7 +12,7 @@ export function atlasPlane(region:AtlasRegion){
  return g;
 }
 export function loadWanganAtlas(ready:(map:T.Texture)=>void){
- new T.TextureLoader().load(import.meta.env.BASE_URL+'textures/atlases/wangan-tunnel-v1.png',map=>{
+ new T.TextureLoader().load(import.meta.env.BASE_URL+'textures/atlases/wangan-tunnel-v1.webp',map=>{
  if(map.image.width!==atlasWidth||map.image.height!==atlasHeight){map.dispose();console.warn('Wangan atlas dimensions invalid');return;}
  map.colorSpace=T.SRGBColorSpace;map.generateMipmaps=false;map.minFilter=T.LinearFilter;map.magFilter=T.LinearFilter;map.userData.wanganAtlas=true;ready(map);
  },undefined,()=>console.info('Wangan atlas unavailable; retaining fallback'));

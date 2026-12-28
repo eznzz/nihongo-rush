@@ -765,3 +765,5 @@ WANGAN tunnel follow-up: remove legacy emissive road-side light bands from the T
 GFX-TEXTURE-01 WIP: approved Wangan generated atlas container 1536x1024, per-region <=512, UV registry and four wall sign bindings with fallback. Manual PNG upload pending; remaining equipment integration and visual acceptance pending. Fix observed CI TS2300 duplicate import and TS2304 missing STREET_LIGHT_COLOR import. CI/deploy verification pending.
 
 GFX-TEXTURE-01: f088368 CI and Alpha deployment passed. User uploaded corrected atlas; rename original blob to canonical runtime path without changing bytes. New build and visual acceptance pending.
+
+GFX-TEXTURE-01 WIP: generate lossless WebP from retained PNG at build start, preserve 1536x1024 and UVs, validate both formats separately, runtime uses WebP. CI/deploy and visual verification pending.

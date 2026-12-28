@@ -14,3 +14,5 @@
 One generated 1536 × 1024 PNG; each registered region is at most 512 px. Shared GPU map, geometry UVs, no cropped texture files. Initial integration covers four existing wall sign types with fallback until the PNG is uploaded. Other equipment and tiled surfaces remain pending; do not map directional signs to actual exits without route validation. No lighting/postprocess changes. Mipmaps disabled until padded atlas is available. Visual acceptance pending.
 
 Corrected PNG uploaded and renamed to canonical path without modifying image bytes. Initial fallback-only build passed CI and deployment; atlas-enabled build pending.
+
+Production atlas format: lossless WebP generated from retained PNG by scripts/build-wangan-atlas.mjs before asset processing. No UV or dimension changes; GPU decoded footprint unchanged. CI and visual validation pending.
