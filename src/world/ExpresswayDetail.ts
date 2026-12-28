@@ -52,7 +52,7 @@ export class ExpresswayDetail{
  private marking=roadPaint(true);
  private amberPanel=new T.MeshStandardMaterial({color:0x74716a,roughness:.82,emissive:0x5b3210,emissiveIntensity:.24});
  private amberLamp=new T.MeshBasicMaterial({color:0xffb35b,fog:false});
- private underConcreteMaps=createWanganPbrMaps('concrete');
+ private underConcreteMaps=createWanganPbrMaps('viaductConcrete');
  private underConcrete=new T.MeshStandardMaterial({map:this.underConcreteMaps.map,normalMap:this.underConcreteMaps.normalMap,roughnessMap:this.underConcreteMaps.roughnessMap,color:0x9a9da0,roughness:.94,metalness:0});
  private lampHousingMaps=createWanganPbrMaps('paintedMetal');
  private lampHousing=new T.MeshStandardMaterial({map:this.lampHousingMaps.map,normalMap:this.lampHousingMaps.normalMap,roughnessMap:this.lampHousingMaps.roughnessMap,metalnessMap:this.lampHousingMaps.metalnessMap,roughness:.72,metalness:.25});
@@ -71,7 +71,7 @@ export class ExpresswayDetail{
  private box=new T.BoxGeometry(1,1,1);private pierGeometry=taperedPierGeometry();
  private rubber=new T.MeshStandardMaterial({color:0x25282b,roughness:.96,transparent:true,opacity:.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});private bearingRubber=new T.MeshStandardMaterial({color:0x202326,roughness:.98,metalness:0});private expansionJoint=new T.MeshStandardMaterial({color:0x292d30,roughness:.94,metalness:.08});
  private seam=new T.MeshStandardMaterial({color:0x36383a,roughness:1});
- private steelMaps=createWanganPbrMaps('galvanizedSteel');
+ private steelMaps=createWanganPbrMaps('viaductSteel');
  private steel=new T.MeshStandardMaterial({map:this.steelMaps.map,normalMap:this.steelMaps.normalMap,roughnessMap:this.steelMaps.roughnessMap,metalnessMap:this.steelMaps.metalnessMap,color:0x828b91,metalness:.55,roughness:.65});
  private reflector=new T.MeshBasicMaterial({color:0xffd18a});
  private concreteMaps=createWanganPbrMaps('concrete');
