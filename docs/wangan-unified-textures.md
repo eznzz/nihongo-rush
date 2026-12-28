@@ -46,3 +46,5 @@ Experimental tunnel asphalt: atlasAsphalt=1 binds the shared atlas albedo to exi
 Visual review correction: one fire cabinet and one electrical cabinet per 160m chunk (alternating sides), one phone with adjacent smaller sign, remove blank green marker, move exit sign to wall. Spacing is a design trial, not a regulatory claim. Enable mipmaps and anisotropy to reduce distant tile aliasing; inspect for atlas bleeding. Concrete and light halo corrections and 256 variant remain open.
 
 Compact atlas trial: atlas256=1 selects 768x512 WebP generated from original PNG, identical normalized UVs, per-region maximum <=256. Default remains 1536x1024. Build and audit validate both sizes. Upper wall strip uses ceiling concrete region provisionally. Visual verification and halo diagnosis pending.
+
+Approved: Wangan uses one asphalt texture set throughout its entire length, including tunnels. Tunnel-only atlasAsphalt trial removed. Existing shared asphalt albedo, normal and roughness maps retained; tunnel material clone differs only in lighting-related emissive settings. No physics or marking changes. Final visual acceptance pending.
