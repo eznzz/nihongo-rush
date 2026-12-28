@@ -89,7 +89,7 @@ export class ExpresswayDetail{
  if(urban&&!inside){for(let s=a+12;s<a+CHUNK-8;s+=16){const p=point(s),before=point(s-8),after=point(s+8),turn=after.x+before.x-2*p.x;const side=turn>0?-1:1;if(Math.abs(turn)>.035){const o=side*(HALF_WIDTH+.43);(turn>0?rightBoards:leftBoards).push({s,o,y:1.55,x:.45,h:.60,z:.025});gantry.push({s:s+.07,o,y:1.22,x:.065,h:.62,z:.065});}}}
 
  batch(this.steel,gantry);batch(this.leftSign,leftBoards);batch(this.rightSign,rightBoards);
- const piers:Item[]=[];const deck:Item[]=[],columns:Item[]=[],girders:Item[]=[],crossheads:Item[]=[],bearings:Item[]=[],bearingPlates:Item[]=[],utilities:Item[]=[],splicePlates:Item[]=[],boltHeads:Item[]=[],anchorBolts:Item[]=[],stiffeners:Item[]=[],weldBeads:Item[]=[],drainPipes:Item[]=[],drainBrackets:Item[]=[],cableTrays:Item[]=[],jointSeals:Item[]=[],greenLights:Item[]=[],lampBodies:Item[]=[],lampTrims:Item[]=[],fascia:Item[]=[],parapets:Item[]=[],parapetCaps:Item[]=[],diaphragms:Item[]=[],footings:Item[]=[];
+ const piers:Item[]=[];const deck:Item[]=[],columns:Item[]=[],girders:Item[]=[],crossheads:Item[]=[],bearings:Item[]=[],bearingPlates:Item[]=[],utilities:Item[]=[],splicePlates:Item[]=[],boltHeads:Item[]=[],anchorBolts:Item[]=[],stiffeners:Item[]=[],weldBeads:Item[]=[],drainBrackets:Item[]=[],cableTrays:Item[]=[],jointSeals:Item[]=[],greenLights:Item[]=[],lampBodies:Item[]=[],lampTrims:Item[]=[],fascia:Item[]=[],parapets:Item[]=[],parapetCaps:Item[]=[],diaphragms:Item[]=[],footings:Item[]=[];
  if(underpass&&!inside){
  const swept=new Map<T.Material,T.BufferGeometry[]>();const sweep=(mat:T.Material,o:number,y:number,x:number,h:number)=>{const list=swept.get(mat)??[];list.push(viaductSweep(a,a+CHUNK,o,y,x,h));swept.set(mat,list);};
  // Reinforced-concrete deck slab; the two steel box girders sit directly below it.
@@ -99,7 +99,7 @@ export class ExpresswayDetail{
  for(const center of VIADUCT_BOX_GIRDER_CENTERS){
   sweep(this.steel,center,6.835,VIADUCT_BOX_GIRDER_WIDTH,.18); // top flange, tied into deck soffit
   sweep(this.steel,center,5.105,VIADUCT_BOX_GIRDER_WIDTH,.18); // bottom flange
-  for(const web of [-VIADUCT_BOX_GIRDER_WEB_OFFSET,VIADUCT_BOX_GIRDER_WEB_OFFSET])sweep(this.steel,center+web,5.97,.18,1.58);
+  for(const web of [-VIADUCT_BOX_GIRDER_WEB_OFFSET,VIADUCT_BOX_GIRDER_WEB_OFFSET]){sweep(this.steel,center+web,5.97,.18,1.58);sweep(this.steel,center+web,6.74,.025,.025);sweep(this.steel,center+web,5.20,.025,.025);}
  }
  // Fabrication details: field splice plates, bolt heads, stiffeners and visible weld beads.
  // These remain real geometry so their silhouette and shadows are not baked into textures.
