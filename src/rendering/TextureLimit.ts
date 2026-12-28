@@ -1,5 +1,11 @@
 import * as T from 'three';
-export function textureLimit(profile:string|null){return profile==='eco'||profile==='low'?256:512;}
+export type TextureCategory='player'|'npc'|'environment';
+const limits:Record<'eco'|'low'|'cinematic',Record<TextureCategory,number>>={
+ eco:{player:256,npc:256,environment:256},
+ low:{player:256,npc:256,environment:256},
+ cinematic:{player:512,npc:512,environment:512}
+};
+export function textureLimit(profile:string|null,category:TextureCategory){return limits[profile==='eco'||profile==='low'?profile:'cinematic'][category];}
 export function limitedDimensions(width:number,height:number,limit:number):[number,number]{
  const scale=Math.min(1,limit/Math.max(width,height));return [Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale))];
 }
