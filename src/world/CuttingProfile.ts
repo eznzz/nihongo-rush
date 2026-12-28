@@ -4,7 +4,7 @@ export const CUTTING={
  wallInner:HALF_WIDTH+.62,wallTopInner:HALF_WIDTH+.78,wallOuter:HALF_WIDTH+1.38,
  wallHeight:4.8,bridgeSpacing:80,bridgeHalfLength:4,bridgeBottom:5.35,bridgeTop:6.25,
  portalDepth:.75,portalEmbed:.20,portalBlend:16,portalInner:HALF_WIDTH+.7,portalShoulderInner:HALF_WIDTH+.12,
- abutmentInset:.025,abutmentEmbed:.32,
+ abutmentInset:.30,abutmentEmbed:.32,
  bridgeWing:HALF_WIDTH+5.5,terraceOuter:128,lampSpacing:40,
  lampPost:HALF_WIDTH+1.08,lampOffset:HALF_WIDTH+.10,lampHeight:1.8
 } as const;
