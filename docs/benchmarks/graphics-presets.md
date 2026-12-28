@@ -11,3 +11,7 @@ Use the same preset and route for at least 15 minutes after warmup. Record exist
 
 ### Before/after optimization series
 Compare baseline e01cbf0's parent (f184132 or the actual recorded pre-series revision) and optimized fcb3235 using identical settings. Name logs `baseline__full-1.log` and `optimized__full-1.log` (repeat 2 and 3). Run `node scripts/compare-performance.mjs --by-build baseline__full-1.log optimized__full-1.log` with all repetitions. Build labels are supplied by filenames, not independently verified. Keep at least 60 measured seconds per run; record actual revision, hardware and route separately. No browser measurements have been collected in this package.
+
+
+## Approved graphics revision (partial implementation)
+Eco uses Default postprocess and bokeh; Eco and Low share the Default 18-light budget. CI, performance and visual acceptance pending. Texture caps (256/512), Cinematic naming, fixture correction and original GLB geometry remain pending.

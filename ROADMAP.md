@@ -10,6 +10,14 @@ Baseline: 2026-12-23, V16.4.4 (9966d99). Current sprint supersedes historical en
 - Preserve approved Audio Performance V6 baseline, original-model default, approved night sky and 1000 PS limit. Do not reintroduce removed vehicles. Keep experimental features reversible.
 - For each development session: inspect current main and CI, implement coherent tasks, run available tests, update roadmap and subsystem docs, verify deployment when available. Report blockers rather than inventing results.
 
+## Graphics revision — approved
+
+- GFX-PROFILE-01 VERIFY: Eco enables Default postprocess and bokeh; Eco/Low use Default 18-light budget. CI and visual acceptance pending.
+- GFX-TEXTURE-01 TODO: cap Eco/Low textures at 256 px and Default/Cinematic at 512 px, preserving aspect ratio across all asset paths.
+- GFX-FIXTURE-01 TODO: remove obsolete street lamp glow and fit tunnel fixtures flush to ceiling without changing light distribution.
+- GFX-NAME-01 TODO: expose Cinematic in place of Full, retain saved-setting compatibility.
+- GFX-GLB-01 TODO: preserve original player and NPC geometry, disable simplification and geometric LOD independently of texture resolution.
+
 ## Current sprint — V16.10
 
 - VEH-STOCK-FD VERIFY: CI fix: MotorV8 finite-sample coverage includes all entries; distinct timbre assertion excludes catalog-only stock-fd until separate audio profile is explicitly approved.  register uploaded 2002 Mazda RX-7 Spirit R Type A in stock selector (13 stock / 8 custom). Generic provisional import defaults only; orientation, wheel binding, optics, physics, audio, optimization and attribution review deferred. No visual or driving acceptance yet.

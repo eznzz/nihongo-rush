@@ -1,1 +1,1 @@
-export function lightingQuality(profile:string|null){return {highwayLights:profile==='low'||profile==='eco'?6:18};}
+export function lightingQuality(_profile:string|null){return {highwayLights:18};}
