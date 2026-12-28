@@ -21,7 +21,7 @@ it('keeps continuous walls and integral abutments outside the driving envelope',
    for(const side of [-1,1]){
     const wall=cuttingWallSection(id,at,side),crest=point(at,wall[1][0]).y+wall[1][1];
     const [o,h]=section[side===1?6:9],toe=point(at,o).y+h;
-    expect(Math.abs(o)).toBeGreaterThan(Math.abs(wall[1][0]));
+    expect(Math.abs(o)-Math.abs(wall[1][0])).toBeGreaterThanOrEqual(.29);
     expect(Math.abs(o)).toBeLessThan(Math.abs(wall[2][0])-.2);
     expect(crest-toe).toBeGreaterThan(.28);
     expect(crest-toe).toBeLessThan(.36);
