@@ -105,9 +105,9 @@ export class ExpresswayDetail{
  const deckMat=this.viaductMaterial('deckConcrete',this.underConcrete),girderMat=this.viaductMaterial('girderSteel',this.steel),pipeMat=this.viaductMaterial('drainPipe',this.steel),trayMat=this.viaductMaterial('cableTray',this.steel),hardwareMat=this.viaductMaterial('mountingHardware',this.steel),spliceMat=this.viaductMaterial('splicePlate',this.steel),jointMat=this.viaductMaterial('rubberJoint',this.expansionJoint),housingMat=this.viaductMaterial('fixtureHousing',this.lampHousing),pierMat=this.viaductMaterial('pierConcrete',this.underConcrete);
  if(underpass&&!inside&&params.get('legacyViaduct')!=='1'){
   const parts:T.BufferGeometry[]=[];
-  for(const side of [-1,1])parts.push(viaductSweep(a,a+CHUNK,side*(HALF_WIDTH+.85),2.7,.65,5.8));
+  for(const side of [-1,1])parts.push(viaductSweep(a,a+CHUNK,side*(HALF_WIDTH+.85),2.2,.65,4.8));
   const merged=mergeGeometries(parts);for(const part of parts)part.dispose();if(merged)g.add(new T.Mesh(merged,this.cuttingConcrete));
-  const bridges:Item[]=[];for(const s of viaductSupportStations(a,a+CHUNK,80))bridges.push({s,o:0,y:7.1,x:2*(HALF_WIDTH+1.3),h:1.0,z:7.5});
+  const bridges:Item[]=[];for(const s of viaductSupportStations(a,a+CHUNK,80)){bridges.push({s,o:0,y:6.1,x:2*(HALF_WIDTH+1.3),h:1.0,z:7.5});for(const side of [-1,1])bridges.push({s,o:side*(HALF_WIDTH+.85),y:5.1,x:.65,h:1.0,z:7.5});}
   batch(this.cuttingConcrete,bridges);
  }else if(underpass&&!inside){
  const swept=new Map<T.Material,T.BufferGeometry[]>();const sweep=(mat:T.Material,o:number,y:number,x:number,h:number,faces:readonly number[]=[0,1,2,3])=>{const list=swept.get(mat)??[];list.push(viaductSweep(a,a+CHUNK,o,y,x,h,faces));swept.set(mat,list);};
