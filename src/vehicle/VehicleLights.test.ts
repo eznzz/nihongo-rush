@@ -57,3 +57,5 @@ it('limits S15 packed glints and emission to audited front cells',()=>{
  expect(shader.uniforms).toMatchObject({frontMaskCenter:{value:beams[0].position},frontMaskCenter2:{value:beams[1].position}});
  lights.toggle();expect(m.material.emissiveIntensity).toBe(0);lights.toggle();expect(m.material.emissiveIntensity).toBeGreaterThan(0);
 });
+
+it('binds RWB front optics when Blender adds numeric suffixes to lamp nodes and materials',()=>{const {body,holder}=bodyWithHolder();mesh(holder,'Wing_LF_OK_Comet_Lights.001','Comet_Lights.001',-.6);mesh(holder,'Wing_RF_OK_Comet_Lights.002','Comet_Lights.003',.6);new VehicleLights(body,'911').bind();expectShared(body);});

@@ -61,7 +61,7 @@ export class VehicleLights{
  const visibleFront:T.Mesh[]=[],packedFrontMeshes:T.Mesh[]=[],s15FrontMeshes:T.Mesh[]=[],localEmitterMeshes:T.Mesh[]=[];
  this.body.traverse(o=>{
  if(!(o instanceof T.Mesh)||Array.isArray(o.material)||!(o.material instanceof T.MeshStandardMaterial))return;
- const name=o.name.toLowerCase(),mat=o.material.name.toLowerCase();
+ const name=o.name.toLowerCase(),mat=o.material.name.toLowerCase(),cleanName=name.replace(/[._]\\d+$/,''),cleanMat=mat.replace(/[._]\\d+$/,'');
  const stock=this.car.startsWith('stock-');
  if((this.car==='stock-s15'&&mat==='m_light_max'&&/^object_(152|160)(?:_\d+)?$/.test(name))||(this.car==='stock-m3'&&mat==='m_lightbucket_max'&&/^object_(184|190)(?:_\d+)?$/.test(name))||(this.car==='911'&&mat==='comet_lights'&&/^wing_[lr]f_ok_comet_lights(?:_\d+)?$/.test(name))||(this.car==='s15'&&mat==='tail'&&/^object_64(?:_\d+)?$/.test(name))||(this.car==='r34'&&mat==='ext_lights_alfa.001'&&/^object_68(?:_\d+)?$/.test(name))||(this.car==='stock-z432'&&mat==='vehicle_exterior_mm_lights'&&/^object_53(?:_\d+)?$/.test(name))||(this.car==='stock-s13'&&mat==='headlight_g'&&/^object_244(?:_\d+)?$/.test(name))||(this.car==='stock-r34'&&mat==='r1nissan_skylinegtrr34tnr0_2002lighta_material1'&&/^object_41(?:_\d+)?$/.test(name)))localEmitterMeshes.push(o);
  if(this.car==='stock-fd'){
@@ -125,7 +125,7 @@ export class VehicleLights{
  let front=(stockLamp&&/^headlight_g$/.test(mat))||(nativeEnd&&nativeCenter!.z<center.z)||(stock&&/head.?light|head.?lamp|front.?lamp/.test(name+' '+mat))||name.includes('misc_a_240sx_headlight')||mat==='240sx_headlight__spec'||(this.car==='ae86'&&mat==='ae86mi_light1'&&/sk_light_f/.test(name))||(this.car==='rx7'&&/^headlight_[lr]$/.test(mat))||(this.car==='r34'&&/^(lamp_[ab]|lights_high)_/.test(name))||(this.car==='gt3rs'&&/^(headlight_led|frontlight)$/.test(mat));
  // Audit-confirmed mesh/material bindings; packed textures are not made emissive wholesale.
  const custom=!stock;const packedRear=custom&&((this.car==='s15'&&mat==='lights_lod0')||(this.car==='911'&&name.includes('taillights_ok')&&mat==='lights_lod0')||(this.car==='r34'&&mat==='ext_lights'&&/^object_(78|84|88|90|92)$/.test(name)));
- const packedFront=custom&&((this.car==='911'&&/wing_[lr]f_ok/.test(name)&&mat==='comet_lights')||(this.car==='r34'&&name==='object_68'&&mat==='ext_lights_alfa.001'));
+ const packedFront=custom&&((this.car==='911'&&/^wing_[lr]f_ok(?:_comet_lights)?$/.test(cleanName)&&cleanMat==='comet_lights')||(this.car==='r34'&&name==='object_68'&&mat==='ext_lights_alfa.001'));
  if(custom&&this.car==='s15'&&mat==='tail'){rear=false;if(/^object_64(?:_\d+)?$/.test(name))s15FrontMeshes.push(o);}
  if(packedRear)rear=true;if(packedFront)front=true;
  if(lens||(!rear&&!front))return;
