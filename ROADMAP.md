@@ -743,3 +743,5 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - GFX-GLB-01 WIP: production Eco/Low automatically select the existing calibrated 240SX optimized body and offline LOD path; Cinematic retains original geometry. Other player cars lack verified body-only LOD assets and remain pending. Runtime calibration and visual acceptance pending.
 
 - GFX-GLB-01 WIP: imported player body audit runs after wheel binding in Eco/Low, reporting candidate and protected triangle counts. No imported geometry simplification enabled yet; per-model optical and body protection validation required.
+
+GFX-GLB-01 WIP: reversible imported body geometry swap infrastructure added with tests; original bounds and mesh identity retained. Simplifier integration and visual validation pending; no runtime activation yet.

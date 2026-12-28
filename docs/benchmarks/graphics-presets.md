@@ -35,3 +35,5 @@ Unsigned-byte RGBA DataTexture without custom mipmaps is now resized using chann
 Production Eco/Low now automatically select the calibrated 240SX optimized model and existing body-only LOD path, without a model query override. Cinematic retains original geometry. Other player cars do not yet have verified body-only LOD assets; their existing binding path is retained to avoid changing wheel/physics calibration.
 
 Imported player Eco/Low now report post-binding body LOD candidate/protected triangle counts. This audit does not modify geometry or certify candidates as visually safe. Wheels outside the body root are excluded; named optical, moving, transparent and skinned parts are conservatively protected.
+
+GFX-GLB-01 WIP: reversible imported body geometry swap infrastructure added with tests; original bounds and mesh identity retained. Simplifier integration and visual validation pending; no runtime activation yet.
