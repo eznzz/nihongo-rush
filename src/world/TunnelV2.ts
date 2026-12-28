@@ -17,8 +17,8 @@ export function tunnelSection(extra=0):Section[]{
 // Shared, deterministic tileable materials. No network assets or per-chunk textures.
 export class TunnelV2{
  private panelMaps=createWanganPbrMaps('paintedConcrete');private concreteMaps=createWanganPbrMaps('concrete');private metalMaps=createWanganPbrMaps('galvanizedSteel');
- private panel=new T.MeshStandardMaterial({map:this.panelMaps.map,normalMap:this.panelMaps.normalMap,roughnessMap:this.panelMaps.roughnessMap,roughness:.72,metalness:0,side:T.DoubleSide,emissive:TUNNEL_LIGHT_COLOR,emissiveIntensity:.12});
- private concrete=new T.MeshStandardMaterial({map:this.concreteMaps.map,normalMap:this.concreteMaps.normalMap,roughnessMap:this.concreteMaps.roughnessMap,roughness:.94,side:T.DoubleSide,emissive:STREET_LIGHT_COLOR,emissiveIntensity:.055});
+ private panel=new T.MeshStandardMaterial({map:this.panelMaps.map,normalMap:this.panelMaps.normalMap,roughnessMap:this.panelMaps.roughnessMap,normalScale:new T.Vector2(.22,.22),roughness:.82,metalness:0,side:T.DoubleSide,emissive:0x000000,emissiveIntensity:0});
+ private concrete=new T.MeshStandardMaterial({map:this.concreteMaps.map,normalMap:this.concreteMaps.normalMap,roughnessMap:this.concreteMaps.roughnessMap,normalScale:new T.Vector2(.16,.16),roughness:.96,side:T.DoubleSide,emissive:0x000000,emissiveIntensity:0});
  private outerMaps=createWanganPbrMaps('concrete');private outer=new T.MeshStandardMaterial({map:this.outerMaps.map,normalMap:this.outerMaps.normalMap,roughnessMap:this.outerMaps.roughnessMap,color:0x777d80,roughness:.95,side:T.DoubleSide});
  private metal=new T.MeshStandardMaterial({map:this.metalMaps.map,normalMap:this.metalMaps.normalMap,roughnessMap:this.metalMaps.roughnessMap,metalnessMap:this.metalMaps.metalnessMap,color:0xb4bdc0,metalness:.35,roughness:.65,side:T.DoubleSide});
  private darkMaps=createWanganPbrMaps('servicePlastic');private dark=new T.MeshStandardMaterial({map:this.darkMaps.map,normalMap:this.darkMaps.normalMap,roughnessMap:this.darkMaps.roughnessMap,color:0x252d31,roughness:.9,side:T.DoubleSide});
