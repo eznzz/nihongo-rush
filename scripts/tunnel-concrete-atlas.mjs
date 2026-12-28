@@ -8,12 +8,15 @@ export function regenerateTunnelConcretePixels(input,width,height){
   if(input.length!==width*height*4)throw new Error('Expected RGBA atlas pixels');
   const output=Buffer.from(input),{x,y,width:rw,height:rh}=TUNNEL_CONCRETE_REGION;
   const tau=Math.PI*2;
+  const xFreq=[1,2,3,7,11,23,31,43],yFreq=[1,2,5,8,19,27,37];
+  const waves=(count,n)=>Array.from({length:count+1},(_,k)=>Array.from({length:n},(_,i)=>{const a=tau*k*i/(n-1);return [Math.sin(a),Math.cos(a)];}));
+  const wx=waves(43,rw),wy=waves(37,rh);
+  const sinSum=(kx,ky,py,px)=>{const [sx,cx]=wx[kx][px],[sy,cy]=wy[ky][py];return sx*cy+cx*sy;};
+  const cosDiff=(kx,ky,py,px)=>{const [sx,cx]=wx[kx][px],[sy,cy]=wy[ky][py];return cx*cy+sx*sy;};
   for(let py=0;py<rh;py++)for(let px=0;px<rw;px++){
-    const u=px/(rw-1),v=py/(rh-1);
-    // Integer spatial frequencies make the generated microstructure tile seamlessly in both axes.
-    const broad=Math.sin(tau*(2*u+v))*.72+Math.cos(tau*(u-2*v))*.58+Math.sin(tau*(3*u+2*v))*.38;
-    const mid=Math.sin(tau*(7*u+5*v))*.42+Math.cos(tau*(11*u-8*v))*.30;
-    const fine=Math.sin(tau*(23*u+19*v))*.22+Math.cos(tau*(31*u-27*v))*.16+Math.sin(tau*(43*u+37*v))*.10;
+    const broad=sinSum(2,1,py,px)*.72+cosDiff(1,2,py,px)*.58+sinSum(3,2,py,px)*.38;
+    const mid=sinSum(7,5,py,px)*.42+cosDiff(11,8,py,px)*.30;
+    const fine=sinSum(23,19,py,px)*.22+cosDiff(31,27,py,px)*.16+sinSum(43,37,py,px)*.10;
     const grain=(broad+mid+fine)*1.15;
     const i=((y+py)*width+x+px)*4;
     const value=Math.max(0,Math.min(255,146+grain));

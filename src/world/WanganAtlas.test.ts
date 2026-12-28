@@ -1,3 +1,4 @@
+import * as T from 'three';
 import {describe,it,expect} from 'vitest';
 import {atlasRegions,atlasUv,atlasWidth,atlasHeight,atlasBoxFace,atlasRegionAspect} from './WanganAtlas';
 describe('Wangan atlas',()=>{it('keeps regions inside the atlas and within 512 px',()=>{for(const r of Object.values(atlasRegions)){expect(r[0]).toBeGreaterThanOrEqual(0);expect(r[1]).toBeGreaterThanOrEqual(0);expect(r[2]).toBeLessThanOrEqual(atlasWidth);expect(r[3]).toBeLessThanOrEqual(atlasHeight);expect(Math.max(r[2]-r[0],r[3]-r[1])).toBeLessThanOrEqual(512);}});it('inverts image Y and insets UVs',()=>{const a=atlasUv('exit',0,0),b=atlasUv('exit',1,1);expect(a[0]).toBeLessThan(b[0]);expect(a[1]).toBeLessThan(b[1]);expect(a[0]).toBeCloseTo(11/1536);});});
