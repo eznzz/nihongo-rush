@@ -769,3 +769,5 @@ GFX-TEXTURE-01: f088368 CI and Alpha deployment passed. User uploaded corrected 
 GFX-TEXTURE-01 WIP: generate lossless WebP from retained PNG at build start, preserve 1536x1024 and UVs, validate both formats separately, runtime uses WebP. CI/deploy and visual verification pending.
 
 GFX-TEXTURE-01 WIP: c9582d1 CI/deploy passed, lossless WebP 2971312 -> 1913018 bytes. Extend shared atlas to inward fire cabinet and exit door faces, fan grille and electrical housing faces; retain original box geometry dimensions and fallback materials. Lighting/diffusers and repeating structural surfaces unchanged pending dedicated UV/visual review. CI and visual acceptance pending.
+
+GFX-TEXTURE-01 WIP: fix TS2741 in 752b48a (both workflows failed), preserve geometry subtype in atlas UV helper, explicit sprite mesh geometry type, add phone cabinet at existing phone sign stations, validate face index. CI and visual acceptance pending. Fixtures and repeated surfaces remain pending.
