@@ -19,3 +19,5 @@ it('limits transverse detail density to two stations per 16m',()=>{expect(viaduc
 it('duplicates pipe UV seam and uses a bounded triangle budget',()=>{for(const segments of [6,8]){const g=viaductPipeSweep(0,16,4.9,5.28,.06,segments),u=g.getAttribute('uv'),n=g.getAttribute('normal');expect(u.getX(0)).toBe(0);expect(u.getX(segments)).toBe(1);expect(n.getX(0)).toBeCloseTo(n.getX(segments));expect(g.index!.count/3).toBe(16*segments);g.dispose();}});
 
 it('omits hidden web faces while preserving the visible face budget',()=>{const full=viaductSweep(0,160,0,5.97,.18,1.55),web=viaductSweep(0,160,0,5.97,.18,1.55,[1,3]);expect(web.index!.count).toBe(full.index!.count/2);full.dispose();web.dispose();});
+
+it('keeps curved girder normals continuous across positive and negative chunks',()=>{for(const s of [-320,160,480,1920]){const a=viaductSweep(s-16,s,3.8,5.97,2.15,1.55),b=viaductSweep(s,s+16,3.8,5.97,2.15,1.55);const n=a.getAttribute('normal'),m=b.getAttribute('normal');for(let face=0;face<4;face++)for(let k=0;k<2;k++){const i=face*18+16+k,j=face*18+k;expect([n.getX(i),n.getY(i),n.getZ(i)]).toEqual([m.getX(j),m.getY(j),m.getZ(j)]);}a.dispose();b.dispose();}});

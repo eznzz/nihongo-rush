@@ -24,7 +24,7 @@ export function viaductSweep(a:number,b:number,o:number,y:number,width:number,he
   }
   for(let i=0;i<stations.length-1;i++){const j=base+i*2;indices.push(j,j+2,j+1,j+1,j+2,j+3);}
  }
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();return g;
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();const normals=g.getAttribute('normal');for(let fi=0;fi<faces.length;fi++){const face=faces[fi],c=corners[face],d=corners[(face+1)%4];for(let i=0;i<stations.length;i++)for(let k=0;k<2;k++){const x=k?d[0]:c[0],at=stations[i],before=point(at-.1,o+x),after=point(at+.1,o+x),p=point(at,o+c[0]),q=point(at,o+d[0]);const tangent=new T.Vector3(after.x-before.x,after.y-before.y,after.z-before.z),edge=new T.Vector3(q.x-p.x,q.y-p.y+d[1]-c[1],q.z-p.z);const n=tangent.cross(edge).normalize();normals.setXYZ(fi*stations.length*2+i*2+k,n.x,n.y,n.z);}}return g;
 }
 export function viaductPipeSweep(a:number,b:number,o:number,y:number,radius:number,segments=8){
  const positions:number[]=[],uv:number[]=[],indices:number[]=[];
