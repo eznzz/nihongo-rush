@@ -717,3 +717,9 @@ Mask radial color and radial-buffer glow together: zero radial contribution at |
 - PERF-BENCHMARK-01 IMPLEMENT: fcb3235 CI 52173774731 and Alpha 52173774705 succeeded; 26eebbf Alpha 52173577314 succeeded. Extend comparator to group logs by explicit build label and preset, document before/after protocol. Actual FPS, visual regression and long-run memory verification remain OPEN pending real browser logs. No measured improvement claimed.
 
 - PERF-BENCHMARK-02 IMPLEMENT: CI 52174702060 passed for f0f6b37; Alpha 52174702129 still building at check. Added comparator validation requiring distinct baseline/optimized labels and tests for per-build grouping. Runtime browser measurements still pending; benchmark harness correctness now has targeted tests.
+
+
+## User acceptance package — graphics, RWB optics and traffic collision response
+- GFX-PRESET-01 WIP: Default adopts former Full quality and removes Full from menu. Eco adopts Low feature budgets at render scale 1, with adaptive resolution floor locked to 1; Low remains reduced-resolution. Verify all quality helpers, texture selection, NPC LOD and startup warmup.
+- RWB-OPTICS-01 WIP: broaden RWB front lamp mesh/material identity matching to tolerate Blender numeric suffixes; retain front-only mesh mask and add suffix regression test. Actual GLB visual acceptance required.
+- TRAFFIC-CONTACT-02 WIP: rigid-body collision effective mass includes rotational inertia at both contact arms; add four-wheel NPC collision skid ribbons on asphalt, active during post-impact lateral slide. Verify trajectories, tire mark placement, no static ghost marks and momentum/energy tests.

@@ -58,7 +58,7 @@ const requestedProfile=new URLSearchParams(location.search).get('quality');
 const graphics=graphicsProfile(requestedProfile);
 const lighting=lightingQuality(requestedProfile);
 const effects=effectsQuality(requestedProfile);
-const textureProfile=requestedProfile==='high'?'full':requestedProfile==='low'||requestedProfile==='full'?requestedProfile:'eco';
+const textureProfile=requestedProfile==='low'||requestedProfile==='eco'?'low':'full';
 const originalModel=!calibrated||new URLSearchParams(location.search).get('model')!=='optimized';
 const useKtx2=!originalModel&&import.meta.env.PROD&&new URLSearchParams(location.search).get('textures')==='ktx2';
 const fleetOptimized=!calibrated&&import.meta.env.PROD&&new URLSearchParams(location.search).get('model')==='optimized';
@@ -188,7 +188,7 @@ async function boot(){
   const renderCeiling=()=>Math.min(devicePixelRatio,graphics.scale,expressway?Math.sqrt(1920*1080/Math.max(1,innerWidth*innerHeight)):1);
   const resize=()=>{renderer.setPixelRatio(Math.min(renderer.getPixelRatio(),renderCeiling()));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();};
   window.addEventListener('resize',resize);document.addEventListener('fullscreenchange',()=>requestAnimationFrame(resize));resize();
-  const clock=new FixedClock();let last=performance.now(),time=0,uiTime=0,perfTime=0,frames=0;let fps=0;const frameTimes=new Float64Array(240);let frameIndex=0,frameCount=0;let low=0,p95=0;let quality=renderCeiling();const adaptive=new AdaptiveQuality(quality,quality,Math.min(graphics.scale,expressway&&requestedProfile!=='low'?.65:.5),expressway?.05:.1);
+  const clock=new FixedClock();let last=performance.now(),time=0,uiTime=0,perfTime=0,frames=0;let fps=0;const frameTimes=new Float64Array(240);let frameIndex=0,frameCount=0;let low=0,p95=0;let quality=renderCeiling();const adaptive=new AdaptiveQuality(quality,quality,requestedProfile==='eco'?1:Math.min(graphics.scale,expressway&&requestedProfile!=='low'?.65:.5),expressway?.05:.1);
   let traceUpload=0;
   const trace=(params.get('perfTrace')==='1'||(expressway&&params.get('perfTrace')!=='0'));const gl=renderer.getContext();const gpuProfiler=trace&&'beginQuery' in gl?new GpuProfiler(gl):null;const gpuPassTrace=trace&&params.get('gpuPassTrace')==='1';const steeringCurve=[1,.997,.994,.991,.988,.984,.98];let traceShadow=0,traceShadowMax=0;const shadowStages={projection:0,raster:0,filter:0,mesh:0,transform:0,hull:0};let tracePhysics=0,tracePhysicsMax=0,traceSteps=0,traceRoadMax=0,traceTrafficMax=0,traceUploadMax=0;const traceTimes:number[]=[];let traceElapsed=0,traceFrames=0,traceSlow=0,traceMax=0,traceCpu=0,traceRender=0,traceRoad=0,traceTraffic=0;
   let lastPhase='startup';renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('GPU context lost — reload required');status.hidden=false;});
