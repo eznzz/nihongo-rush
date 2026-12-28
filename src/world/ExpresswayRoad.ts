@@ -7,7 +7,8 @@ import {FixturePools} from './FixturePools';
 import {TunnelV2} from './TunnelV2';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {CHUNK,HALF_WIDTH,point,tunnel,isUnderpassChunk} from './ExpresswayProfile';
-import {cuttingChunk} from './CuttingProfile';
+import {CUTTING,cuttingChunk,cuttingWallHeight} from './CuttingProfile';
+import {cuttingBarriers} from './CuttingGeometry';
 import {stripData} from './ExpresswayStripData';
 import {ExpresswayDetail,roadDetailTextures} from './ExpresswayDetail';
 import {asphaltMicrostructure} from './AsphaltPBR';
@@ -94,9 +95,9 @@ export class ExpresswayRoad{
  private strip(start:number,end:number,a:number,b:number,ya:number,yb:number,mat:T.Material){
  const data=stripData(start,end,a,b,ya,yb);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(data.position,3));g.setAttribute('uv',new T.BufferAttribute(data.uv,2));g.setIndex(new T.BufferAttribute(data.index,1));g.setAttribute('normal',new T.BufferAttribute(data.normal,3));return new T.Mesh(g,mat);}
 
- private *make(id:number){this.generatorStage='asphaltVertices';const g=new T.Group(),a=id*CHUNK,b=a+CHUNK,inside=tunnel(a+1),cutting=cuttingChunk(id,this.detailed),w=HALF_WIDTH;g.add(yield* this.asphaltStrip(a,b,-w,w,0,inside&&this.tunnelV2&&this.tunnelAsphalt?this.tunnelAsphalt:this.asphalt,g));yield g;this.generatorStage='barriersAndMarkings';for(const side of [-1,1]){const o=side*w;if(!inside&&(cutting||this.smoothBarriers||this.noisePanels)){
+ private *make(id:number){this.generatorStage='asphaltVertices';const g=new T.Group(),a=id*CHUNK,b=a+CHUNK,inside=tunnel(a+1),cutting=cuttingChunk(id,this.detailed),w=HALF_WIDTH;g.add(yield* this.asphaltStrip(a,b,-w,w,0,inside&&this.tunnelV2&&this.tunnelAsphalt?this.tunnelAsphalt:this.asphalt,g));yield g;this.generatorStage='barriersAndMarkings';if(cutting){g.add(new T.Mesh(cuttingBarriers(id,!!this.tunnelV2),this.concrete));yield g;}for(const side of [-1,1]){const o=side*w;if(!inside&&(cutting||this.smoothBarriers||this.noisePanels)){
  const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
- for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];g.add(this.strip(a,b,o+side*x,o+side*u,y,v,this.concrete));yield g;}
+ if(!cutting)for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];g.add(this.strip(a,b,o+side*x,o+side*u,y,v,this.concrete));yield g;}
  if(!cutting&&this.noisePanels&&((id%12)+12)%12<4){
   const center=o+side*.34;
   if(this.acousticV2){
@@ -160,7 +161,7 @@ export class ExpresswayRoad{
  const width=inside?4.8:5.4;box(0,low+h/2,0,width+.08,h+.08,.14);
  const tubeGeometries:T.BufferGeometry[]=[];const tube=(from:T.Vector3,to:T.Vector3,radius:number)=>{const v=to.clone().sub(from),geometry=new T.CylinderGeometry(radius,radius,v.length(),12);geometry.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize()));const center=from.clone().add(to).multiplyScalar(.5);geometry.translate(center.x,center.y,center.z);geometry.clearGroups();tubeGeometries.push(geometry);};
  if(inside){for(const x of [-1.6,1.6]){tube(new T.Vector3(x,top,0),new T.Vector3(x,this.tunnelV2?7.1:5.75,0),.045);box(x,this.tunnelV2?7.1:5.75,0,.24,.08,.24);}}
- else{const span=w+1.05,beamY=top+.32;for(const side of [-1,1]){const x=side*span;box(x,.18,0,.75,.36,.75,this.concrete);box(x,.39,0,.55,.08,.55);tube(new T.Vector3(x,.43,0),new T.Vector3(x,beamY,0),.18);tube(new T.Vector3(x,beamY-.8,0),new T.Vector3(x-side*.8,beamY,0),.075);}tube(new T.Vector3(-span,beamY,0),new T.Vector3(span,beamY,0),.16);for(const x of [-1.8,1.8])tube(new T.Vector3(x,top,0),new T.Vector3(x,beamY,0),.055);}
+ else{const span=cutting?CUTTING.lampPost:w+1.05,beamY=top+.32;for(const side of [-1,1]){const x=side*span;const baseY=cutting?point(station,x).y-p.y+cuttingWallHeight(station):0;if(cutting){box(x,baseY+.07,0,.40,.16,.48,this.concrete);box(x,baseY+.17,0,.32,.06,.38);}else{box(x,.18,0,.75,.36,.75,this.concrete);box(x,.39,0,.55,.08,.55);}tube(new T.Vector3(x,baseY+(cutting?.20:.43),0),new T.Vector3(x,beamY,0),.18);tube(new T.Vector3(x,beamY-.8,0),new T.Vector3(x-side*.8,beamY,0),.075);}tube(new T.Vector3(-span,beamY,0),new T.Vector3(span,beamY,0),.16);for(const x of [-1.8,1.8])tube(new T.Vector3(x,top,0),new T.Vector3(x,beamY,0),.055);}
  if(tubeGeometries.length){const merged=mergeGeometries(tubeGeometries);if(merged){gantry.add(new T.Mesh(merged,this.gantrySteel));tubeGeometries.forEach(geometry=>geometry.dispose());}else for(const geometry of tubeGeometries)gantry.add(new T.Mesh(geometry,this.gantrySteel));}
  for(const [mat,list] of boxGroups){const mesh=new T.InstancedMesh(this.box,mat,list.length);list.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.computeBoundingSphere();gantry.add(mesh);}
  }

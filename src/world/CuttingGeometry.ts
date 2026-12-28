@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {CHUNK,point,isUnderpassChunk} from './ExpresswayProfile';
-import {CUTTING,cuttingBridgeStations,cuttingGroundY,cuttingWallEnd,cuttingWallHeight} from './CuttingProfile';
+import {CUTTING,cuttingBridgeStations,cuttingGroundY,cuttingWallEnd,cuttingWallHeight,cuttingWallOffsets,cuttingBarrierSection} from './CuttingProfile';
 
-type SectionPoint=[number,number];
+export type SectionPoint=[number,number];
 type Section=(s:number)=>SectionPoint[];
 // Metric UVs, explicit face winding and hard edges. The same global station
 // coordinates and analytical normal calculation are used at chunk boundaries.
@@ -10,17 +10,19 @@ class RibbonBuilder{
  private positions:number[]=[];private normals:number[]=[];private uvs:number[]=[];private indices:number[]=[];
  private vertex(s:number,[o,h]:SectionPoint){const p=point(s,o);return new T.Vector3(p.x,p.y+h,p.z);}
  private add(v:T.Vector3,n:T.Vector3,u:number,w:number){this.positions.push(v.x,v.y,v.z);this.normals.push(n.x,n.y,n.z);this.uvs.push(u,w);}
- ribbon(a:number,b:number,section:Section,reverse=false,step=2,caps:boolean|'start'|'end'=false){
+ ribbon(a:number,b:number,section:Section,reverse=false,step=2,caps:boolean|'start'|'end'=false,barrierUV=false){
   const stations=[a];for(let s=Math.floor(a/step)*step+step;s<b;s+=step)stations.push(s);stations.push(b);
   const count=section(a).length;
   for(let face=0;face<count-1;face++){
    const base=this.positions.length/3;
+   const initial=section(a),vertical=initial[face][0]===initial[face+1][0];
    for(const s of stations){
     const profile=section(s),p=this.vertex(s,profile[face]),q=this.vertex(s,profile[face+1]),edge=q.clone().sub(p);
     for(let j=0;j<2;j++){
      const k=face+j,before=this.vertex(s-.01,section(s-.01)[k]),after=this.vertex(s+.01,section(s+.01)[k]);
      const n=edge.clone().cross(after.sub(before)).normalize().multiplyScalar(reverse?-1:1);
-     this.add(j?q:p,n,s/4,j*edge.length()/4);
+     const uv=profile[k];
+     this.add(j?q:p,n,barrierUV?(vertical?uv[1]:uv[0])/2:s/4,barrierUV?s/2:j*edge.length()/4);
     }
    }
    for(let i=0;i<stations.length-1;i++){const k=base+i*2;this.indices.push(...(reverse?[k,k+2,k+1,k+1,k+2,k+3]:[k,k+1,k+2,k+1,k+3,k+2]));}
@@ -40,40 +42,49 @@ class RibbonBuilder{
  }
  geometry(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.positions,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.normals,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.uvs,2));g.setIndex(this.indices);g.computeBoundingSphere();return g;}
 }
-function wallSection(s:number,side:number):SectionPoint[]{
- const h=cuttingWallHeight(s);
- return [[side*CUTTING.wallInner,-.18],[side*CUTTING.wallTopInner,h],[side*CUTTING.wallOuter,h],[side*CUTTING.wallOuter,-.18]];
+export function cuttingWallSection(id:number,s:number,side:number,modernPortal=true):SectionPoint[]{
+ const h=cuttingWallHeight(s),o=cuttingWallOffsets(id,s,modernPortal);
+ return [[side*o.inner,-.18],[side*o.topInner,h],[side*o.outer,h],[side*o.outer,-.18]];
 }
-export function cuttingWalls(id:number){
- const a=id*CHUNK,b=cuttingWallEnd(id),mesh=new RibbonBuilder();
- for(const side of [-1,1])mesh.ribbon(a,b,s=>wallSection(s,side),side<0,2,isUnderpassChunk(id-1)?false:'start');
+export function cuttingWalls(id:number,modernPortal=true){
+ const a=id*CHUNK,b=cuttingWallEnd(id,modernPortal),mesh=new RibbonBuilder();
+ for(const side of [-1,1])mesh.ribbon(a,b,s=>cuttingWallSection(id,s,side,modernPortal),side<0,2,isUnderpassChunk(id-1)?false:'start');
  return mesh.geometry();
 }
-export function cuttingTerraces(id:number){
- const a=id*CHUNK,b=(id+1)*CHUNK,mesh=new RibbonBuilder();
+export function cuttingTerraces(id:number,modernPortal=true){
+ const a=id*CHUNK,b=cuttingWallEnd(id,modernPortal),mesh=new RibbonBuilder();
  for(const side of [-1,1]){
   mesh.ribbon(a,b,s=>{
    const ground=cuttingGroundY(s,side),inner=side*CUTTING.wallOuter,outer=side*CUTTING.terraceOuter;
    return [[inner,ground-point(s,inner).y],[outer,ground-point(s,outer).y]];
-  },side<0,4);
+  },side<0,2);
  }
+ return mesh.geometry();
+}
+export function cuttingBarriers(id:number,modernPortal=true){
+ const mesh=new RibbonBuilder(),a=id*CHUNK;
+ for(const side of [-1,1])mesh.ribbon(a,a+CHUNK,s=>cuttingBarrierSection(id,s,side,modernPortal),side<0,2,false,true);
  return mesh.geometry();
 }
 function closedBox(lo:number,hi:number,bottom:number,top:number):SectionPoint[]{
  return [[lo,bottom],[lo,top],[hi,top],[hi,bottom],[lo,bottom]];
 }
+// A single, closed deck section with buried outer ramps and integral abutments.
+// The abutment starts just behind the visible wall crest, drops below it and
+// reaches the terrace. No raised wall hump and no floating approach wing.
+export function cuttingBridgeSection(at:number):SectionPoint[]{
+ const w=CUTTING.bridgeWing,outer=w+8,j=CUTTING.wallTopInner+CUTTING.abutmentInset;
+ const grade=(o:number)=>cuttingGroundY(at,Math.sign(o))-point(at,o).y;
+ const embed=(o:number)=>grade(o)-(CUTTING.abutmentEmbed-.18);
+ return [[-outer,grade(-outer)-.20],[-outer,grade(-outer)+.04],
+  [-w,CUTTING.bridgeTop],[w,CUTTING.bridgeTop],[outer,grade(outer)+.04],[outer,grade(outer)-.20],
+  [j,embed(j)],[j,CUTTING.bridgeBottom],[-j,CUTTING.bridgeBottom],[-j,embed(-j)],[-outer,grade(-outer)-.20]];
+}
 export function cuttingBridges(id:number){
  const mesh=new RibbonBuilder();
  for(const s of cuttingBridgeStations(id)){
   const a=s-CUTTING.bridgeHalfLength,b=s+CUTTING.bridgeHalfLength;
-  // Deck and its parapets. Support is the locally raised continuous retaining wall;
-  // underside is embedded into it by 16 cm, without a separate floating box.
-  // Integral approach wings in the same cross section, not overlapping boxes.
-  mesh.ribbon(a,b,at=>{
-   const w=CUTTING.bridgeWing,outer=w+8;
-   const left=cuttingGroundY(at,-1)-point(at,-outer).y,right=cuttingGroundY(at,1)-point(at,outer).y;
-   return [[-outer,left-.25],[-outer,left+.04],[-w,CUTTING.bridgeTop],[w,CUTTING.bridgeTop],[outer,right+.04],[outer,right-.25],[w,CUTTING.bridgeBottom],[-w,CUTTING.bridgeBottom],[-outer,left-.25]];
-  },false,2,true);
+  mesh.ribbon(a,b,cuttingBridgeSection,false,2,true);
   for(const edge of [a+.06,b-.34])mesh.ribbon(edge,edge+.28,()=>closedBox(-CUTTING.bridgeWing,CUTTING.bridgeWing,CUTTING.bridgeTop-.02,CUTTING.bridgeTop+.92),false,2,true);
  }
  return mesh.geometry();

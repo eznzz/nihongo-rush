@@ -3,6 +3,8 @@ import {CHUNK,HALF_WIDTH,isUnderpassChunk,point} from './ExpresswayProfile';
 export const CUTTING={
  wallInner:HALF_WIDTH+.62,wallTopInner:HALF_WIDTH+.78,wallOuter:HALF_WIDTH+1.38,
  wallHeight:4.8,bridgeSpacing:80,bridgeHalfLength:4,bridgeBottom:5.35,bridgeTop:6.25,
+ portalDepth:.75,portalEmbed:.20,portalBlend:16,portalInner:HALF_WIDTH+.7,portalShoulderInner:HALF_WIDTH+.12,
+ abutmentInset:.025,abutmentEmbed:.32,
  bridgeWing:HALF_WIDTH+5.5,terraceOuter:128,lampSpacing:40,
  lampPost:HALF_WIDTH+1.08,lampOffset:HALF_WIDTH+.10,lampHeight:1.8
 } as const;
@@ -15,11 +17,8 @@ export function cuttingLampStations(id:number){const a=id*CHUNK;return Array.fro
 export function cuttingWallHeight(s:number){
  const cycle=12*CHUNK,local=((s%cycle)+cycle)%cycle-3*CHUNK;
  // Smooth entry from the ordinary barrier and a short matching approach to the portal.
- const entry=.95+(CUTTING.wallHeight-.95)*smooth(local/48);
- const base=entry-(CUTTING.wallHeight-4.2)*smooth((local-(2*CHUNK-24))/24);
- const bridgeDistance=Math.abs(((s%CUTTING.bridgeSpacing)+CUTTING.bridgeSpacing)%CUTTING.bridgeSpacing-CUTTING.bridgeSpacing/2);
- const support=1-smooth((bridgeDistance-CUTTING.bridgeHalfLength)/3);
- return Math.max(base,base+(CUTTING.bridgeBottom+.16-base)*support*Number(bridgeDistance<CUTTING.bridgeHalfLength+3));
+ const entry=1.05+(CUTTING.wallHeight-1.05)*smooth(local/48);
+ return entry-(CUTTING.wallHeight-4.2)*smooth((local-(2*CHUNK-24))/24);
 }
 export function cuttingGroundY(s:number,side:number){
  return point(s,side*CUTTING.wallOuter).y+cuttingWallHeight(s)-.18;
@@ -28,4 +27,23 @@ export function cuttingLampAnchor(s:number,side:number){
  const offset=side*CUTTING.lampOffset,height=cuttingWallHeight(s)+CUTTING.lampHeight;
  return {s,offset,height,position:point(s,offset)};
 }
-export function cuttingWallEnd(id:number){return (id+1)*CHUNK-(isUnderpassChunk(id+1)?0:.75);}
+export function cuttingWallEnd(id:number,modernPortal=true){return (id+1)*CHUNK-(modernPortal&&!isUnderpassChunk(id+1)?CUTTING.portalDepth-CUTTING.portalEmbed:0);}
+// Last wall embeds into the modern portal ring (not into its opening).
+export function cuttingPortalBlend(id:number,s:number,modernPortal=true){
+ return modernPortal&&!isUnderpassChunk(id+1)?smooth((s-((id+1)*CHUNK-CUTTING.portalBlend))/CUTTING.portalBlend):0;
+}
+export function cuttingWallOffsets(id:number,s:number,modernPortal=true){
+ const t=cuttingPortalBlend(id,s,modernPortal);
+ return {inner:CUTTING.wallInner+(CUTTING.portalInner+.04-CUTTING.wallInner)*t,
+  topInner:CUTTING.wallTopInner+(CUTTING.portalInner+.12-CUTTING.wallTopInner)*t,
+  outer:CUTTING.wallOuter};
+}
+// The ordinary barrier is kept unchanged at the entrance and middle seam.
+// At the modern portal it becomes the exact 0.48 m shoulder cross-section.
+const jersey=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
+const curb=CUTTING.portalShoulderInner-HALF_WIDTH;
+const shoulder=[[curb,0],[curb,.16],[curb,.32],[curb,.48],[.32,.48],[.50,.48],[.70,.48],[.70,0]];
+export function cuttingBarrierSection(id:number,s:number,side:number,modernPortal=true):[number,number][]{
+ const t=cuttingPortalBlend(id,s,modernPortal);
+ return jersey.map(([o,h],i)=>[side*(HALF_WIDTH+o+(shoulder[i][0]-o)*t),h+(shoulder[i][1]-h)*t]);
+}

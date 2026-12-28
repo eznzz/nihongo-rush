@@ -1,26 +1,64 @@
 import {it,expect} from 'vitest';
 import * as T from 'three';
 import {CHUNK,HALF_WIDTH,point,project} from './ExpresswayProfile';
-import {CUTTING,cuttingChunk,cuttingBridgeStations,cuttingLampStations,cuttingLampAnchor,cuttingWallHeight,cuttingWallEnd} from './CuttingProfile';
-import {cuttingWalls,cuttingBridges,cuttingTerraces} from './CuttingGeometry';
+import {CUTTING,cuttingChunk,cuttingBridgeStations,cuttingLampStations,cuttingLampAnchor,cuttingWallHeight,cuttingWallEnd,cuttingBarrierSection,cuttingGroundY} from './CuttingProfile';
+import {tunnelSection} from './TunnelV2';
+import {cuttingWalls,cuttingBridges,cuttingTerraces,cuttingBarriers,cuttingBridgeSection,cuttingWallSection} from './CuttingGeometry';
 
 it('changes only the former viaduct chunks, including negative cycles and rollback',()=>{
  for(const id of [-21,-20,-9,-8,3,4,15,16])expect(cuttingChunk(id,true,false)).toBe(true);
  for(const id of [-10,-7,0,2,5,8,14,17])expect(cuttingChunk(id,true,false)).toBe(false);
  expect(cuttingChunk(3,false,false)).toBe(false);expect(cuttingChunk(3,true,true)).toBe(false);
 });
-it('keeps supports outside the driving envelope and bridge soffits supported',()=>{
+it('keeps continuous walls and integral abutments outside the driving envelope',()=>{
  expect(CUTTING.wallInner).toBeGreaterThan(HALF_WIDTH);
  expect(CUTTING.bridgeBottom).toBeGreaterThan(5);
  for(const id of [-9,-8,3,4,15,16]){
   expect(cuttingBridgeStations(id)).toHaveLength(2);
-  for(const s of cuttingBridgeStations(id))for(const at of [s-CUTTING.bridgeHalfLength,s,s+CUTTING.bridgeHalfLength]){
-   expect(cuttingWallHeight(at)).toBeGreaterThan(CUTTING.bridgeBottom);
-   expect(cuttingWallHeight(at)).toBeLessThan(CUTTING.bridgeTop);
+  for(const s of cuttingBridgeStations(id))for(let at=s-CUTTING.bridgeHalfLength;at<=s+CUTTING.bridgeHalfLength;at+=2){
+   const section=cuttingBridgeSection(at);
+   expect(cuttingWallHeight(at)).toBeLessThan(CUTTING.bridgeBottom);
+   for(const side of [-1,1]){
+    const wall=cuttingWallSection(id,at,side),crest=point(at,wall[1][0]).y+wall[1][1];
+    const [o,h]=section[side===1?6:9],toe=point(at,o).y+h;
+    expect(Math.abs(o)).toBeGreaterThan(Math.abs(wall[1][0]));
+    expect(Math.abs(o)).toBeLessThan(Math.abs(wall[2][0])-.2);
+    expect(crest-toe).toBeGreaterThan(.28);
+    expect(crest-toe).toBeLessThan(.36);
+    expect(toe).toBeLessThan(cuttingGroundY(at,side));
+   }
+   expect(section[7][1]).toBe(CUTTING.bridgeBottom);
+   expect(section[8][1]).toBe(CUTTING.bridgeBottom);
   }
  }
- expect(cuttingWallHeight(3*CHUNK)).toBeCloseTo(.95);
- expect(cuttingWallEnd(4)).toBe(5*CHUNK-.75);
+ expect(cuttingWallHeight(3*CHUNK)).toBeCloseTo(1.05);
+ for(let s=3*CHUNK+1;s<3*CHUNK+48;s++)expect(cuttingWallHeight(s)).toBeGreaterThanOrEqual(cuttingWallHeight(s-1));
+ for(let s=3*CHUNK+48;s<=5*CHUNK-24;s++)expect(cuttingWallHeight(s)).toBeCloseTo(CUTTING.wallHeight);
+});
+it('embeds retaining walls in the modern portal ring and aligns the taper with the tunnel curb',()=>{
+ const inner=tunnelSection(),outer=tunnelSection(1.15);
+ const radiusAt=(sec:[number,number][],h:number)=>{for(let i=1;i<sec.length/2;i++){const [x0,y0]=sec[i-1],[x1,y1]=sec[i];if(h>=y0&&h<=y1)return Math.abs(x0+(x1-x0)*(h-y0)/(y1-y0));}throw new Error('height outside portal');};
+ for(const id of [-8,4,16]){
+  const b=(id+1)*CHUNK,end=cuttingWallEnd(id);
+  expect(end).toBeCloseTo(b-CUTTING.portalDepth+CUTTING.portalEmbed);
+  expect(cuttingWallEnd(id,false)).toBe(b);
+  for(const side of [-1,1]){
+   const wall=cuttingWallSection(id,end,side);
+   for(const [o,h] of wall.slice(1,3)){
+    expect(Math.abs(o)).toBeGreaterThan(radiusAt(inner,h));
+    expect(Math.abs(o)).toBeLessThan(radiusAt(outer,h));
+   }
+   const barrier=cuttingBarrierSection(id,b,side);
+   expect(barrier[0][0]).toBeCloseTo(side*CUTTING.portalShoulderInner);
+   expect(barrier[0][1]).toBe(0);
+   expect(barrier[3][0]).toBeCloseTo(side*CUTTING.portalShoulderInner);
+   expect(barrier[3][1]).toBeCloseTo(.48);
+   expect(barrier[6][0]).toBeCloseTo(side*CUTTING.portalInner);
+   expect(barrier[6][1]).toBeCloseTo(.48);
+   expect(cuttingBarrierSection(id,b,side,false)[3][1]).toBeCloseTo(1.05);
+   expect(cuttingBarrierSection(id-1,id*CHUNK,side)).toEqual(cuttingBarrierSection(id,id*CHUNK,side));
+  }
+ }
 });
 it('uses the same visible lamp anchor as real lighting and avoids bridges',()=>{
  for(const id of [-9,3,4])for(const s of cuttingLampStations(id))for(const side of [-1,1]){
@@ -45,16 +83,37 @@ it('keeps valid front-facing geometry and a small triangle budget on curved chun
  for(const id of [-9,-8,3,4,15,16]){
   const parts=[cuttingWalls(id),cuttingBridges(id),cuttingTerraces(id)];
   for(const g of parts)check(g);
+  const barrier=cuttingBarriers(id);check(barrier);expect(barrier.index!.count/3).toBe(2240);barrier.dispose();
   expect(parts.reduce((sum,g)=>sum+g.index!.count/3,0)).toBeLessThan(2200);
   parts.forEach(g=>g.dispose());
  }
 });
 it('retaining wall and terrace share exact seam vertices and normals at the inner chunk boundary',()=>{
  for(const id of [-9,3,15]){
-  for(const make of [cuttingWalls,cuttingTerraces]){
+  for(const make of [cuttingWalls,cuttingTerraces,cuttingBarriers]){
    const a=make(id),b=make(id+1),s=(id+1)*CHUNK;
    const seam=(g:T.BufferGeometry)=>{const p=g.getAttribute('position'),n=g.getAttribute('normal'),out=new Set<string>();for(let i=0;i<p.count;i++)if(Math.abs(project(p.getX(i),p.getZ(i)).s-s)<.002){out.add([p.getX(i),p.getY(i),p.getZ(i),n.getX(i),n.getY(i),n.getZ(i)].join(','));}return [...out].sort();};
    expect(seam(a).length).toBeGreaterThan(0);expect(seam(a)).toEqual(seam(b));a.dispose();b.dispose();
   }
  }
+});
+
+it('bridge meshes have closed shells and actual downward-facing soffits over every lane',()=>{
+ const mat=new T.MeshBasicMaterial();
+ for(const id of [-9,-8,3,4,15,16]){
+  const g=cuttingBridges(id),mesh=new T.Mesh(g,mat),edges=new Map<string,number>(),idx=g.index!;
+  const key=(i:number)=>vertex(g,i).toArray().map(x=>Math.round(x*10000)).join(',');
+  for(let i=0;i<idx.count;i+=3)for(const [j,k] of [[0,1],[1,2],[2,0]]){
+   const edge=[key(idx.getX(i+j)),key(idx.getX(i+k))].sort().join('|');
+   edges.set(edge,(edges.get(edge)??0)+1);
+  }
+  expect([...edges.values()].every(n=>n===2)).toBe(true);
+  for(const s of cuttingBridgeStations(id))for(const o of [-HALF_WIDTH,0,HALF_WIDTH]){
+   const p=point(s,o),ray=new T.Raycaster(new T.Vector3(p.x,p.y+1,p.z),new T.Vector3(0,1,0));
+   const hit=ray.intersectObject(mesh)[0];
+   expect(hit).toBeDefined();expect(hit.point.y-p.y).toBeCloseTo(CUTTING.bridgeBottom,2);
+  }
+  g.dispose();
+ }
+ mat.dispose();
 });

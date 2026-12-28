@@ -109,10 +109,10 @@ export class ExpresswayDetail{
  const piers:Item[]=[];const deck:Item[]=[],columns:Item[]=[],girders:Item[]=[],crossheads:Item[]=[],bearings:Item[]=[],bearingPlates:Item[]=[],utilities:Item[]=[],splicePlates:Item[]=[],drainBrackets:Item[]=[],trayBrackets:Item[]=[],jointSeals:Item[]=[],greenLights:Item[]=[],lampBodies:Item[]=[],lampTrims:Item[]=[],fascia:Item[]=[],parapets:Item[]=[],parapetCaps:Item[]=[],diaphragms:Item[]=[],footings:Item[]=[];
  const deckMat=this.viaductMaterial('deckConcrete',this.underConcrete),girderMat=this.viaductMaterial('girderSteel',this.steel),pipeMat=this.viaductMaterial('drainPipe',this.steel),trayMat=this.viaductMaterial('cableTray',this.steel),hardwareMat=this.viaductMaterial('mountingHardware',this.steel),spliceMat=this.viaductMaterial('splicePlate',this.steel),jointMat=this.viaductMaterial('rubberJoint',this.expansionJoint),housingMat=this.viaductMaterial('fixtureHousing',this.lampHousing),pierMat=this.viaductMaterial('pierConcrete',this.underConcrete);
  if(!inside&&cuttingChunk(id)){
-  const walls=cuttingWalls(id),bridges=cuttingBridges(id),merged=mergeGeometries([walls,bridges]);
+  const walls=cuttingWalls(id,tunnelV2),bridges=cuttingBridges(id),merged=mergeGeometries([walls,bridges]);
   if(merged){walls.dispose();bridges.dispose();g.add(new T.Mesh(merged,this.cuttingConcrete));}
   else g.add(new T.Mesh(walls,this.cuttingConcrete),new T.Mesh(bridges,this.cuttingConcrete));
-  g.add(new T.Mesh(cuttingTerraces(id),this.cuttingGround));
+  g.add(new T.Mesh(cuttingTerraces(id,tunnelV2),this.cuttingGround));
   // One metal batch and one emitter batch; no extra point lights or halos.
   for(const s of cuttingLampStations(id))for(const side of [-1,1]){
    const lamp=cuttingLampAnchor(s,side),post=side*CUTTING.lampPost,head=lamp.height;
