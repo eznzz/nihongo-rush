@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
-import {PARKING,parkingOuter,parkingFixtures,parkingEnabled} from './ParkingProfile';
+import {PARKING,parkingOuter,parkingFixtures,parkingEnabled,parkingBoundary} from './ParkingProfile';
 import {roadTextureCap} from '../rendering/TextureLimit';
 
 type Edge=(s:number)=>number;
@@ -35,22 +35,27 @@ export class ParkingArea{
   add(a,b,s=>parkingOuter(s)-1.5,parkingOuter,.16,.16,concrete);
   for(const o of [0,-1.5])add(a,b,s=>parkingOuter(s)+o,s=>parkingOuter(s)+o,0,.16,concrete);
   add(Math.max(a,PARKING.start+15),Math.min(b,PARKING.end-15),s=>parkingOuter(s)+.20,s=>parkingOuter(s)+.35,.021,.021,this.paint);
+  // Match the existing Wangan concrete barrier cross-section along the outer perimeter.
+  const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
+  for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];add(a,b,s=>parkingBoundary(s)-x,s=>parkingBoundary(s)-u,y,v,concrete);}
+  add(a,b,s=>parkingBoundary(s)-.34,s=>parkingBoundary(s)-.34,1.05,4.5,panel);
   const c=Math.max(a,PARKING.split),d=Math.min(b,PARKING.join);
   if(d>c){
    // Continuous median apron and acoustic screen; no gaps across chunk seams.
    add(c,d,inner,main,.04,.04,concrete);
    const screen=flat(-HALF_WIDTH-.34);
    add(c,d,screen,screen,1.05,4.5,panel);
-   add(c,d,s=>parkingOuter(s)-1.5,s=>parkingOuter(s)-1.5,.16,4.5,panel);
-   add(c,d,inner,inner,.04,4.5,panel);
+   add(c,d,parkingBoundary,s=>parkingOuter(s)-1.5,.16,.16,concrete);
+   for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];add(c,d,s=>inner(s)+u,s=>inner(s)+x,v,y,concrete);}
+   add(c,d,s=>inner(s)+.34,s=>inner(s)+.34,1.05,4.5,panel);
    add(c,d,flat(-HALF_WIDTH-.43),flat(-HALF_WIDTH-.25),4.5,4.5,steel);
    const bayEdge=-HALF_WIDTH-PARKING.gap-PARKING.lane;
-   const pitch=PARKING.bayWidth/Math.sin(Math.PI/3),run=PARKING.bayDepth/Math.tan(Math.PI/3);
+   const pitch=PARKING.bayWidth/Math.sin((PARKING.bayAngle*Math.PI/180)),run=PARKING.bayDepth/Math.tan((PARKING.bayAngle*Math.PI/180));
    for(let i=0;i<=PARKING.bays;i++){
     const s=PARKING.bayStart+i*pitch;
     const lo=Math.max(c,s),hi=Math.min(d,s+run);
-    const edge=(at:number)=>bayEdge-(at-s)*Math.tan(Math.PI/3);
-    add(lo,hi,at=>edge(at)-.075/Math.cos(Math.PI/3),at=>edge(at)+.075/Math.cos(Math.PI/3),.023,.023,this.paint);
+    const edge=(at:number)=>bayEdge-(at-s)*Math.tan((PARKING.bayAngle*Math.PI/180));
+    add(lo,hi,at=>edge(at)-.075/Math.cos((PARKING.bayAngle*Math.PI/180)),at=>edge(at)+.075/Math.cos((PARKING.bayAngle*Math.PI/180)),.023,.023,this.paint);
    }
    add(Math.max(c,PARKING.bayStart+run),Math.min(d,PARKING.bayStart+PARKING.bays*pitch+run),flat(bayEdge-PARKING.bayDepth+.10),flat(bayEdge-PARKING.bayDepth+.25),.023,.023,this.paint);
   }
@@ -60,9 +65,13 @@ export class ParkingArea{
   }
   const instances=(mat:T.Material,list:typeof items)=>{if(!list.length)return;const mesh=new T.InstancedMesh(box,mat,list.length),q=new T.Object3D();list.forEach((v,i)=>{const p=point(v.s,v.o),next=point(v.s+1,v.o);q.position.set(p.x,p.y+v.y,p.z);q.rotation.y=Math.atan2(p.x-next.x,p.z-next.z);q.scale.set(v.x,v.h,v.z);q.updateMatrix();mesh.setMatrixAt(i,q.matrix);});mesh.computeBoundingSphere();g.add(mesh);};
   const props:typeof items=[],yellow:typeof items=[],machines:typeof items=[];
-  for(let s=Math.ceil(c/4)*4;s<d;s+=4)for(const o of [-HALF_WIDTH-.34,-HALF_WIDTH-PARKING.gap,parkingOuter(s)-1.5])props.push({s,o,y:2.25,x:.16,h:4.5,z:.16});
-  for(const s of [PARKING.split+1,PARKING.join-1])if(s>=a&&s<b){const o=-HALF_WIDTH-PARKING.gap/2;yellow.push({s,o,y:.55,x:1.9,h:1.1,z:1.8});}
-  const vs=1645;if(vs>=a&&vs<b){const o=parkingOuter(vs)-.85;machines.push({s:vs,o,y:1.1,x:.65,h:1.88,z:1.1});}
+  for(let s=Math.ceil(c/4)*4;s<d;s+=4)for(const o of [-HALF_WIDTH-.34,-HALF_WIDTH-PARKING.gap,parkingBoundary(s)-.34])props.push({s,o,y:2.25,x:.16,h:4.5,z:.16});
+  for(const [tip,dir] of [[PARKING.split,-1],[PARKING.join,1]]){
+   const o=-HALF_WIDTH-PARKING.gap/2;
+   for(let j=0;j<5;j++){const s=tip+dir*(j+.5)*.8;if(s>=a&&s<b){const v={s,o,y:.45,x:2.1-j*.22,h:.9,z:.76};(j%2?props:yellow).push(v);}}
+   for(let j=0;j<8;j++){const s=tip+dir*(5+j*1.6);const lo=Math.max(a,s-.12),hi=Math.min(b,s+.12);const w=Math.max(.15,1.05-j*.12);add(lo,hi,flat(o-w),flat(o+w),.026,.026,this.paint);}
+  }
+  const vs=1645;if(vs>=a&&vs<b){const o=parkingOuter(vs)-2.7;machines.push({s:vs,o,y:1.1,x:.65,h:1.88,z:1.1});}
   instances(this.machine,machines);instances(this.hazard,yellow);instances(steel,props);
   instances(steel,items);instances(this.emitter,fixtures.map(f=>({s:f.s,o:f.o,y:f.y,x:.42,h:.12,z:.65})));
   if(id===Math.floor(PARKING.start/CHUNK)){
