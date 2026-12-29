@@ -66,7 +66,8 @@ export class ExpresswayTraffic{
  private mass(c:Slot){return masses[c.entry?.id??'']??1500;}
  private contactState(c:Slot):ContactState{const p=trafficPose(c.s,c.lane,c.o,c.o+trafficHeadingOffset(c.speed,c.lateralVelocity??0)),loc=project(p.x,p.z);return {x:p.x,z:p.z,yaw:p.yaw+(c.impactYaw??0),vx:loc.nz*c.speed+loc.nx*(c.lateralVelocity??0),vz:-loc.nx*c.speed+loc.nz*(c.lateralVelocity??0),yawRate:c.impactRate??0};}
  private applyContact(c:Slot,q:ContactState,width:number,impact:number){const next=project(q.x,q.z);c.s=next.s;c.o=Math.max(-HALF_WIDTH+width/2,Math.min(HALF_WIDTH-width/2,next.o));c.speed=Math.max(0,q.vx*next.nz-q.vz*next.nx);c.lateralVelocity=q.vx*next.nx+q.vz*next.nz;c.impactRate=q.yawRate;if(impact>.1){c.contactTime=.8;c.cooldown=1.5;}}
- collide(q:ContactState,length:number,mass=1500,width=1.9){let hit=0;const player=project(q.x,q.z);for(const c of this.slots){if(!c.model||!c.entry||Math.abs(c.s-player.s)>12||Math.abs(c.o-player.o)>5)continue;const b=this.bounds.get(c.entry.id);if(!b)continue;const npc=this.contactState(c),x=npc.x,z=npc.z;const impact=resolveTrafficContact(q,length,width,npc,b.length,b.width,c.speed,npc,mass,this.mass(c));if(impact>0||npc.x!==x||npc.z!==z)this.applyContact(c,npc,b.width,impact);hit=Math.max(hit,impact);}return hit;}
+ collide(q:ContactState,length:number,mass=1500,width=1.9){let hit=0;const player=project(q.x,q.z);for(const c of this.slots){if(!c.model||!c.entry||Math.abs(c.s-player.s)>12||Math.abs(c.o-player.o)>5)continue;const b=this.bounds.get(c.entry.id);if(!b)continue;const npc=this.contactState(c),x=npc.x,z=npc.z;const impact=resolveTrafficContact(q,length,width,npc,b.length,b.width,c.speed,npc,mass,this.mass(c));if(impact>0||npc.x!==x||npc.z!==z)this.applyContact(c,npc,b.width,impact);hit=Math.max(hit,impact);}
+ for(const model of this.parked.values()){if(!model.parent)continue;const p=model.position;if(Math.abs(q.x-p.x)>12||Math.abs(q.z-p.z)>12)continue;const b=model.userData.parkingBounds as {width:number;length:number};if(!b)continue;hit=Math.max(hit,resolveTrafficContact(q,length,width,{x:p.x,z:p.z,yaw:model.rotation.y},b.length,b.width,0,undefined,mass));}return hit;}
  private collideFleet(){for(let i=0;i<this.slots.length;i++){const a=this.slots[i];if(!a.model||!a.entry)continue;const da=this.bounds.get(a.entry.id)??fallbackBounds;for(let j=i+1;j<this.slots.length;j++){const b=this.slots[j];if(!b.model||!b.entry||Math.abs(a.s-b.s)>12||Math.abs(a.o-b.o)>4)continue;const db=this.bounds.get(b.entry.id)??fallbackBounds,qa=this.contactState(a),qb=this.contactState(b),x=qa.x,z=qa.z;const hit=resolveTrafficContact(qa,da.length,da.width,qb,db.length,db.width,b.speed,qb,this.mass(a),this.mass(b));if(hit>0||qa.x!==x||qa.z!==z){this.applyContact(a,qa,da.width,hit);this.applyContact(b,qb,db.width,hit);}}}}
 
  private updateLights(){
@@ -81,16 +82,16 @@ export class ExpresswayTraffic{
    this.bossTemplate=root;
   }catch(e){console.warn('PA boss asset unavailable',e);}
  }
- private parked=new Map<number,T.Group>();private parkedSite?:number;
+ private parked=new Map<number,T.Group>();private parkedSite?:number;private parkedPlan:ReturnType<typeof parkingVehicleSlots>=[];
  private updateParked(s:number){
   const offset=parkingSiteForRange(s-250,s+250);
   if(!parkingEnabled()||offset===undefined){for(const model of this.parked.values())model.removeFromParent();return;}
-  if(this.parkedSite!==offset){for(const model of this.parked.values())model.removeFromParent();this.parked.clear();this.parkedSite=offset;}
-  for(const slot of parkingVehicleSlots(offset)){
+  if(this.parkedSite!==offset){for(const model of this.parked.values())model.removeFromParent();this.parked.clear();this.parkedSite=offset;this.parkedPlan=parkingVehicleSlots(offset);}
+  for(const slot of this.parkedPlan){
    let model=this.parked.get(slot.seed);
    if(!model){const fleet=trafficFleet.filter(e=>slot.kind==='truck'?e.id==='npr':e.id!=='npr'),entry=fleet[slot.seed%fleet.length];
     const base=slot.kind==='boss'?this.bossTemplate:this.templates.get(entry.id+':0');if(!base)continue;
-    model=cloneSkeleton(base) as T.Group;const p=trafficPose(slot.s,0,slot.o);model.position.set(p.x,p.y,p.z);model.rotation.y=p.yaw+slot.angle;model.name='parked-'+slot.kind;if(slot.kind==='boss')model.userData.parkingEvent={id:'pa-boss-'+slot.seed,kind:'boss',station:slot.s,carId:'r34'};model.updateMatrixWorld(true);this.parked.set(slot.seed,model);
+    model=cloneSkeleton(base) as T.Group;const p=trafficPose(slot.s,0,slot.o);model.position.set(p.x,p.y,p.z);model.rotation.y=p.yaw+slot.angle;model.name='parked-'+slot.kind;const size=new T.Box3().setFromObject(base).getSize(new T.Vector3());model.userData.parkingBounds={width:size.x,length:slot.kind==='boss'?4.6:entry.length};if(slot.kind==='boss')model.userData.parkingEvent={id:'pa-boss-'+slot.seed,kind:'boss',station:slot.s,carId:'r34'};model.updateMatrixWorld(true);this.parked.set(slot.seed,model);
    }
    if(!model.parent)this.root.add(model);
   }
