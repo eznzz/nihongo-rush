@@ -2,6 +2,7 @@ import * as T from 'three';
 import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
 import {PARKING,parkingOuter,parkingFixtures,parkingEnabled,parkingBoundary,parkingSidewalkWidth,parkingTruckExtra} from './ParkingProfile';
 import {MAIN_SECTION,MARK_WIDTH} from './RoadCrossSection';
+import {ParkingAtlas} from './ParkingAtlas';
 import {roadTextureCap} from '../rendering/TextureLimit';
 
 type Edge=(s:number)=>number;
@@ -27,13 +28,20 @@ export class ParkingArea{
  private wood=new T.MeshStandardMaterial({color:0x846b50,roughness:.9});
  private glass=new T.MeshBasicMaterial({color:0xd9e4dc,toneMapped:false});
  private emitter=new T.MeshBasicMaterial({color:0xffe6bb,toneMapped:false});
+ private atlas?:ParkingAtlas;
+ private paving=new T.MeshStandardMaterial({color:0x999999,roughness:.95});
+ private wcWall=new T.MeshStandardMaterial({color:0x999999,roughness:.95});
+ private wcDoor=new T.MeshStandardMaterial({color:0x30383b,roughness:.85});
+ private large?:T.Material;
+ private arrow?:T.Material;
  constructor(private quality:string|null){}
+ private prepareAtlas(){if(this.atlas)return;const atlas=this.atlas=new ParkingAtlas(this.quality);atlas.surface(this.paving,'paving',true);atlas.surface(this.wcWall,'wcWall');atlas.surface(this.wcDoor,'wcDoor');atlas.surface(this.wood,'wood');atlas.surface(this.hazard,'cushion',true);atlas.surface(this.machine,'vendingSide');atlas.surface(this.blue,'vendingSide');this.large=atlas.decal('large');this.arrow=atlas.decal('straight');}
  private preparePaint(){if(this.paintTexture)return;const n=roadTextureCap(128,this.quality),canvas=document.createElement('canvas');canvas.width=canvas.height=n;const ctx=canvas.getContext('2d')!,im=ctx.createImageData(n,n);let seed=731;for(let i=0;i<im.data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=218+(seed>>>24)%38;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}ctx.putImageData(im,0,0);const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.userData.textureCategory='environment';this.paintTexture=map;this.paint.map=map;this.paint.needsUpdate=true;}
  add(g:T.Group,id:number,asphalt:T.MeshStandardMaterial,concrete:T.Material,steel:T.Material,box:T.BoxGeometry,panel:T.Material){
   if(!parkingEnabled())return;
   const a=Math.max(id*CHUNK,PARKING.start),b=Math.min((id+1)*CHUNK,PARKING.end);
   if(b<=a)return;
-  this.preparePaint();
+  this.preparePaint();this.prepareAtlas();
   if(!this.asphalt){this.asphalt=asphalt.clone();this.asphalt.vertexColors=false;this.asphalt.emissiveMap=null;this.asphalt.emissive.set(0x000000);this.asphalt.emissiveIntensity=0;}
   if(!this.barrierMaterial){this.barrierMaterial=concrete.clone();this.barrierMaterial.side=T.DoubleSide;}
   const barrier=this.barrierMaterial;
@@ -53,7 +61,7 @@ export class ParkingArea{
   // Shared station/height basis: widened asphalt is contiguous with the main carriageway.
   add(a,b,parkingOuter,main,0,0,this.asphalt);
   add(a,b,parkingOuter,parkingOuter,-1.2,0,concrete);
-  add(Math.max(a,PARKING.split),Math.min(b,PARKING.join),s=>parkingOuter(s)-parkingSidewalkWidth(s),parkingOuter,.16,.16,concrete);
+  add(Math.max(a,PARKING.split),Math.min(b,PARKING.join),s=>parkingOuter(s)-parkingSidewalkWidth(s),parkingOuter,.16,.16,this.paving);
   for(const edge of [parkingOuter,(s:number)=>parkingOuter(s)-parkingSidewalkWidth(s)])add(Math.max(a,PARKING.split),Math.min(b,PARKING.join),edge,edge,0,.16,concrete);
   // Match the main edge exactly at the site limits; continuous metric width.
   const edge=(s:number)=>{const t=Math.max(0,Math.min(1,(s-PARKING.start)/30,(PARKING.end-s)/30));const k=t*t*(3-2*t);return -MAIN_SECTION.edge+(parkingOuter(s)+.275+MAIN_SECTION.edge)*k;};
@@ -68,7 +76,7 @@ export class ParkingArea{
    add(c,d,inner,main,.04,.04,concrete);
    const screen=flat(-HALF_WIDTH-PARKING.gap/2);
    acoustic(c,d,screen);
-   add(c,d,parkingBoundary,s=>parkingOuter(s)-parkingSidewalkWidth(s),.16,.16,concrete);
+   add(c,d,parkingBoundary,s=>parkingOuter(s)-parkingSidewalkWidth(s),.16,.16,this.paving);
    for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];add(c,d,s=>inner(s)+u,s=>inner(s)+x,v,y,barrier);}
 
    add(c,d,s=>screen(s)-.09,s=>screen(s)+.09,4.5,4.5,steel);
@@ -80,8 +88,11 @@ export class ParkingArea{
    const truckEdge=right-PARKING.truckWidth;
    const safety=(s:number)=>right-parkingTruckExtra(s);
    mark(PARKING.split+4,PARKING.join-4,s=>safety(s),s=>safety(s)+.12);
+   const decal=(s:number,o:number,w:number,len:number,mat:T.Material)=>{const lo=Math.max(c,s),hi=Math.min(d,s+len);if(hi<=lo)return;const geo=ribbon(lo,hi,flat(o-w/2),flat(o+w/2),.034,.034);const uv=geo.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(lo+(hi-lo)*Math.floor(i/2)/(uv.count/2-1)-s)/len);g.add(new T.Mesh(geo,mat));};
+   for(const s of [1480,1580,1620])decal(s,right-PARKING.truckWidth-PARKING.truckBuffer-PARKING.lane/2,1.1,2.7,this.arrow!);
    for(let j=0;j<PARKING.truckBays;j++){
     const start=PARKING.truckStart+j*PARKING.truckPitch,end=start+PARKING.truckLength;
+    decal(start+4,(right+truckEdge)/2,1.3,2.5,this.large!);
     mark(start,end,flat(right-.12),flat(right));
     for(const s of [start,end])mark(s,s+.12,flat(truckEdge),flat(right));
     // Dashed access edge: no physical obstruction or parked truck spawn.
@@ -139,7 +150,7 @@ export class ParkingArea{
   }
   // Rest area: all objects stay behind the 1.5 m clear sidewalk.
   // Stable full-width bay section; each component belongs to its station chunk.
-  const blue:typeof items=[],dark:typeof items=[],wood:typeof items=[],glass:typeof items=[],lights:typeof items=[],walls:typeof items=[];
+  const blue:typeof items=[],dark:typeof items=[],wood:typeof items=[],glass:typeof items=[],lights:typeof items=[],walls:typeof items=[],doors:typeof items=[];
   const place=(list:typeof items,s:number,depth:number,y:number,x:number,h:number,z:number)=>{
    if(s>=a&&s<b)list.push({s,o:parkingOuter(s)-1.5-depth,y:y+.16,x,h,z});
   };
@@ -170,13 +181,13 @@ export class ParkingArea{
   place(walls,wc,3.25,1.35,2.7,2.7,5.4);
   place(props,wc,3.25,2.77,2.95,.14,5.65);
   for(const ds of [-1.35,1.35]){
-   place(dark,wc+ds,1.88,1.05,.035,2.1,1.05);
+   place(doors,wc+ds,1.88,1.05,.035,2.1,1.05);
    place(glass,wc+ds,1.85,2.29,.025,.20,.42);
   }
   // Bollards protect the furniture without narrowing the sidewalk.
   for(let s=1535;s<=1555;s+=2.5)place(props,s,.28,.48,.10,.96,.10);
   instances(this.blue,blue);instances(this.dark,dark);instances(this.wood,wood);
-  instances(this.glass,glass);instances(this.emitter,lights);instances(concrete,walls);
+  instances(this.glass,glass);instances(this.emitter,lights);instances(this.wcWall,walls);instances(this.wcDoor,doors);
   instances(this.machine,machines);instances(this.hazard,yellow);instances(steel,props);
   const fallback=new T.Group();fallback.name='legacy-parking-lights';
   const before=g.children.length;
@@ -193,5 +204,5 @@ export class ParkingArea{
    instances(steel,[{s,o,y:1.23,x:.10,h:2.46,z:.10}]);
   }
  }
- dispose(){this.barrierMaterial?.dispose();this.asphalt?.dispose();this.paintTexture?.dispose();this.paint.dispose();this.screen.dispose();this.hazard.dispose();this.machine.dispose();this.blue.dispose();this.dark.dispose();this.wood.dispose();this.glass.dispose();this.emitter.dispose();}
+ dispose(){this.atlas?.dispose();this.paving.dispose();this.wcWall.dispose();this.wcDoor.dispose();this.barrierMaterial?.dispose();this.asphalt?.dispose();this.paintTexture?.dispose();this.paint.dispose();this.screen.dispose();this.hazard.dispose();this.machine.dispose();this.blue.dispose();this.dark.dispose();this.wood.dispose();this.glass.dispose();this.emitter.dispose();}
 }

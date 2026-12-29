@@ -56,3 +56,6 @@ Approved road geometry retained. Main-road opening dashes clipped to exact entra
 
 ### PA V2.8 — marking integration / texture preparation
 Approved V2.7.1 physical geometry retained. Outer edge paint joins the main road at the exact MAIN_SECTION.edge and MARK_WIDTH, with a smooth 30 m transition. Opening dashes use a global station grid; gore hatching reverses at the exit. Texture master planned for paint, crash cushion, vending machines, shelter, bench and WC signage; existing asphalt and acoustic panels reused. References: https://www.shutoko.co.jp/activities/maintenance-operation-renewal/traffic-safety/Installation/ and https://www.shutoko.co.jp/activities/maintenance-operation-renewal/traffic/countermeasure/confluence/ . Visual acceptance pending.
+
+### PA V2.9 — atlas integration phase 1
+Loads active profile parking atlas maps with manifest dimension checks and fallback materials. Applies paving, WC, wood, cushion and vending sides; adds large-vehicle and straight-arrow decals. Existing procedural lines, sign and vending front geometry retained pending face-specific UV acceptance. Physical layout unchanged. Visual and CI acceptance pending.
