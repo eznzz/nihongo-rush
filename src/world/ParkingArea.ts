@@ -43,6 +43,7 @@ export class ParkingArea{
  private large?:T.Material;
  private arrow?:T.Material;
  constructor(private quality:string|null){}
+ async preload(){this.preparePaint();this.prepareAtlas();await this.atlas!.preload();}
  private prepareAtlas(){
   if(this.atlas)return;const atlas=this.atlas=new ParkingAtlas(this.quality);
   for(const [mat,key] of [[this.paving,'paving'],[this.wcWall,'wcWall'],[this.wood,'wood'],[this.roofMat,'roof']] as const)atlas.surface(mat,'surfaces',key);

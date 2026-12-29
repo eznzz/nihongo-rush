@@ -31,6 +31,7 @@ export class ParkingAtlas{
  return Object.fromEntries(entries) as Record<Family,Loaded>;
  });this.ready.catch(e=>{if(!this.stopped)console.warn('PA atlas fallback',e);});
  }
+ async preload(){await this.ready.catch(()=>undefined);}
  surface(mat:T.MeshStandardMaterial,family:'surfaces'|'objects',region:string,emissive=false){
  this.ready.then(all=>{if(this.stopped)return;const {sheet,maps}=all[family],r=sheet.regions[region];if(!r)throw Error('PA missing region '+region);
  mat.map=maps.basecolor!;mat.normalMap=maps.normal!;mat.aoMap=mat.roughnessMap=mat.metalnessMap=maps.orm!;
