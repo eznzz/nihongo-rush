@@ -82,6 +82,20 @@ function cuttingSignGeometry(id:number,modern:boolean){
   const u0=2/256,u1=254/256,v0=1-(k*64+62)/256,v1=1-(k*64+2)/256;
   if(side<0)uv.push(u0,v0,u1,v0,u1,v1,u0,v1);else uv.push(u1,v0,u0,v0,u0,v1,u1,v1);
   indices.push(base,base+1,base+2,base,base+2,base+3);
+  // Fixed projecting sign facing approaching traffic (increasing station).
+  const at=s+5,h0=2.15,h1=2.35;
+  if(at<b-2&&cuttingWallHeight(at)>h1+.25){
+   const o=cuttingWallOffsets(id,at,modern),j=positions.length/3;
+   for(const [edge,h] of [[0,h0],[1,h0],[1,h1],[0,h1]]){
+    const wall=o.inner+(o.topInner-o.inner)*(h+.18)/(cuttingWallHeight(at)+.18);
+    const p=point(at,side*(wall-.025-edge*.48));
+    positions.push(p.x,p.y+h,p.z);
+   }
+   const p0=point(at,side*o.inner),p1=point(at,side*(o.inner-.48)),before=point(at-1);
+   const cross=(p1.x-p0.x)*(before.z-p0.z)-(p1.z-p0.z)*(before.x-p0.x);
+   if(cross>0){uv.push(u0,v0,u1,v0,u1,v1,u0,v1);indices.push(j,j+1,j+2,j,j+2,j+3);}
+   else{uv.push(u1,v0,u0,v0,u0,v1,u1,v1);indices.push(j,j+2,j+1,j,j+3,j+2);}
+  }
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();return g;
 }
