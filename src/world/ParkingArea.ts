@@ -26,7 +26,7 @@ export class ParkingArea{
   const a=Math.max(id*CHUNK,PARKING.start),b=Math.min((id+1)*CHUNK,PARKING.end);
   if(b<=a)return;
   if(!this.asphalt){this.asphalt=asphalt.clone();this.asphalt.vertexColors=false;this.asphalt.emissiveMap=null;this.asphalt.emissive.set(0x000000);this.asphalt.emissiveIntensity=0;}
-  const flat=(x:number)=>()=>x;
+  const flat=(x:number):Edge=>()=>x;
   const add=(start:number,end:number,l:Edge,r:Edge,y0:number,y1:number,mat:T.Material,step=.5)=>{if(end>start)g.add(new T.Mesh(ribbon(start,end,l,r,y0,y1,step),mat));};
   const main=flat(-HALF_WIDTH),inner=flat(-HALF_WIDTH-PARKING.gap);
   // Shared station/height basis: widened asphalt is contiguous with the main carriageway.
