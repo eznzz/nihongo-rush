@@ -118,7 +118,7 @@ function wanganPavementGeometry(id:number){
   const rows=Math.ceil((hi-lo)/.5),base=positions.length/3;
   const u0=(k%4*64+3)/256,u1=(k%4*64+61)/256,v0=1-(Math.floor(k/4)*96+93)/256,v1=1-(Math.floor(k/4)*96+3)/256;
   for(let j=0;j<=rows;j++)for(let i=0;i<2;i++){
-   const at=lo+(hi-lo)*j/rows,p=point(at,o+(i-.5)*w);positions.push(p.x,p.y+.032,p.z);
+   const at=lo+(hi-lo)*j/rows,p=point(at,o+(i-.5)*w);positions.push(p.x,p.y+.008,p.z);
    uv.push(k===8?.125:i?u1:u0,k===8?.125:v0+(v1-v0)*(at-s)/len);
   }
   for(let j=0;j<rows;j++){const q=base+j*2;indices.push(q,q+1,q+2,q+1,q+3,q+2);}
@@ -274,7 +274,7 @@ export class ExpresswayDetail{
  for(let s=a+24;s<a+CHUNK-8;s+=80)for(const o of [-3.25,0,3.25]){
   const base=arrowPositions.length/3;
   for(const [x,z] of [[-.12,-1.7],[.12,-1.7],[.12,.45],[.55,.45],[0,1.7],[-.55,.45],[-.12,.45]]){
-   const p=point(s+z,o+x);arrowPositions.push(p.x,p.y+.035,p.z);arrowUV.push((x+.55)/1.1,(z+1.7)/3.4);
+   const p=point(s+z,o+x);arrowPositions.push(p.x,p.y+.008,p.z);arrowUV.push((x+.55)/1.1,(z+1.7)/3.4);
   }
   for(const i of [0,1,2,0,2,6,3,4,5])arrowIndices.push(base+i);
  }
