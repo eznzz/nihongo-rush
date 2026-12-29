@@ -41,7 +41,6 @@ export class ParkingArea{
  private objectMat(key:string){return this.extras.get(key)!;}
  private signs=new Map<string,T.Material>();
  private large?:T.Material;
- private arrow?:T.Material;
  constructor(private quality:string|null){}
  async preload(){this.preparePaint();this.prepareAtlas();await this.atlas!.preload();}
  private prepareAtlas(){
@@ -52,9 +51,9 @@ export class ParkingArea{
    const mat=new T.MeshStandardMaterial({color:0x858787,roughness:.75,side:T.DoubleSide});
    this.extras.set(key,mat);atlas.surface(mat,key==='tactile'||key==='concreteCurb'?'surfaces':'objects',key);
   }
-  for(const key of ['parkingSign','facilities','wcIcons','wcAccessible'])this.signs.set(key,atlas.decal(key,true));
+  for(const key of ['facilities','wcIcons','wcAccessible'])this.signs.set(key,atlas.decal(key,true));
   for(const key of ['paEntry','paExit','mergeLeft','mergeRight'])this.signs.set(key,atlas.decal(key));
-  this.large=atlas.decal('large');this.arrow=atlas.decal('straight');
+  this.large=atlas.decal('large');
  }
  private preparePaint(){if(this.paintTexture)return;const n=roadTextureCap(128,this.quality),canvas=document.createElement('canvas');canvas.width=canvas.height=n;const ctx=canvas.getContext('2d')!,im=ctx.createImageData(n,n);let seed=731;for(let i=0;i<im.data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=218+(seed>>>24)%38;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}ctx.putImageData(im,0,0);const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.userData.textureCategory='environment';this.paintTexture=map;this.paint.map=map;this.paint.needsUpdate=true;}
  add(g:T.Group,id:number,asphalt:T.MeshStandardMaterial,concrete:T.Material,steel:T.Material,box:T.BoxGeometry,panel:T.Material,modernScreen=true,screenEnabled=true){
@@ -63,14 +62,6 @@ export class ParkingArea{
   const PARKING={...BASE_PARKING,start:BASE_PARKING.start+offset,split:BASE_PARKING.split+offset,join:BASE_PARKING.join+offset,end:BASE_PARKING.end+offset};
   const a=Math.max(id*CHUNK,PARKING.start),b=Math.min((id+1)*CHUNK,PARKING.end);
   this.preparePaint();this.prepareAtlas();
-  // The preceding tunnel ends only 40 m before the widening. Place advance
-  // guidance after its portal, 150 m before the separated branch.
-  const signStation=PARKING.split-136;
-  if(signStation>=id*CHUNK&&signStation<(id+1)*CHUNK){
-   const s=signStation,o=-HALF_WIDTH-.85,p=point(s,o),q=point(s+1,o),yaw=Math.atan2(p.x-q.x,p.z-q.z);
-   const sign=new T.Mesh(new T.PlaneGeometry(1.8,1.8),this.signs.get('parkingSign')!);const face=point(s-.22,o+.55);sign.position.set(face.x,p.y+6.3,face.z);sign.rotation.y=yaw;g.add(sign);
-   const post=new T.Mesh(new T.BoxGeometry(.16,6.3,.16),steel);post.position.set(p.x,p.y+3.15,p.z);post.rotation.y=yaw;g.add(post);
-  }
   const lane=-3.25;
   const guide=(s:number,w:number,len:number,key:string)=>{
    const lo=Math.max(id*CHUNK,s),hi=Math.min((id+1)*CHUNK,s+len);if(hi<=lo)return;
@@ -131,7 +122,6 @@ export class ParkingArea{
    const left=(s:number)=>parkingTruckBounds(s).left,right=(s:number)=>parkingTruckBounds(s).right;
    line(c,d,s=>Math.max(left(s),right(s)-MARK_WIDTH),right);
    const decal=(s:number,o:number,w:number,len:number,mat:T.Material)=>{const lo=Math.max(c,s),hi=Math.min(d,s+len);if(hi<=lo)return;const geo=ribbon(lo,hi,flat(o-w/2),flat(o+w/2),.050,.050);const uv=geo.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(lo+(hi-lo)*Math.floor(i/2)/(uv.count/2-1)-s)/len);g.add(new T.Mesh(geo,mat));};
-   for(const s of [1480+offset,1580+offset,1620+offset])decal(s,(parkingOuter(s)+parkingSidewalkWidth(s)+left(s))/2,1.1,2.7,this.arrow!);
    for(const zone of parkingTruckZones(offset)){
     const lo=Math.max(c,zone.from),hi=Math.min(d,zone.to);if(hi<=lo)continue;
     if(zone.kind==='hatch'){
@@ -223,14 +213,6 @@ export class ParkingArea{
    const connectorLo=Math.max(a,Math.min(nose,tip)),connectorHi=Math.min(b,Math.max(nose,tip));
    line(connectorLo,connectorHi,flat(-MAIN_SECTION.edge-MARK_WIDTH/2),flat(-MAIN_SECTION.edge+MARK_WIDTH/2));
    // Direction and PA text on the branch approach / departure, never in the gore.
-   if(dir<0){const s=tip-25,lo=Math.max(a,s),hi=Math.min(b,s+3);if(hi>lo){const center=(t:number)=>(parkingOuter(t)+.35+parkingGore(tip,dir,t).left)/2,geo=ribbon(lo,hi,t=>center(t)-.55,t=>center(t)+.55,.05,.05);const uv=geo.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(lo+(hi-lo)*Math.floor(i/2)/(uv.count/2-1)-s)/3);g.add(new T.Mesh(geo,this.arrow!));}}
-   if(dir>0){
-    const s=tip+24,len=2.7,lo=Math.max(a,s),hi=Math.min(b,s+len);
-    const center=(t:number)=>(edge(t)+MARK_WIDTH/2+parkingGore(tip,dir,t).left)/2;
-    if(hi>lo){const geo=ribbon(lo,hi,t=>center(t)-.55,t=>center(t)+.55,.05,.05),uv=geo.getAttribute('uv');
-     for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(lo+(hi-lo)*Math.floor(i/2)/(uv.count/2-1)-s)/len);
-     g.add(new T.Mesh(geo,this.arrow!));}
-   }
    const station=tip+dir*16,len=2.7;
    const near=Math.max(a,station),far=Math.min(b,station+len);
    if(far>near){const center=(s:number)=>(edge(s)+MARK_WIDTH/2+parkingGore(tip,dir,s).left)/2,geo=ribbon(near,far,s=>center(s)-.85,s=>center(s)+.85,.035,.035),uv=geo.getAttribute('uv');
