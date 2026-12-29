@@ -1,7 +1,7 @@
 import {it,expect} from 'vitest';
 import * as T from 'three';
 import {CHUNK,HALF_WIDTH,point,project} from './ExpresswayProfile';
-import {CUTTING,cuttingChunk,cuttingBridgeStations,cuttingLampStations,cuttingLampAnchor,cuttingWallHeight,cuttingWallEnd,cuttingBarrierSection,cuttingGroundY} from './CuttingProfile';
+import {CUTTING,cuttingChunk,cuttingBridgeStations,cuttingFixtures,cuttingWallHeight,cuttingWallEnd,cuttingBarrierSection,cuttingGroundY} from './CuttingProfile';
 import {tunnelSection} from './TunnelV2';
 import {cuttingWalls,cuttingBridges,cuttingTerraces,cuttingBarriers,cuttingBridgeSection,cuttingWallSection} from './CuttingGeometry';
 
@@ -60,12 +60,18 @@ it('embeds retaining walls in the modern portal ring and aligns the taper with t
   }
  }
 });
-it('uses the same visible lamp anchor as real lighting and avoids bridges',()=>{
- for(const id of [-9,3,4])for(const s of cuttingLampStations(id))for(const side of [-1,1]){
-  const lamp=cuttingLampAnchor(s,side);
-  expect(lamp.position).toEqual(point(s,lamp.offset));
-  expect(lamp.height-cuttingWallHeight(s)).toBeCloseTo(CUTTING.lampHeight);
-  expect(Math.min(...cuttingBridgeStations(id).map(b=>Math.abs(b-s)))).toBeGreaterThan(CUTTING.bridgeHalfLength+3);
+it('shares exact wall and bridge diffuser anchors with the physical light pool',()=>{
+ for(const id of [-9,-8,3,4,15,16])for(const modern of [true,false]){
+  const fixtures=cuttingFixtures(id,modern),walls=fixtures.filter(f=>f.kind==='wall'),bridges=fixtures.filter(f=>f.kind==='bridge');
+  expect(bridges).toHaveLength(4);
+  expect(new Set(fixtures.map(f=>f.s+':'+f.side+':'+f.kind)).size).toBe(fixtures.length);
+  for(const f of fixtures){
+   expect(f.sourceY).toBeCloseTo(f.y-.03);
+   expect(f.s).toBeGreaterThan(id*CHUNK);expect(f.s).toBeLessThan((id+1)*CHUNK);
+   if(f.kind==='wall'){expect(Math.abs(f.wall-f.o)).toBeCloseTo(.48);expect(f.head).toBeLessThan(cuttingWallHeight(f.s));expect(Math.min(...cuttingBridgeStations(id).map(b=>Math.abs(b-f.s)))).toBeGreaterThan(CUTTING.bridgeHalfLength);}
+   else{expect(Math.abs(f.o)).toBeCloseTo(3.25);expect(f.y).toBeCloseTo(CUTTING.bridgeBottom-.23);}
+  }
+  for(let i=1;i<walls.length;i++){expect(walls[i].s-walls[i-1].s).toBe(20);expect(walls[i].side).toBe(-walls[i-1].side);}
  }
 });
 function vertex(g:T.BufferGeometry,i:number){return new T.Vector3().fromBufferAttribute(g.getAttribute('position'),i);}

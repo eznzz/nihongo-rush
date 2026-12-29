@@ -1,0 +1,70 @@
+import * as T from 'three';
+import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
+import {PARKING,parkingOuter,parkingFixtures,parkingEnabled} from './ParkingProfile';
+import {roadTextureCap} from '../rendering/TextureLimit';
+
+type Edge=(s:number)=>number;
+function ribbon(a:number,b:number,left:Edge,right:Edge,y0:number,y1:number,step=.5){
+ const positions:number[]=[],uv:number[]=[],idx:number[]=[];
+ const rows=Math.max(1,Math.ceil((b-a)/step));
+ for(let j=0;j<=rows;j++){const s=a+(b-a)*j/rows;
+  for(const [o,y] of [[left(s),y0],[right(s),y1]]){const p=point(s,o);positions.push(p.x,p.y+y,p.z);uv.push(o/2,s/2);}
+  if(j){const k=j*2;idx.push(k-2,k-1,k,k,k-1,k+1);}
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
+}
+export class ParkingArea{
+ private asphalt?:T.MeshStandardMaterial;
+ private paint=new T.MeshStandardMaterial({color:0xd9d8c8,roughness:.92,side:T.DoubleSide});
+ private screen=new T.MeshStandardMaterial({color:0x858f95,roughness:.85,side:T.DoubleSide});
+ private emitter=new T.MeshBasicMaterial({color:0xffe6bb,toneMapped:false});
+ constructor(private quality:string|null){}
+ add(g:T.Group,id:number,asphalt:T.MeshStandardMaterial,concrete:T.Material,steel:T.Material,box:T.BoxGeometry){
+  if(!parkingEnabled())return;
+  const a=Math.max(id*CHUNK,PARKING.start),b=Math.min((id+1)*CHUNK,PARKING.end);
+  if(b<=a)return;
+  if(!this.asphalt){this.asphalt=asphalt.clone();this.asphalt.vertexColors=false;this.asphalt.emissiveMap=null;this.asphalt.emissive.set(0x000000);this.asphalt.emissiveIntensity=0;}
+  const flat=(x:number)=>()=>x;
+  const add=(start:number,end:number,l:Edge,r:Edge,y0:number,y1:number,mat:T.Material,step=.5)=>{if(end>start)g.add(new T.Mesh(ribbon(start,end,l,r,y0,y1,step),mat));};
+  const main=flat(-HALF_WIDTH),inner=flat(-HALF_WIDTH-PARKING.gap);
+  // Shared station/height basis: widened asphalt is contiguous with the main carriageway.
+  add(a,b,parkingOuter,main,0,0,this.asphalt);
+  add(a,b,parkingOuter,parkingOuter,-1.2,0,concrete);
+  add(a,b,s=>parkingOuter(s)-.22,parkingOuter,.48,.48,concrete);
+  for(const o of [0,-.22])add(a,b,s=>parkingOuter(s)+o,s=>parkingOuter(s)+o,0,.48,concrete);
+  add(Math.max(a,PARKING.start+15),Math.min(b,PARKING.end-15),s=>parkingOuter(s)+.20,s=>parkingOuter(s)+.30,.021,.021,this.paint);
+  const c=Math.max(a,PARKING.split),d=Math.min(b,PARKING.join);
+  if(d>c){
+   // Continuous median apron and acoustic screen; no gaps across chunk seams.
+   add(c,d,inner,main,.04,.04,concrete);
+   const screen=flat(-HALF_WIDTH-.34);
+   add(c,d,screen,screen,1.05,2.85,this.screen);
+   add(c,d,flat(-HALF_WIDTH-.43),flat(-HALF_WIDTH-.25),2.85,2.85,steel);
+   const bayEdge=-HALF_WIDTH-PARKING.gap-PARKING.lane;
+   const bayEnd=PARKING.bayStart+PARKING.bays*PARKING.bayWidth;
+   for(let i=0;i<=PARKING.bays;i++){
+    const s=PARKING.bayStart+i*PARKING.bayWidth;
+    add(Math.max(c,s-.045),Math.min(d,s+.045),flat(bayEdge-PARKING.bayDepth+.22),flat(bayEdge),.023,.023,this.paint);
+   }
+   for(let s=PARKING.bayStart;s<bayEnd;s+=PARKING.bayWidth){
+    add(Math.max(c,s+.25),Math.min(d,s+PARKING.bayWidth-.25),flat(bayEdge-.045),flat(bayEdge+.045),.024,.024,this.paint);
+   }
+  }
+  const fixtures=parkingFixtures(id,true),items:{s:number;o:number;y:number;x:number;h:number;z:number}[]=[];
+  for(const f of fixtures){const base=point(f.s,f.post),head=point(f.s,f.o);const delta=head.y-base.y;
+   items.push({s:f.s,o:f.post,y:(f.y+delta)/2,x:.13,h:f.y+delta,z:.13},{s:f.s,o:(f.o+f.post)/2,y:f.y+.08,x:1.3,h:.12,z:.12});
+  }
+  const instances=(mat:T.Material,list:typeof items)=>{if(!list.length)return;const mesh=new T.InstancedMesh(box,mat,list.length),q=new T.Object3D();list.forEach((v,i)=>{const p=point(v.s,v.o),next=point(v.s+1,v.o);q.position.set(p.x,p.y+v.y,p.z);q.rotation.y=Math.atan2(p.x-next.x,p.z-next.z);q.scale.set(v.x,v.h,v.z);q.updateMatrix();mesh.setMatrixAt(i,q.matrix);});mesh.computeBoundingSphere();g.add(mesh);};
+  instances(steel,items);instances(this.emitter,fixtures.map(f=>({s:f.s,o:f.o,y:f.y,x:.42,h:.12,z:.65})));
+  if(id===Math.floor(PARKING.start/CHUNK)){
+   const s=PARKING.start-12,o=-HALF_WIDTH-1.6,p=point(s,o),q=point(s+1,o),canvas=document.createElement('canvas');
+   canvas.width=roadTextureCap(128,this.quality);canvas.height=canvas.width;const ctx=canvas.getContext('2d')!;
+   ctx.scale(canvas.width/128,canvas.height/128);ctx.fillStyle='#07583e';ctx.fillRect(0,0,128,128);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.strokeRect(4,4,120,120);ctx.fillStyle='#fff';ctx.font='bold 65px sans-serif';ctx.fillText('P',42,68);ctx.font='bold 42px sans-serif';ctx.fillText('↖',40,109);
+   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;
+   const mat=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide});const geo=new T.PlaneGeometry(1.25,1.25);
+   const sign=new T.Mesh(geo,mat);sign.position.set(p.x,p.y+2.6,p.z);sign.rotation.y=Math.atan2(p.x-q.x,p.z-q.z);geo.addEventListener('dispose',()=>{mat.dispose();tex.dispose();});g.add(sign);
+   instances(steel,[{s,o,y:1.2,x:.10,h:2.4,z:.10}]);
+  }
+ }
+ dispose(){this.asphalt?.dispose();this.paint.dispose();this.screen.dispose();this.emitter.dispose();}
+}

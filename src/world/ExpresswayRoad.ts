@@ -8,24 +8,23 @@ import {TunnelV2} from './TunnelV2';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {CHUNK,HALF_WIDTH,point,tunnel,isUnderpassChunk,wanganRedAmount} from './ExpresswayProfile';
 import {CUTTING,cuttingChunk,cuttingWallHeight} from './CuttingProfile';
+import {ParkingArea} from './ParkingArea';
+import {parkingBarrierRanges,parkingEnabled,parkingOpening,streetFixtureStations,PARKING} from './ParkingProfile';
 import {cuttingBarriers} from './CuttingGeometry';
 import {stripData} from './ExpresswayStripData';
 import {ExpresswayDetail,roadDetailTextures} from './ExpresswayDetail';
 import {asphaltMicrostructure} from './AsphaltPBR';
 export class ExpresswayRoad{
  private detail=new ExpresswayDetail();
+ private parking?:ParkingArea;
+ private parkingMainAsphalt?:T.MeshStandardMaterial;
+ private parkingRoadMaterial(){if(!this.parkingMainAsphalt){this.parkingMainAsphalt=this.asphalt.clone();this.parkingMainAsphalt.emissiveMap=null;this.parkingMainAsphalt.emissiveIntensity=.025;}return this.parkingMainAsphalt;}
  private cuttingAsphalt?:T.MeshStandardMaterial;
  private cuttingLightMaterial(){
   if(this.cuttingAsphalt)return this.cuttingAsphalt;
-  const mat=this.asphalt.clone(),n=roadTextureCap(128,this.quality),data=new Uint8Array(n*n*4);
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-   const s=(y+.5)/n*40,o=((x+.5)/n-.5)*11.6;
-   const dist=(center:number)=>Math.abs(((s-center+60)%40)-20);
-   const v=.12+.48*Math.exp(-(dist(10)**2)/110-(o+3.1)**2/22)+.48*Math.exp(-(dist(30)**2)/110-(o-3.1)**2/22);
-   const i=(y*n+x)*4;data[i]=data[i+1]=data[i+2]=Math.round(255*Math.min(1,v));data[i+3]=255;
-  }
-  const map=new T.DataTexture(data,n,n,T.RGBAFormat);map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(2/11.6,1/20);map.offset.set(.5,0);map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;map.generateMipmaps=true;map.needsUpdate=true;
-  mat.emissive.set(0xffefd9);mat.emissiveMap=map;mat.emissiveIntensity=.20;this.cuttingAsphalt=mat;return mat;
+  const mat=this.asphalt.clone();
+  // No periodic fake pools at the former pole positions; physical fixture pool owns local lighting.
+  mat.emissiveMap=null;mat.emissive.set(0xffefd9);mat.emissiveIntensity=.025;this.cuttingAsphalt=mat;return mat;
  }
  private fixturePools=new URLSearchParams(location.search).get('fixturePools')==='1'?new FixturePools():undefined;
  private streetAsset?:T.Group;
@@ -50,8 +49,8 @@ export class ExpresswayRoad{
   const old=g.getObjectByName('legacy-street-lights');if(!old)return;
   const group=new T.Group(),d=new T.Object3D(),m=new T.Matrix4(),base=new T.Matrix4().makeTranslation(0,-this.streetBase,0);
   for(const part of this.streetParts){
-   const mesh=new T.InstancedMesh(part.geometry,part.material,8);
-   for(let i=0;i<8;i++){const s=id*CHUNK+(Math.floor(i/2)+.5)*40,side=i%2?1:-1,p=point(s,side*6.25),q=point(s,side*5.25);
+   const stations=streetFixtureStations(id);const mesh=new T.InstancedMesh(part.geometry,part.material,stations.length);
+   for(let i=0;i<stations.length;i++){const {s,side}=stations[i],p=point(s,side*6.25),q=point(s,side*5.25);
     d.position.set(p.x,p.y,p.z);d.rotation.set(0,Math.atan2(-(q.z-p.z),q.x-p.x),0);d.scale.setScalar(this.streetScale);d.updateMatrix();m.copy(d.matrix).multiply(base).multiply(part.matrixWorld);mesh.setMatrixAt(i,m);}
    mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();group.add(mesh);
   }
@@ -63,7 +62,7 @@ export class ExpresswayRoad{
   for(const m of materials){for(const v of Object.values(m))if(v instanceof T.Texture)textures.add(v);m.dispose();}for(const t of textures)t.dispose();for(const g of geometries)g.dispose();this.streetParts=[];this.streetAsset=undefined;
  }
  readonly root=new T.Group();private chunks=new Map<number,T.Group>();private center=NaN;private warmChunks=new Map<number,T.Group>();private readonly warmLimit=3;private preloaded=new Map<number,T.Group>();private pinnedIds=new Set<number>();private preloadHits=0;private runtimeBuilds=0;get preloadStats(){return {pinned:this.pinnedIds.size,resident:this.preloaded.size,active:this.chunks.size,warm:this.warmChunks.size,hits:this.preloadHits,runtimeBuilds:this.runtimeBuilds,rollingBuilds:this.rollingBuilds,maxGeneratorStepMs:this.maxGeneratorStepMs,maxDisposalStepMs:this.maxDisposalStepMs,pendingDisposals:this.disposalQueue.length,startupGeneratorMaxMs:this.startupGeneratorMaxMs,startupDisposalMaxMs:this.startupDisposalMaxMs,stageMaxMs:{...this.stageMaxMs}};}private disposed=false;private building?:{id:number;job:Generator<T.Group,T.Group,unknown>;group?:T.Group};
- dispose(){if(this.disposed)return;this.disposed=true;this.cancelBuild();this.drainDisposal(Infinity);for(const g of this.chunks.values()){this.root.remove(g);g.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();else if(o instanceof T.Mesh&&o.geometry!==this.box)o.geometry.dispose();});}this.chunks.clear();for(const g of this.warmChunks.values())this.releaseChunk(g);this.warmChunks.clear();for(const g of this.preloaded.values())this.releaseChunk(g);this.preloaded.clear();this.disposeStreetLights();this.detail.dispose();this.fixturePools?.dispose();this.tunnelV2?.dispose();this.box.dispose();const materials=[this.cuttingAsphalt,this.asphalt,this.tunnelAsphalt,this.bakedAsphalt,this.concrete,this.tunnelWall,this.tunnelRoof,this.roof,this.paint,this.panelMaterial,this.jointMaterial,this.drainMaterial,this.drainChannel,this.lamp,this.steel,this.windows,this.signMaterial,this.gantrySteel];this.signGreen.dispose();this.tunnelLamp.dispose();const textures=new Set<T.Texture>();for(const m of materials){if(!m)continue;for(const value of Object.values(m))if(value instanceof T.Texture&&!value.userData.wanganAtlas)textures.add(value);m.dispose();}for(const t of textures)t.dispose();}
+ dispose(){if(this.disposed)return;this.disposed=true;this.cancelBuild();this.drainDisposal(Infinity);for(const g of this.chunks.values()){this.root.remove(g);g.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();else if(o instanceof T.Mesh&&o.geometry!==this.box)o.geometry.dispose();});}this.chunks.clear();for(const g of this.warmChunks.values())this.releaseChunk(g);this.warmChunks.clear();for(const g of this.preloaded.values())this.releaseChunk(g);this.preloaded.clear();this.disposeStreetLights();this.detail.dispose();this.parking?.dispose();this.fixturePools?.dispose();this.tunnelV2?.dispose();this.box.dispose();const materials=[this.parkingMainAsphalt,this.cuttingAsphalt,this.asphalt,this.tunnelAsphalt,this.bakedAsphalt,this.concrete,this.tunnelWall,this.tunnelRoof,this.roof,this.paint,this.panelMaterial,this.jointMaterial,this.drainMaterial,this.drainChannel,this.lamp,this.steel,this.windows,this.signMaterial,this.gantrySteel];this.signGreen.dispose();this.tunnelLamp.dispose();const textures=new Set<T.Texture>();for(const m of materials){if(!m)continue;for(const value of Object.values(m))if(value instanceof T.Texture&&!value.userData.wanganAtlas)textures.add(value);m.dispose();}for(const t of textures)t.dispose();}
 
  private tunnelV2=new URLSearchParams(location.search).get('tunnelV2')!=='0'?new TunnelV2():undefined;
  private wearEnabled=new URLSearchParams(location.search).get('asphaltWear')!=='0';
@@ -108,9 +107,9 @@ export class ExpresswayRoad{
  private strip(start:number,end:number,a:number,b:number,ya:number,yb:number,mat:T.Material){
  const data=stripData(start,end,a,b,ya,yb);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(data.position,3));g.setAttribute('uv',new T.BufferAttribute(data.uv,2));g.setIndex(new T.BufferAttribute(data.index,1));g.setAttribute('normal',new T.BufferAttribute(data.normal,3));return new T.Mesh(g,mat);}
 
- private *make(id:number){this.generatorStage='asphaltVertices';const g=new T.Group(),a=id*CHUNK,b=a+CHUNK,inside=tunnel(a+1),cutting=cuttingChunk(id,this.detailed),w=HALF_WIDTH;g.add(yield* this.asphaltStrip(a,b,-w,w,0,inside&&this.tunnelV2&&this.tunnelAsphalt?this.tunnelAsphalt:cutting?this.cuttingLightMaterial():this.asphalt,g));yield g;this.generatorStage='barriersAndMarkings';if(cutting){g.add(new T.Mesh(cuttingBarriers(id,!!this.tunnelV2),this.concrete));yield g;}for(const side of [-1,1]){const o=side*w;if(!inside&&(cutting||this.smoothBarriers||this.noisePanels)){
+ private *make(id:number){this.generatorStage='asphaltVertices';const g=new T.Group(),a=id*CHUNK,b=a+CHUNK,inside=tunnel(a+1),cutting=cuttingChunk(id,this.detailed),w=HALF_WIDTH;g.add(yield* this.asphaltStrip(a,b,-w,w,0,inside&&this.tunnelV2&&this.tunnelAsphalt?this.tunnelAsphalt:cutting?this.cuttingLightMaterial():parkingEnabled()&&a<PARKING.end&&b>PARKING.start?this.parkingRoadMaterial():this.asphalt,g));yield g;this.generatorStage='barriersAndMarkings';if(cutting){g.add(new T.Mesh(cuttingBarriers(id,!!this.tunnelV2),this.concrete));yield g;}for(const side of [-1,1]){const o=side*w,ranges=side===-1&&!inside?parkingBarrierRanges(a,b):[[a,b]];if(!inside&&(cutting||this.smoothBarriers||this.noisePanels)){
  const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
- if(!cutting)for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];g.add(this.strip(a,b,o+side*x,o+side*u,y,v,this.concrete));yield g;}
+ if(!cutting)for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];for(const [start,end] of ranges)g.add(this.strip(start,end,o+side*x,o+side*u,y,v,this.concrete));yield g;}
  if(!cutting&&this.noisePanels&&((id%12)+12)%12<4){
   const center=o+side*.34;
   if(this.acousticV2){
@@ -136,8 +135,8 @@ export class ExpresswayRoad{
   const posts=new T.InstancedMesh(this.box,this.steel,Math.ceil(CHUNK/4)),d=new T.Object3D();
   for(let i=0;i<posts.count;i++){const s=a+i*4,p=point(s,center),q=point(s+1,center);d.position.set(p.x,p.y+2.05,p.z);d.rotation.set(0,Math.atan2(q.x-p.x,q.z-p.z),0);d.scale.set(.16,2.08,.16);d.updateMatrix();posts.setMatrixAt(i,d.matrix);}g.add(posts);
  }
- g.add(this.strip(a,b,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));
- }else if(inside&&this.tunnelV2)g.add(this.strip(a,b,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));else g.add(this.strip(a,b,inside?o+side*.7:o,inside?o+side*.7:o,inside?.48:0,inside?5.8:1.05,inside?this.tunnelWall:this.concrete),this.strip(a,b,inside?o+side*.7:o,inside?o+side*1.05:o+side*.35,inside?5.8:1.05,inside?5.8:1.05,this.concrete),this.strip(a,b,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));}if(inside&&!this.tunnelV2)g.add(this.strip(a,b,-w-.7,w+.7,5.8,5.8,this.tunnelRoof));for(let s=Math.floor(a/24)*24;s<b;s+=24)if(s+7>a)for(const o of MAIN_SECTION.dividers)g.add(this.strip(Math.max(a,s),Math.min(b,s+7),o-MARK_WIDTH/2,o+MARK_WIDTH/2,.02,.02,this.paint));
+ for(const [start,end] of ranges)g.add(this.strip(start,end,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));if(side===-1&&parkingEnabled())for(let s=a;s<b;s+=8)if(parkingOpening(s+2))g.add(this.strip(s,Math.min(s+3,b),side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));
+ }else if(inside&&this.tunnelV2)g.add(this.strip(a,b,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));else for(const [start,end] of ranges)g.add(this.strip(start,end,inside?o+side*.7:o,inside?o+side*.7:o,inside?.48:0,inside?5.8:1.05,inside?this.tunnelWall:this.concrete),this.strip(start,end,inside?o+side*.7:o,inside?o+side*1.05:o+side*.35,inside?5.8:1.05,inside?5.8:1.05,this.concrete),this.strip(start,end,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));}if(inside&&!this.tunnelV2)g.add(this.strip(a,b,-w-.7,w+.7,5.8,5.8,this.tunnelRoof));for(let s=Math.floor(a/24)*24;s<b;s+=24)if(s+7>a)for(const o of MAIN_SECTION.dividers)g.add(this.strip(Math.max(a,s),Math.min(b,s+7),o-MARK_WIDTH/2,o+MARK_WIDTH/2,.02,.02,this.paint));
  this.generatorStage='drainage';yield g;
  if(this.wearEnabled){
   if(!inside){for(let s=a+40;s<b;s+=80){g.add(this.strip(s-.045,s+.045,-w,w,.008,.008,this.jointMaterial));}}
@@ -155,7 +154,7 @@ export class ExpresswayRoad{
   }
  }
  yield g;
- this.generatorStage='streetLights';const count=inside?20:8,lamps=new T.InstancedMesh(this.box,inside?this.tunnelLamp:this.lamp,count),posts=new T.InstancedMesh(this.box,this.steel,count),d=new T.Object3D();for(let i=0;i<count;i++){const s=a+(Math.floor(i/2)+.5)*CHUNK/(count/2),side=i%2?1:-1,p=point(s,side*(inside?4.7:6.25));d.position.set(p.x,p.y+(inside?5.5:8),p.z);d.scale.set(.4,.14,1.5);d.updateMatrix();lamps.setMatrixAt(i,d.matrix);d.position.y=p.y+(inside?5.65:4);d.scale.set(.13,inside?.25:8,.13);d.updateMatrix();posts.setMatrixAt(i,d.matrix);}if(inside){if(!this.tunnelV2)g.add(lamps,posts);else{lamps.dispose();posts.dispose();}}else if(this.detailed&&isUnderpassChunk(id)){lamps.dispose();posts.dispose();}else{const legacy=new T.Group();legacy.name='legacy-street-lights';legacy.add(lamps,posts);g.add(legacy);this.replaceStreetLights(id,g);}
+ this.generatorStage='streetLights';const stations=inside?Array.from({length:20},(_,i)=>({s:a+(Math.floor(i/2)+.5)*16,side:i%2?1:-1})):streetFixtureStations(id),count=stations.length,lamps=new T.InstancedMesh(this.box,inside?this.tunnelLamp:this.lamp,count),posts=new T.InstancedMesh(this.box,this.steel,count),d=new T.Object3D();for(let i=0;i<count;i++){const {s,side}=stations[i],p=point(s,side*(inside?4.7:6.25));d.position.set(p.x,p.y+(inside?5.5:8),p.z);d.scale.set(.4,.14,1.5);d.updateMatrix();lamps.setMatrixAt(i,d.matrix);d.position.y=p.y+(inside?5.65:4);d.scale.set(.13,inside?.25:8,.13);d.updateMatrix();posts.setMatrixAt(i,d.matrix);}if(inside){if(!this.tunnelV2)g.add(lamps,posts);else{lamps.dispose();posts.dispose();}}else if(this.detailed&&isUnderpassChunk(id)){lamps.dispose();posts.dispose();}else{const legacy=new T.Group();legacy.name='legacy-street-lights';legacy.add(lamps,posts);g.add(legacy);this.replaceStreetLights(id,g);}
  yield g;
  this.generatorStage='gantry';if(id%3===0){
  const station=a+80,p=point(station),q=point(station+1),yaw=Math.atan2(p.x-q.x,p.z-q.z);
@@ -191,7 +190,8 @@ export class ExpresswayRoad{
  this.generatorStage='detail';if(this.detailed)this.detail.add(g,id,inside,this.pavementFx,!!this.tunnelV2,this.quality);
  if(!inside&&this.detailed&&isUnderpassChunk(id)&&!cutting)this.fixturePools?.add(g,id,false,this.quality);
  yield g;
- this.generatorStage='merge';const batches=new Map<T.Material,T.Mesh[]>();for(const obj of g.children){if(!(obj instanceof T.Mesh)||obj instanceof T.InstancedMesh||obj.userData.pendingAtlasSurface||obj.geometry===this.box||Array.isArray(obj.material)||obj.material===this.signMaterial)continue;const list=batches.get(obj.material)??[];list.push(obj);batches.set(obj.material,list);}for(const [mat,list] of batches){if(list.length<2)continue;const merged=mergeGeometries(list.map(m=>m.geometry));if(!merged)continue;for(const m of list){g.remove(m);m.geometry.dispose();}merged.computeBoundingSphere();g.add(new T.Mesh(merged,mat));yield g;}
+ if(parkingEnabled()){this.parking??=new ParkingArea(this.quality);this.parking.add(g,id,this.asphalt,this.concrete,this.steel,this.box);yield g;}
+  this.generatorStage='merge';const batches=new Map<T.Material,T.Mesh[]>();for(const obj of g.children){if(!(obj instanceof T.Mesh)||obj instanceof T.InstancedMesh||obj.userData.pendingAtlasSurface||obj.geometry===this.box||Array.isArray(obj.material)||obj.material===this.signMaterial)continue;const list=batches.get(obj.material)??[];list.push(obj);batches.set(obj.material,list);}for(const [mat,list] of batches){if(list.length<2)continue;const merged=mergeGeometries(list.map(m=>m.geometry));if(!merged)continue;for(const m of list){g.remove(m);m.geometry.dispose();}merged.computeBoundingSphere();g.add(new T.Mesh(merged,mat));yield g;}
  limitModelTextures(g,textureLimit(this.quality,'environment'),this.quality);return g;}
  private releaseChunk(g:T.Group){g.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();else if(o instanceof T.Mesh&&o.geometry!==this.box)o.geometry.dispose();});}
  private cancelBuild(){const g=this.building?.group;if(g)g.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();else if(o instanceof T.Mesh&&o.geometry!==this.box)o.geometry.dispose();});this.building=undefined;}

@@ -1,0 +1,7 @@
+# Wangan parking area pilot
+Enable with `?map=expressway&parkingArea=1`; omit parkingArea to restore the prior roadway. One site only, first open section, 1.32–1.80 km. The main 3 lanes remain unchanged.
+- 100 m left entrance and 120 m merge; 260 m parallel section; nominal 3.5 m travel lane, 2.75 m median, 16 perpendicular 2.6 × 5.2 m spaces.
+- Profile coordinates are shared by pavement, road boundary, camera, edge barrier openings, street-pole exclusions and parking fixtures. Player may drive the branch and stop in spaces; no NPC parking behavior or parked cars in V1.
+- Shared asphalt textures (same approved profile), simple smooth concrete acoustic median, low curb and single P direction sign. Existing city setback is retained; no new city models or additional active lights. The parking lamp meshes and road paint are batched.
+- Cutting lighting: exact wall and bridge diffuser anchors shared by geometry and light candidate generation. Real light is 1 cm below diffuser face; wall fixtures alternate every 20 m, bridge pairs at 80 m. Former fixed-phase cutting emissive map replaced with a low uniform fill to avoid false bright pools; unchanged light count.
+- Check in all profiles: enter and exit without invisible barrier, do not cross median, drive bay, check camera and chunk seams, ensure support and sign are out of swept path, compare light pools under each wall/bridge fixture, compare frame time and draw calls with/without feature. No visual or FPS acceptance claimed until measured.

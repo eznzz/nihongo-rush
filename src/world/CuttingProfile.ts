@@ -47,3 +47,20 @@ export function cuttingBarrierSection(id:number,s:number,side:number,modernPorta
  const t=cuttingPortalBlend(id,s,modernPortal);
  return jersey.map(([o,h],i)=>[side*(HALF_WIDTH+o+(shoulder[i][0]-o)*t),h+(shoulder[i][1]-h)*t]);
 }
+
+/** Exact shared diffuser and PointLight layout for the sunken road. */
+export type CuttingFixture={s:number;side:number;kind:'wall'|'bridge';wall:number;head:number;o:number;y:number;sourceY:number};
+export function cuttingFixtures(id:number,modernPortal=true):CuttingFixture[]{
+ const a=id*CHUNK,fixtures:CuttingFixture[]=[];
+ for(let s=a+10;s<a+CHUNK;s+=20){
+  const side=Math.floor(s/20)%2===0?-1:1,height=cuttingWallHeight(s),head=Math.min(3.9,height-.32);
+  if(head<1.6)continue;
+  const v=cuttingWallOffsets(id,s,modernPortal),wall=side*(v.inner+(v.topInner-v.inner)*(head+.18)/(height+.18));
+  fixtures.push({s,side,kind:'wall',wall,head,o:wall-side*.48,y:head-.10,sourceY:head-.13});
+ }
+ for(const s of cuttingBridgeStations(id))for(const side of [-1,1]){
+  const o=side*3.25,y=CUTTING.bridgeBottom-.23;
+  fixtures.push({s,side,kind:'bridge',wall:o,head:CUTTING.bridgeBottom-.12,o,y,sourceY:y-.03});
+ }
+ return fixtures;
+}

@@ -1,0 +1,49 @@
+import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
+// One reversible pilot site in the first open Wangan section (chunks 8–11).
+export const PARKING={start:1320,split:1420,join:1680,end:1800,gap:2.75,lane:3.5,bayDepth:5.2,bayWidth:2.6,bays:16,bayStart:1500} as const;
+const enabledByUrl=typeof location!=='undefined'&&new URLSearchParams(location.search).get('parkingArea')==='1';
+export function parkingEnabled(){return enabledByUrl;}
+const smooth=(x:number)=>{const u=Math.max(0,Math.min(1,x));return u*u*(3-2*u);};
+export function parkingActive(s:number){return s>PARKING.start&&s<PARKING.end;}
+export function parkingOpening(s:number){return parkingActive(s)&&(s<PARKING.split||s>PARKING.join);}
+export function parkingSeparated(s:number){return s>=PARKING.split&&s<=PARKING.join;}
+export function parkingOuter(s:number){
+ const taper=smooth((s-PARKING.start)/(PARKING.split-PARKING.start))*smooth((PARKING.end-s)/(PARKING.end-PARKING.join));
+ const bayEnd=PARKING.bayStart+PARKING.bays*PARKING.bayWidth;
+ const bay=smooth((s-(PARKING.bayStart-12))/12)*smooth((bayEnd+12-s)/12);
+ return -HALF_WIDTH-(PARKING.gap+PARKING.lane)*taper-PARKING.bayDepth*bay;
+}
+export function parkingBarrierRanges(a:number,b:number,enabled=parkingEnabled()):[number,number][]{
+ if(!enabled)return [[a,b]];
+ return [[a,Math.min(b,PARKING.start)],[Math.max(a,PARKING.split),Math.min(b,PARKING.join)],[Math.max(a,PARKING.end),b]].filter(([x,y])=>y>x) as [number,number][];
+}
+export function parkingIntervals(s:number,margin:number,enabled=parkingEnabled()):[number,number][]{
+ const limit=Math.max(.5,HALF_WIDTH-margin);
+ if(!enabled||!parkingActive(s))return [[-limit,limit]];
+ const outer=parkingOuter(s);
+ if(!parkingSeparated(s))return [[Math.min(-limit,outer+margin),limit]];
+ const inner=-HALF_WIDTH-PARKING.gap,mid=(outer+inner)/2;
+ return [[-limit,limit],[Math.min(mid,outer+margin),Math.max(mid,inner-margin)]];
+}
+export function parkingContains(s:number,o:number,margin:number,enabled=parkingEnabled()){return parkingIntervals(s,margin,enabled).some(([a,b])=>o>=a&&o<=b);}
+export function parkingClamp(s:number,o:number,margin:number,enabled=parkingEnabled(),previousO=o){
+ const intervals=parkingIntervals(s,margin,enabled);
+ const clamp=(a:number,b:number,v:number)=>Math.max(a,Math.min(b,v));
+ const selected=intervals.reduce((best,next)=>Math.abs(clamp(...next,previousO)-previousO)<Math.abs(clamp(...best,previousO)-previousO)?next:best);
+ return clamp(...selected,o);
+}
+export function streetFixtureStations(id:number,enabled=parkingEnabled()){
+ const stations:{s:number;side:number}[]=[];
+ for(let j=0;j<4;j++)for(const side of [-1,1]){const s=id*CHUNK+(j+.5)*40;if(!(enabled&&side===-1&&parkingOpening(s)))stations.push({s,side});}
+ return stations;
+}
+export function parkingFixtures(id:number,enabled=parkingEnabled()){
+ if(!enabled)return [];
+ const fixtures:{s:number;o:number;post:number;y:number;sourceY:number}[]=[];
+ for(let s=PARKING.split+20;s<PARKING.join;s+=40)if(s>=id*CHUNK&&s<(id+1)*CHUNK){
+  const post=parkingOuter(s)-.3,o=post+1.15,y=5.8;
+  fixtures.push({s,o,post,y,sourceY:y-.08});
+ }
+ return fixtures;
+}
+export function parkingFixturePosition(f:ReturnType<typeof parkingFixtures>[number]){return point(f.s,f.o);}
