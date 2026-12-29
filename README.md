@@ -38,3 +38,6 @@ At station 1520 m, a 7 × 3 m canopy with four posts, two beverage vending cabin
 
 ### PA V2.4
 480 m site retained; entry 130 m, exit 150 m, 12 angled bays. Single central acoustic screen, existing median concrete edges retained. Parking lamps extend into approach tapers; cushion widened to cover median. Outer screen ends recessed 8 m. Visual portal transition and lighting acceptance pending.
+
+### PA V2.5
+Sidewalk and rest apron taper after the split; outer barrier meets the main edge at both ends. Bay markings use 5 m longitudinal vehicle length, 3 m perpendicular width and 35° angle. Continuous tapered cushion shell and reinforced terminal screen posts. Visual acceptance pending.

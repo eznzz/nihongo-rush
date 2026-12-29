@@ -1,6 +1,6 @@
 import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
 // One reversible pilot site in the first open Wangan section (chunks 8–11).
-export const PARKING={start:1320,split:1450,join:1650,end:1800,gap:2.75,lane:6,bayDepth:6.2,bayWidth:2.8,bays:12,bayStart:1510,bayAngle:35,restWidth:5} as const;
+export const PARKING={start:1320,split:1450,join:1650,end:1800,gap:2.75,lane:6,bayDepth:2.868,bayWidth:3.0,bays:12,bayStart:1510,bayAngle:35,restWidth:5} as const;
 const enabledByUrl=typeof location!=='undefined'&&new URLSearchParams(location.search).get('parkingArea')==='1';
 export function parkingEnabled(){return enabledByUrl;}
 const smooth=(x:number)=>{const u=Math.max(0,Math.min(1,x));return u*u*(3-2*u);};
@@ -49,4 +49,5 @@ export function parkingFixtures(id:number,enabled=parkingEnabled()){
 export function parkingFixturePosition(f:ReturnType<typeof parkingFixtures>[number]){return point(f.s,f.o);}
 
 export function parkingRestWidth(s:number){return PARKING.restWidth*smooth((s-PARKING.split)/20)*smooth((PARKING.join-s)/20);}
-export function parkingBoundary(s:number){return parkingOuter(s)-1.5-parkingRestWidth(s);}
+export function parkingSidewalkWidth(s:number){return 1.5*smooth((s-PARKING.split)/30)*smooth((PARKING.join-s)/30);}
+export function parkingBoundary(s:number){return parkingOuter(s)-parkingSidewalkWidth(s)-parkingRestWidth(s);}

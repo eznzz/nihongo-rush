@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
-import {PARKING,parkingOuter,parkingFixtures,parkingEnabled,parkingBoundary} from './ParkingProfile';
+import {PARKING,parkingOuter,parkingFixtures,parkingEnabled,parkingBoundary,parkingSidewalkWidth} from './ParkingProfile';
 import {roadTextureCap} from '../rendering/TextureLimit';
 
 type Edge=(s:number)=>number;
@@ -49,20 +49,20 @@ export class ParkingArea{
   // Shared station/height basis: widened asphalt is contiguous with the main carriageway.
   add(a,b,parkingOuter,main,0,0,this.asphalt);
   add(a,b,parkingOuter,parkingOuter,-1.2,0,concrete);
-  add(a,b,s=>parkingOuter(s)-1.5,parkingOuter,.16,.16,concrete);
-  for(const o of [0,-1.5])add(a,b,s=>parkingOuter(s)+o,s=>parkingOuter(s)+o,0,.16,concrete);
+  add(Math.max(a,PARKING.split),Math.min(b,PARKING.join),s=>parkingOuter(s)-parkingSidewalkWidth(s),parkingOuter,.16,.16,concrete);
+  for(const edge of [parkingOuter,(s:number)=>parkingOuter(s)-parkingSidewalkWidth(s)])add(Math.max(a,PARKING.split),Math.min(b,PARKING.join),edge,edge,0,.16,concrete);
   add(Math.max(a,PARKING.start+15),Math.min(b,PARKING.end-15),s=>parkingOuter(s)+.20,s=>parkingOuter(s)+.35,.021,.021,this.paint);
   // Match the existing Wangan concrete barrier cross-section along the outer perimeter.
   const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
   for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];add(a,b,s=>parkingBoundary(s)-x,s=>parkingBoundary(s)-u,y,v,barrier);}
-  acoustic(Math.max(a,PARKING.start+8),Math.min(b,PARKING.end-8),s=>parkingBoundary(s)-.34);
+  acoustic(a,b,s=>parkingBoundary(s)-.34);
   const c=Math.max(a,PARKING.split),d=Math.min(b,PARKING.join);
   if(d>c){
    // Continuous median apron and acoustic screen; no gaps across chunk seams.
    add(c,d,inner,main,.04,.04,concrete);
    const screen=flat(-HALF_WIDTH-PARKING.gap/2);
    acoustic(c,d,screen);
-   add(c,d,parkingBoundary,s=>parkingOuter(s)-1.5,.16,.16,concrete);
+   add(c,d,parkingBoundary,s=>parkingOuter(s)-parkingSidewalkWidth(s),.16,.16,concrete);
    for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];add(c,d,s=>inner(s)+u,s=>inner(s)+x,v,y,barrier);}
 
    add(c,d,s=>screen(s)-.09,s=>screen(s)+.09,4.5,4.5,steel);
@@ -85,8 +85,15 @@ export class ParkingArea{
   for(let s=Math.ceil(c/4)*4;s<d;s+=4)for(const o of [-HALF_WIDTH-PARKING.gap/2,parkingBoundary(s)-.34])props.push({s,o,y:2.25,x:.16,h:4.5,z:.16});
   for(const [tip,dir] of [[PARKING.split,-1],[PARKING.join,1]]){
    const o=-HALF_WIDTH-PARKING.gap/2;
-   for(let j=0;j<6;j++){const s=tip+dir*(j+.5)*.65;if(s>=a&&s<b){const w=2.65-j*.28;props.push({s,o,y:.40,x:w,h:.68,z:.64});for(const side of [-1,1])yellow.push({s,o:o+side*(w/2-.035),y:.44,x:.07,h:.48,z:.60});}}
-   const nose=tip+dir*4.05;if(nose>=a&&nose<b){yellow.push({s:nose,o,y:.42,x:1.05,h:.84,z:.48});for(const ds of [-.22,.22])props.push({s:nose+dir*.25,o:o+ds,y:.42,x:.12,h:.76,z:.035});}
+   const nose=tip+dir*4.2;
+   const lo=Math.max(a,Math.min(tip,nose)),hi=Math.min(b,Math.max(tip,nose));
+   const width=(s:number)=>{const t=Math.min(1,Math.abs(s-tip)/4.2);return 1.34-.72*t*t;};
+   const l=(s:number)=>o-width(s),r=(s:number)=>o+width(s);
+   add(lo,hi,l,r,.78,.78,this.dark,.2);
+   add(lo,hi,l,l,0,.78,this.hazard,.2);
+   add(lo,hi,r,r,.78,0,this.hazard,.2);
+   if(nose>=a&&nose<b)yellow.push({s:nose,o,y:.39,x:1.24,h:.78,z:.12});
+   if(tip>=a&&tip<b)props.push({s:tip,o,y:2.25,x:.28,h:4.5,z:.32});
    for(let j=0;j<8;j++){const s=tip+dir*(5+j*1.6);const lo=Math.max(a,s-.12),hi=Math.min(b,s+.12);const w=Math.max(.15,1.05-j*.12);add(lo,hi,flat(o-w),flat(o+w),.026,.026,this.paint);}
   }
   // Rest area: all objects stay behind the 1.5 m clear sidewalk.
