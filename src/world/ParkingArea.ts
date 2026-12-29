@@ -18,10 +18,10 @@ export class ParkingArea{
  private asphalt?:T.MeshStandardMaterial;
  private paint=new T.MeshStandardMaterial({color:0xd9d8c8,roughness:.92,side:T.DoubleSide});
  private screen=new T.MeshStandardMaterial({color:0x858f95,roughness:.85,side:T.DoubleSide});
- private hazard=new T.MeshStandardMaterial({color:0xe6b52c,roughness:.7});
+ private hazard=new T.MeshStandardMaterial({color:0xe6b52c,roughness:.7,side:T.DoubleSide});
  private machine=new T.MeshStandardMaterial({color:0xd9dce0,roughness:.65});
  private blue=new T.MeshStandardMaterial({color:0x355d87,roughness:.65});
- private dark=new T.MeshStandardMaterial({color:0x30383b,roughness:.85});
+ private dark=new T.MeshStandardMaterial({color:0x30383b,roughness:.85,side:T.DoubleSide});
  private wood=new T.MeshStandardMaterial({color:0x846b50,roughness:.9});
  private glass=new T.MeshBasicMaterial({color:0xd9e4dc,toneMapped:false});
  private emitter=new T.MeshBasicMaterial({color:0xffe6bb,toneMapped:false});
@@ -92,7 +92,10 @@ export class ParkingArea{
    add(lo,hi,l,r,.78,.78,this.dark,.2);
    add(lo,hi,l,l,0,.78,this.hazard,.2);
    add(lo,hi,r,r,.78,0,this.hazard,.2);
-   if(nose>=a&&nose<b)yellow.push({s:nose,o,y:.39,x:1.24,h:.78,z:.12});
+   for(const end of [tip,nose])if(end>=a&&end<b){
+    const w=width(end);yellow.push({s:end,o,y:.39,x:2*w,h:.78,z:.035});
+   }
+   add(lo,hi,l,r,0,0,this.dark,.2);
    if(tip>=a&&tip<b)props.push({s:tip,o,y:2.25,x:.28,h:4.5,z:.32});
    for(let j=0;j<8;j++){const s=tip+dir*(5+j*1.6);const lo=Math.max(a,s-.12),hi=Math.min(b,s+.12);const w=Math.max(.15,1.05-j*.12);add(lo,hi,flat(o-w),flat(o+w),.026,.026,this.paint);}
   }
@@ -137,7 +140,11 @@ export class ParkingArea{
   instances(this.blue,blue);instances(this.dark,dark);instances(this.wood,wood);
   instances(this.glass,glass);instances(this.emitter,lights);instances(concrete,walls);
   instances(this.machine,machines);instances(this.hazard,yellow);instances(steel,props);
+  const fallback=new T.Group();fallback.name='legacy-parking-lights';
+  const before=g.children.length;
   instances(steel,items);instances(this.emitter,fixtures.map(f=>({s:f.s,o:f.o,y:f.y,x:.42,h:.12,z:.65})));
+  for(const child of g.children.slice(before))fallback.add(child);
+  if(fallback.children.length)g.add(fallback);
   if(id===Math.floor(PARKING.start/CHUNK)){
    const s=PARKING.start-25,o=-HALF_WIDTH-1.0,p=point(s,o),q=point(s+1,o),canvas=document.createElement('canvas');
    canvas.width=roadTextureCap(128,this.quality);canvas.height=canvas.width;const ctx=canvas.getContext('2d')!;

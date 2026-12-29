@@ -9,7 +9,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {CHUNK,HALF_WIDTH,point,tunnel,isUnderpassChunk,wanganRedAmount,streetLightAnchor,STREET_EMITTER_INSET,STREET_EMITTER_HEIGHT,STREET_POLE_OFFSET} from './ExpresswayProfile';
 import {CUTTING,cuttingChunk,cuttingWallHeight} from './CuttingProfile';
 import {ParkingArea} from './ParkingArea';
-import {parkingBarrierRanges,parkingEnabled,parkingOpening,streetFixtureStations,PARKING} from './ParkingProfile';
+import {parkingBarrierRanges,parkingEnabled,parkingOpening,streetFixtureStations,parkingFixtures,PARKING} from './ParkingProfile';
 import {cuttingBarriers} from './CuttingGeometry';
 import {stripData} from './ExpresswayStripData';
 import {ExpresswayDetail,roadDetailTextures} from './ExpresswayDetail';
@@ -45,16 +45,21 @@ export class ExpresswayRoad{
   }catch(e){console.warn('Street light model unavailable; retaining fallback',e);}
  }
  private replaceStreetLights(id:number,g:T.Group){
-  if(tunnel(id*CHUNK+1)||(this.detailed&&isUnderpassChunk(id))||!this.streetParts.length)return;
-  const old=g.getObjectByName('legacy-street-lights');if(!old)return;
+  if(!this.streetParts.length)return;
+  const old=g.getObjectByName('legacy-street-lights'),parking=g.getObjectByName('legacy-parking-lights');
+  if(!old&&!parking)return;
+  const stations:{s:number;post:number;target:number;scale:number}[]=[];
+  if(old)for(const {s,side} of streetFixtureStations(id))stations.push({s,post:side*STREET_POLE_OFFSET,target:side*(STREET_POLE_OFFSET-1),scale:this.streetScale});
+  if(parking)for(const f of parkingFixtures(id))stations.push({s:f.s,post:f.post,target:f.o,scale:this.streetScale*f.y/STREET_EMITTER_HEIGHT});
   const group=new T.Group(),d=new T.Object3D(),m=new T.Matrix4(),base=new T.Matrix4().makeTranslation(0,-this.streetBase,0);
   for(const part of this.streetParts){
-   const stations=streetFixtureStations(id);const mesh=new T.InstancedMesh(part.geometry,part.material,stations.length);
-   for(let i=0;i<stations.length;i++){const {s,side}=stations[i],p=point(s,side*STREET_POLE_OFFSET),q=point(s,side*(STREET_POLE_OFFSET-1));
-    d.position.set(p.x,p.y,p.z);d.rotation.set(0,Math.atan2(-(q.z-p.z),q.x-p.x),0);d.scale.setScalar(this.streetScale);d.updateMatrix();m.copy(d.matrix).multiply(base).multiply(part.matrixWorld);mesh.setMatrixAt(i,m);}
+   const mesh=new T.InstancedMesh(part.geometry,part.material,stations.length);
+   for(let i=0;i<stations.length;i++){const {s,post,target,scale}=stations[i],p=point(s,post),q=point(s,target);
+    d.position.set(p.x,p.y,p.z);d.rotation.set(0,Math.atan2(-(q.z-p.z),q.x-p.x),0);d.scale.setScalar(scale);d.updateMatrix();m.copy(d.matrix).multiply(base).multiply(part.matrixWorld);mesh.setMatrixAt(i,m);}
    mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();group.add(mesh);
   }
-  g.remove(old);old.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();});g.add(group);
+  for(const fallback of [old,parking])if(fallback){g.remove(fallback);fallback.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();});}
+  g.add(group);
  }
  private disposeStreetLights(){
   const geometries=new Set<T.BufferGeometry>(),materials=new Set<T.Material>(),textures=new Set<T.Texture>();
@@ -203,7 +208,7 @@ export class ExpresswayRoad{
  this.generatorStage='detail';if(this.detailed)this.detail.add(g,id,inside,this.pavementFx,!!this.tunnelV2,this.quality);
  if(!inside&&this.detailed&&isUnderpassChunk(id)&&!cutting)this.fixturePools?.add(g,id,false,this.quality);
  yield g;
- if(parkingEnabled()){this.parking??=new ParkingArea(this.quality);this.parking.add(g,id,this.asphalt,this.concrete,this.steel,this.box,this.panelMaterial);yield g;}
+ if(parkingEnabled()){this.parking??=new ParkingArea(this.quality);this.parking.add(g,id,this.asphalt,this.concrete,this.steel,this.box,this.panelMaterial);this.replaceStreetLights(id,g);yield g;}
   this.generatorStage='merge';const batches=new Map<T.Material,T.Mesh[]>();for(const obj of g.children){if(!(obj instanceof T.Mesh)||obj instanceof T.InstancedMesh||obj.userData.pendingAtlasSurface||obj.geometry===this.box||Array.isArray(obj.material)||obj.material===this.signMaterial)continue;const list=batches.get(obj.material)??[];list.push(obj);batches.set(obj.material,list);}for(const [mat,list] of batches){if(list.length<2)continue;const merged=mergeGeometries(list.map(m=>m.geometry));if(!merged)continue;for(const m of list){g.remove(m);m.geometry.dispose();}merged.computeBoundingSphere();g.add(new T.Mesh(merged,mat));yield g;}
  limitModelTextures(g,textureLimit(this.quality,'environment'),this.quality);return g;}
  private releaseChunk(g:T.Group){g.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();else if(o instanceof T.Mesh&&o.geometry!==this.box)o.geometry.dispose();});}

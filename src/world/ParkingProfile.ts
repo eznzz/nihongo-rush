@@ -41,8 +41,8 @@ export function parkingFixtures(id:number,enabled=parkingEnabled()){
  if(!enabled)return [];
  const fixtures:{s:number;o:number;post:number;y:number;sourceY:number}[]=[];
  for(let s=PARKING.start+40;s<PARKING.end-20;s+=40)if(s>=id*CHUNK&&s<(id+1)*CHUNK){
-  const post=parkingOuter(s)-.65,o=post+1.15,y=5.8;
-  fixtures.push({s,o,post,y,sourceY:y-.08});
+  const post=parkingOuter(s)-.65,o=post+3.30637*5.8/7.33578,y=5.8;
+  fixtures.push({s,o,post,y,sourceY:y-.01});
  }
  return fixtures;
 }

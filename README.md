@@ -41,3 +41,6 @@ At station 1520 m, a 7 × 3 m canopy with four posts, two beverage vending cabin
 
 ### PA V2.5
 Sidewalk and rest apron taper after the split; outer barrier meets the main edge at both ends. Bay markings use 5 m longitudinal vehicle length, 3 m perpendicular width and 35° angle. Continuous tapered cushion shell and reinforced terminal screen posts. Visual acceptance pending.
+
+### PA V2.6 — geometry acceptance and texture preparation
+V2.5 layout accepted by user except cushion visibility and lamp model. Cushion shell uses opaque double-sided surfaces, end caps and underside. Parking reuses street_light.glb with scaled emitter calibration; fallback retained until asset loads. Texture preparation: separate environment PBR, transparent road markings and signage atlases; reuse Wangan asphalt, concrete and acoustic panels. Final UV layout and texture assets pending. Profile tile budgets environment 256/128/64 and markings 256/256/128 (Cinematic/Eco/Low). No new dynamic lights.
