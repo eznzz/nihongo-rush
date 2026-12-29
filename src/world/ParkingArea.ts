@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
 import {PARKING,parkingOuter,parkingFixtures,parkingEnabled,parkingBoundary,parkingSidewalkWidth,parkingTruckExtra} from './ParkingProfile';
+import {MAIN_SECTION,MARK_WIDTH} from './RoadCrossSection';
 import {roadTextureCap} from '../rendering/TextureLimit';
 
 type Edge=(s:number)=>number;
@@ -54,13 +55,9 @@ export class ParkingArea{
   add(a,b,parkingOuter,parkingOuter,-1.2,0,concrete);
   add(Math.max(a,PARKING.split),Math.min(b,PARKING.join),s=>parkingOuter(s)-parkingSidewalkWidth(s),parkingOuter,.16,.16,concrete);
   for(const edge of [parkingOuter,(s:number)=>parkingOuter(s)-parkingSidewalkWidth(s)])add(Math.max(a,PARKING.split),Math.min(b,PARKING.join),edge,edge,0,.16,concrete);
-  add(Math.max(a,PARKING.start+15),Math.min(b,PARKING.end-15),s=>parkingOuter(s)+.20,s=>parkingOuter(s)+.35,.021,.021,this.paint);
-  // Outer edge connects to the main carriageway edge at both ends.
-  for(const [lo,hi] of [[PARKING.start,PARKING.start+15],[PARKING.end-15,PARKING.end]]){
-   const blend=(s:number)=>Math.min(1,Math.min(s-PARKING.start,PARKING.end-s)/15);
-   const edge=(s:number)=>-HALF_WIDTH+.925+(parkingOuter(s)+.275-(-HALF_WIDTH+.925))*blend(s);
-   add(Math.max(a,lo),Math.min(b,hi),s=>edge(s)-.075,s=>edge(s)+.075,.021,.021,this.paint);
-  }
+  // Match the main edge exactly at the site limits; continuous metric width.
+  const edge=(s:number)=>{const t=Math.max(0,Math.min(1,(s-PARKING.start)/30,(PARKING.end-s)/30));const k=t*t*(3-2*t);return -MAIN_SECTION.edge+(parkingOuter(s)+.275+MAIN_SECTION.edge)*k;};
+  add(a,b,s=>edge(s)-MARK_WIDTH/2,s=>edge(s)+MARK_WIDTH/2,.021,.021,this.paint);
   // Match the existing Wangan concrete barrier cross-section along the outer perimeter.
   const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
   for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];add(a,b,s=>parkingBoundary(s)-x,s=>parkingBoundary(s)-u,y,v,barrier);}
@@ -94,8 +91,8 @@ export class ParkingArea{
     const access=Array.from({length:PARKING.truckBays},(_,j)=>PARKING.truckStart+j*PARKING.truckPitch).some(t=>s>=t-2&&s<=t+PARKING.truckLength+2);
     if(access)continue;
     const w=Math.min(PARKING.truckBuffer,parkingTruckExtra(s));if(w<.18)continue;
-    mark(s,s+w+.18,at=>safety(at)+Math.min(w,Math.max(0,at-s-.18)),at=>safety(at)+Math.min(w,at-s));
-    mark(s,s+2,at=>safety(at)+w-.10,at=>safety(at)+w);
+    mark(s,s+w+.18,at=>safety(at)+Math.min(w,Math.max(0,at-s-.18)),at=>safety(at)+Math.min(w,Math.max(0,at-s)));
+    mark(s,s+2,at=>safety(at)+Math.min(w,Math.max(0,parkingTruckExtra(at)))-.10,at=>safety(at)+Math.min(w,Math.max(0,parkingTruckExtra(at))));
    }
    if(paintParts.length){
     const pos:number[]=[],uv:number[]=[],indices:number[]=[];
@@ -136,8 +133,8 @@ export class ParkingArea{
    const half=(s:number)=>.62*Math.max(0,1-Math.abs(s-nose)/length);
    for(const side of [-1,1])add(Math.max(a,from),Math.min(b,to),s=>o+side*half(s)-.055,s=>o+side*half(s)+.055,.026,.026,this.paint);
    for(let j=1;j<10;j++){const s=nose+dir*j*2,lo=Math.max(a,s-.65),hi=Math.min(b,s+.65);
-    const edge=(at:number)=>o+(at-s)*.8;
-    add(lo,hi,at=>Math.max(o-half(at),Math.min(o+half(at),edge(at)-.09)),at=>Math.max(o-half(at),Math.min(o+half(at),edge(at)+.09)),.027,.027,this.paint);
+    const edge=(at:number)=>o+dir*(at-s)*.8;
+    add(lo,hi,at=>Math.max(o-half(at),Math.min(o+half(at),edge(at)-.09)),at=>Math.max(o-half(at),Math.min(o+half(at),edge(at)+.09)),.027,.027,this.paint,.15);
    }
   }
   // Rest area: all objects stay behind the 1.5 m clear sidewalk.

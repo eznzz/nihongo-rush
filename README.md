@@ -53,3 +53,6 @@ Nominal parking travel lane narrowed from 6 m to 3.8 m; truck bay dimensions, sa
 
 ### PA V2.8 — marking and material pass
 Approved road geometry retained. Main-road opening dashes clipped to exact entrance/exit ranges, outer edge connected at endpoints, damper approach markings changed to outlined tapered islands. Initial shared procedural paint microtexture uses the existing profile cap (up to 128 px); asphalt unchanged. Final photographic atlas and visual acceptance pending. Design references: https://www.shutoko.co.jp/-/media/pdf/responsive/corporate/company/press/h24/6/0615ooipa.pdf and https://www.shutoko.jp/news/2024/12/23-kawaguchi/ .
+
+### PA V2.8 — marking integration / texture preparation
+Approved V2.7.1 physical geometry retained. Outer edge paint joins the main road at the exact MAIN_SECTION.edge and MARK_WIDTH, with a smooth 30 m transition. Opening dashes use a global station grid; gore hatching reverses at the exit. Texture master planned for paint, crash cushion, vending machines, shelter, bench and WC signage; existing asphalt and acoustic panels reused. References: https://www.shutoko.co.jp/activities/maintenance-operation-renewal/traffic-safety/Installation/ and https://www.shutoko.co.jp/activities/maintenance-operation-renewal/traffic/countermeasure/confluence/ . Visual acceptance pending.
