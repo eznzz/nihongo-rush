@@ -13,16 +13,16 @@ export class PeripheralBlur {
  private scene=new T.Scene();private camera=new T.Camera();private geometry=new T.PlaneGeometry(2,2);
  private vertex='varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
  private blur=new T.ShaderMaterial({vertexShader:this.vertex,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{source:{value:this.full.texture},amount:{value:0},pixel:{value:new T.Vector2()},cinema:{value:0}},fragmentShader:`varying vec2 vUv;uniform sampler2D source;uniform float amount;uniform vec2 pixel;uniform float cinema;
- void main(){vec2 d=(vUv-vec2(.5,.52))*amount*.42;vec2 r=pixel*mix(16.,22.,amount);vec4 sum=texture2D(source,vUv)*2.;vec3 glow=vec3(0.);
- for(int i=0;i<6;i++){float a=float(i)*1.04719755;vec2 ring=vec2(cos(a),sin(a))*r;vec3 c=texture2D(source,vUv+ring+d*(float(i)/7.-.5)*3.).rgb;sum+=vec4(c,1.);glow+=max(c-vec3(.65),vec3(0.));}
- gl_FragColor=vec4(sum.rgb*.125,dot(glow*.1666667,vec3(.2126,.7152,.0722))*cinema);}`});
+ void main(){vec2 d=(vUv-vec2(.5,.52))*amount*.12;vec3 sum=vec3(0.);float total=0.;
+ for(int i=0;i<9;i++){float t=float(i)/8.-.5;float w=1.-abs(t);vec3 c=texture2D(source,clamp(vUv+d*t,vec2(0.),vec2(1.))).rgb;sum+=c*w;total+=w;}
+ gl_FragColor=vec4(sum/total,1.);}`});
  private bokeh=new T.ShaderMaterial({vertexShader:this.vertex,depthTest:false,depthWrite:false,toneMapped:false,uniforms:{source:{value:this.full.texture},depthMap:{value:this.depth},pixel:{value:new T.Vector2()},nearPlane:{value:.1},farPlane:{value:650}},fragmentShader:`varying vec2 vUv;uniform sampler2D source;uniform sampler2D depthMap;uniform vec2 pixel;uniform float nearPlane;uniform float farPlane;
  float depthAt(vec2 uv){float z=texture2D(depthMap,uv).r;return nearPlane*farPlane/(farPlane-z*(farPlane-nearPlane));}
  void main(){float center=depthAt(vUv);float central=(1.-smoothstep(.14,.32,abs(vUv.x-.5)))*smoothstep(.49,.70,vUv.y);float radius=mix(3.,mix(18.,6.,central),smoothstep(8.,85.,center));vec3 sum=vec3(0.);float total=0.;
  for(int i=0;i<BOKEH_SAMPLES;i++){float k=float(i)+.5;float a=k*2.39996323;vec2 uv=clamp(vUv+vec2(cos(a),sin(a))*sqrt(k/float(BOKEH_SAMPLES))*radius*pixel,vec2(0.),vec2(1.));float d=depthAt(uv);vec3 c=texture2D(source,uv).rgb;float w=smoothstep(center*.55,center*.90,d);w*=1.+min(2.,max(0.,dot(c,vec3(.2126,.7152,.0722))-.65));sum+=c*w;total+=w;}
  gl_FragColor=vec4(total>.001?sum/total:texture2D(source,vUv).rgb,1.);}`});
  private composite=new T.ShaderMaterial({vertexShader:this.vertex,depthTest:false,depthWrite:false,uniforms:{source:{value:this.full.texture},soft:{value:this.half.texture},bokehMap:{value:this.bokehTarget.texture},depthMap:{value:this.depth},nearPlane:{value:.1},farPlane:{value:650},time:{value:0},amount:{value:0},cinema:{value:0},tunnel:{value:0},v14:{value:0},grainEnabled:{value:1},noiseMap:{value:this.grainTexture},noiseOffset:{value:new T.Vector2()}},fragmentShader:`varying vec2 vUv;uniform sampler2D source;uniform sampler2D soft;uniform sampler2D bokehMap;uniform sampler2D depthMap;uniform float nearPlane;uniform float farPlane;uniform float time;uniform float amount;uniform float cinema;uniform float tunnel;uniform float v14;uniform float grainEnabled;uniform sampler2D noiseMap;uniform vec2 noiseOffset;
- void main(){vec2 p=(vUv-vec2(.5,.48))*vec2(2.5,1.7);float mask=smoothstep(.14,.38,abs(vUv.x-.5))*amount;
+ void main(){vec2 p=(vUv-vec2(.5,.48))*vec2(2.5,1.7);float mask=smoothstep(.10,.30,abs(vUv.x-.5))*amount;
  float z=texture2D(depthMap,vUv).r;float dist=nearPlane*farPlane/(farPlane-z*(farPlane-nearPlane));
  float distant=smoothstep(65.,180.,dist)*.26;
  float skyline=smoothstep(.53,.73,vUv.y)*smoothstep(12.,38.,dist)*.88*(1.-tunnel);
@@ -37,7 +37,7 @@ export class PeripheralBlur {
  
  async warm(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.Camera){
  if(!renderer.extensions.has('EXT_color_buffer_float')){await renderer.compileAsync(scene,camera);return;}
- const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),material=this.quad.material;
+ this.full.samples=Math.min(2,renderer.capabilities.maxSamples);const previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),mip=renderer.getActiveMipmapLevel(),material=this.quad.material;
  try{renderer.setRenderTarget(this.full);await renderer.compileAsync(scene,camera);this.quad.material=this.blur;renderer.setRenderTarget(this.half);await renderer.compileAsync(this.scene,this.camera);if(this.bokehEnabled){this.quad.material=this.bokeh;renderer.setRenderTarget(this.bokehTarget);await renderer.compileAsync(this.scene,this.camera);}this.quad.material=this.composite;renderer.setRenderTarget(null);await renderer.compileAsync(this.scene,this.camera);}finally{this.quad.material=material;renderer.setRenderTarget(previous,face,mip);}
  }
  render(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.Camera,speed:number,dt:number,enabled:boolean,tunnel=0,measure?:(label:string,run:()=>void)=>void){
@@ -45,7 +45,7 @@ export class PeripheralBlur {
  const target=enabled?T.MathUtils.smoothstep(speed,10/3.6,115/3.6):0;
  this.strength=enabled?T.MathUtils.lerp(this.strength,target,1-Math.exp(-4*Math.min(.1,Math.max(0,dt)))):0;
  if(!enabled||!renderer.extensions.has('EXT_color_buffer_float')){pass('scene',()=>renderer.render(scene,camera));return;}
- renderer.getDrawingBufferSize(this.size);const w=Math.max(1,this.size.x),h=Math.max(1,this.size.y);
+ this.full.samples=Math.min(2,renderer.capabilities.maxSamples);renderer.getDrawingBufferSize(this.size);const w=Math.max(1,this.size.x),h=Math.max(1,this.size.y);
  if(w!==this.width||h!==this.height){this.width=w;this.height=h;this.full.setSize(w,h);this.half.setSize(Math.max(1,Math.floor(w/2)),Math.max(1,Math.floor(h/2)));if(this.bokehEnabled)this.bokehTarget.setSize(Math.max(1,Math.floor(w*this.bokehScale)),Math.max(1,Math.floor(h*this.bokehScale)));}
  this.composite.uniforms.tunnel.value=tunnel;this.time+=dt;this.grainFrame++;this.composite.uniforms.noiseOffset.value.set((Math.imul(this.grainFrame,73)&255),(Math.imul(this.grainFrame,151)&255));this.composite.uniforms.time.value=this.time; if(camera instanceof T.PerspectiveCamera){this.composite.uniforms.nearPlane.value=camera.near;this.composite.uniforms.farPlane.value=camera.far;}this.bokeh.uniforms.pixel.value.set(1/w,1/h);this.bokeh.uniforms.nearPlane.value=this.composite.uniforms.nearPlane.value;this.bokeh.uniforms.farPlane.value=this.composite.uniforms.farPlane.value;this.blur.uniforms.pixel.value.set(1/w,1/h);this.blur.uniforms.amount.value=this.strength;this.composite.uniforms.amount.value=this.blurEnabled?this.strength:0;this.composite.uniforms.soft.value=this.blurEnabled?this.half.texture:this.full.texture;this.composite.uniforms.bokehMap.value=this.bokehEnabled?this.bokehTarget.texture:this.full.texture;
  try{pass('scene',()=>{renderer.setRenderTarget(this.full);renderer.render(scene,camera);});if(this.blurEnabled)pass('blur',()=>{this.quad.material=this.blur;renderer.setRenderTarget(this.half);renderer.render(this.scene,this.camera);});if(this.bokehEnabled)pass('bokeh',()=>{this.quad.material=this.bokeh;renderer.setRenderTarget(this.bokehTarget);renderer.render(this.scene,this.camera);});pass('composite',()=>{this.quad.material=this.composite;renderer.setRenderTarget(null);renderer.render(this.scene,this.camera);});}finally{renderer.setRenderTarget(null);}
