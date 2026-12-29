@@ -32,3 +32,6 @@ Enable with `?map=expressway&parkingArea=1`. Pilot remains 1320–1800 m. Previe
 
 ### PA V2.2 — rest area geometry preview
 At station 1520 m, a 7 × 3 m canopy with four posts, two beverage vending cabinets, two slatted benches, recycling bin, two emissive ceiling fixtures and protective bollards. A compact WC exterior at 1531 m has two door panels; no interior or final signage. All props are behind the clear 1.5 m sidewalk, within the 5 m rest apron. Shared box geometry and instanced materials; no new textures or dynamic lights. Final UV atlas, signage, baked illumination, pedestrian/prop collision and visual acceptance pending.
+
+### PA V2.3
+35-degree bays (24 nominal places to fit the existing row), corrected panel UV orientation and horizontal rails using the existing acoustic material, double-sided parking concrete barrier faces, extended right-hand standard screens, revised tapered crash cushion geometry and advance PA sign. Prototype geometry; exact Japanese sign and cushion certification and visual acceptance pending.
