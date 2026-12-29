@@ -2,7 +2,8 @@ import * as T from 'three';
 import {capLoadedTexture,roadTextureCap} from '../rendering/TextureLimit';
 export const hqSurface=()=>new URLSearchParams(location.search).get('hqSurface')!=='0';
 export function hqTexture(name:string,srgb=true){
- const t=new T.TextureLoader().load(import.meta.env.BASE_URL+'textures/wangan_hq/'+name+'.webp',t=>capLoadedTexture(t,roadTextureCap(name.startsWith('asphalt_')?1024:256)),undefined,e=>console.error('Wangan HQ texture failed',name,e));
+ const t=new T.TextureLoader().load(import.meta.env.BASE_URL+'textures/wangan_hq/'+name+'.webp',t=>capLoadedTexture(t,name.startsWith('asphalt_')?512:roadTextureCap()),undefined,e=>console.error('Wangan HQ texture failed',name,e));
+ if(name.startsWith('asphalt_'))t.userData.asphalt512=true;
  t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.minFilter=T.LinearMipmapLinearFilter;return t;
 }
 export function roadPaint(arrow=false){
