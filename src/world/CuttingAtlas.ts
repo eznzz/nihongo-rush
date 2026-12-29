@@ -11,10 +11,10 @@ export function applyCuttingAtlas(material:T.MeshStandardMaterial){
  let cancelled=false;
  const discard=()=>{for(const t of loaded)t.dispose();loaded.length=0;};
  const load=(channel:string)=>new Promise<T.Texture>((resolve,reject)=>{
-  loader.load(import.meta.env.BASE_URL+'textures/'+profile+'_'+channel+'.webp',t=>{
+  loader.load(import.meta.env.BASE_URL+'textures/'+profile+'_'+channel+'.webp?v=2',t=>{
    if(cancelled){t.dispose();reject(Error('cancelled'));return;}
    if(t.image.width!==width||t.image.height!==height){t.dispose();reject(Error('invalid cutting '+channel+' dimensions'));return;}
-   t.name='cutting-realistic-v1-'+channel;
+   t.name='cutting-smooth-v2-'+channel;
    t.userData.wanganAtlas=true;t.userData.atlasTileSize=tile;
    t.colorSpace=channel==='basecolor'?T.SRGBColorSpace:T.NoColorSpace;
    t.wrapS=t.wrapT=T.ClampToEdgeWrapping;
