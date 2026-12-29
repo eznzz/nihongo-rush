@@ -104,33 +104,40 @@ function cuttingSignGeometry(id:number,modern:boolean){
 function wanganPavementMaterial(profile:string|null){
  const n=asphaltTextureCap(profile),canvas=document.createElement('canvas');canvas.width=canvas.height=n;
  const ctx=canvas.getContext('2d')!;ctx.scale(n/256,n/256);
- ctx.fillStyle='#deded5';ctx.font='bold 27px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
- [...'速度落せ'].forEach((ch,j)=>ctx.fillText(ch,64,19+j*30));
- [...'追突注意'].forEach((ch,j)=>ctx.fillText(ch,192,19+j*30));
- ctx.fillRect(8,136,112,112);
+ // Individual glyph cells: upright characters, independently stretched along travel.
+ const glyphs=[...'速度落せ追突注意'];
+ ctx.fillStyle='#deded5';ctx.font='900 72px "Noto Sans CJK JP","Yu Gothic","Hiragino Kaku Gothic ProN",Meiryo,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ for(let i=0;i<8;i++){
+  const x=(i%4)*64+32,y=Math.floor(i/4)*96+48;
+  ctx.save();ctx.translate(x,y);ctx.scale(.76,1);ctx.fillText(glyphs[i],0,0);ctx.restore();
+ }
+ ctx.fillRect(8,208,48,32);
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.userData.textureCategory='asphalt';map.anisotropy=4;
- return new T.MeshStandardMaterial({map,roughness:.98,metalness:0,alphaTest:.35,polygonOffset:true,polygonOffsetFactor:-2});
+ return new T.MeshStandardMaterial({map,roughness:.98,metalness:0,alphaTest:.3,polygonOffset:true,polygonOffsetFactor:-2});
 }
 function wanganPavementGeometry(id:number){
  const a=id*CHUNK,b=a+CHUNK,positions:number[]=[],uv:number[]=[],indices:number[]=[];
  const patch=(s:number,o:number,w:number,len:number,k:number)=>{
-  const rows=Math.ceil(len/1),base=positions.length/3;
-  const u0=(k%2*128+12)/256,u1=(k%2*128+116)/256,v0=1-(Math.floor(k/2)*128+124)/256,v1=1-(Math.floor(k/2)*128+4)/256;
+  const lo=Math.max(s,a),hi=Math.min(s+len,b);if(hi<=lo)return;
+  const rows=Math.ceil((hi-lo)/.5),base=positions.length/3;
+  const u0=(k%4*64+3)/256,u1=(k%4*64+61)/256,v0=1-(Math.floor(k/4)*96+93)/256,v1=1-(Math.floor(k/4)*96+3)/256;
   for(let j=0;j<=rows;j++)for(let i=0;i<2;i++){
-   const p=point(s+len*j/rows,o+(i-.5)*w);positions.push(p.x,p.y+.032,p.z);
-   uv.push(i?u1:u0,k===2?.25:v1+(v0-v1)*j/rows);
+   const at=lo+(hi-lo)*j/rows,p=point(at,o+(i-.5)*w);positions.push(p.x,p.y+.032,p.z);
+   uv.push(k===8?.125:i?u1:u0,k===8?.125:v0+(v1-v0)*(at-s)/len);
   }
   for(let j=0;j<rows;j++){const q=base+j*2;indices.push(q,q+1,q+2,q+1,q+3,q+2);}
  };
- for(let s=Math.ceil(a/6)*6;s+2<b;s+=6)if(wanganCurveWarning(s)){
-  for(const o of [-3.25,0,3.25])for(const side of [-1,1])patch(s,o+side*1.28,.16,1.8,2);
+ const word=(s:number,k:number)=>{for(const o of [-3.25,0,3.25])for(let j=0;j<4;j++)patch(s+j*2.7,o,1.65,2.4,k+j);};
+ for(let s=Math.ceil((a-2)/6)*6;s<b;s+=6)if(wanganCurveWarning(s)){
+  for(const o of [-3.25,0,3.25])for(const side of [-1,1])patch(s,o+side*1.28,.16,1.8,8);
  }
- for(let s=Math.ceil(a/2)*2;s+9<b;s+=2){
-  if(wanganCurveWarning(s)&&!wanganCurveWarning(s-2)){
-   for(const o of [-3.25,0,3.25])patch(s,o,1.4,8,0);
-  }
+ // Scan across chunk edges so a warning is never lost at a streaming boundary.
+ for(let s=Math.ceil((a-12+24)/2)*2;s<b+32;s+=2){
+  if(wanganCurveWarning(s)&&!wanganCurveWarning(s-2))word(s-24,0);
  }
- if(((id%12)+12)%12===4)for(const o of [-3.25,0,3.25])patch(b-36,o,1.4,8,1);
+ for(let cycle=Math.floor((a-160)/(12*CHUNK));cycle<=Math.floor(b/(12*CHUNK));cycle++){
+  const portal=cycle*12*CHUNK+5*CHUNK;word(portal-48,4);
+ }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();return g;
 }
 
