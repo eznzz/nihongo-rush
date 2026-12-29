@@ -44,3 +44,6 @@ Sidewalk and rest apron taper after the split; outer barrier meets the main edge
 
 ### PA V2.6 — geometry acceptance and texture preparation
 V2.5 layout accepted by user except cushion visibility and lamp model. Cushion shell uses opaque double-sided surfaces, end caps and underside. Parking reuses street_light.glb with scaled emitter calibration; fallback retained until asset loads. Texture preparation: separate environment PBR, transparent road markings and signage atlases; reuse Wangan asphalt, concrete and acoustic panels. Final UV layout and texture assets pending. Profile tile budgets environment 256/128/64 and markings 256/256/128 (Cinematic/Eco/Low). No new dynamic lights.
+
+### PA V2.7
+Three empty parallel truck bays (13 x 3.5 m) along the right median barrier, 0.8 m painted safety buffer with access gaps and 40 m width transitions. Existing six-metre travel lane retained nominally by widening the outer footprint by up to 4.3 m. Paint batched per chunk. Truck spawning not added. Visual acceptance pending; future marking atlas may include 大型.

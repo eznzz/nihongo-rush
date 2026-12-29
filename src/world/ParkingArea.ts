@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
-import {PARKING,parkingOuter,parkingFixtures,parkingEnabled,parkingBoundary,parkingSidewalkWidth} from './ParkingProfile';
+import {PARKING,parkingOuter,parkingFixtures,parkingEnabled,parkingBoundary,parkingSidewalkWidth,parkingTruckExtra} from './ParkingProfile';
 import {roadTextureCap} from '../rendering/TextureLimit';
 
 type Edge=(s:number)=>number;
@@ -66,7 +66,33 @@ export class ParkingArea{
    for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];add(c,d,s=>inner(s)+u,s=>inner(s)+x,v,y,barrier);}
 
    add(c,d,s=>screen(s)-.09,s=>screen(s)+.09,4.5,4.5,steel);
-   const bayEdge=-HALF_WIDTH-PARKING.gap-PARKING.lane;
+   const bayEdge=-HALF_WIDTH-PARKING.gap-PARKING.lane-PARKING.truckWidth-PARKING.truckBuffer;
+   // Right-hand truck bays, parallel to the median barrier. Batch paint per chunk.
+   const paintParts:T.BufferGeometry[]=[];
+   const mark=(lo:number,hi:number,l:Edge,r:Edge)=>{lo=Math.max(c,lo);hi=Math.min(d,hi);if(hi>lo)paintParts.push(ribbon(lo,hi,l,r,.026,.026,.5));};
+   const right=-HALF_WIDTH-PARKING.gap-.15;
+   const truckEdge=right-PARKING.truckWidth;
+   const bufferEdge=truckEdge-PARKING.truckBuffer;
+   const safety=(s:number)=>right-parkingTruckExtra(s);
+   mark(PARKING.split,PARKING.join,s=>safety(s),s=>safety(s)+.12);
+   for(let j=0;j<PARKING.truckBays;j++){
+    const start=PARKING.truckStart+j*PARKING.truckPitch,end=start+PARKING.truckLength;
+    mark(start,end,flat(right-.12),flat(right));
+    for(const s of [start,end])mark(s,s+.12,flat(truckEdge),flat(right));
+    // Dashed access edge: no physical obstruction or parked truck spawn.
+    for(let s=start;s<end;s+=2)mark(s,Math.min(s+1,end),flat(truckEdge),flat(truckEdge+.12));
+   }
+   for(let s=PARKING.split+2;s<PARKING.join-2;s+=2){
+    const access=Array.from({length:PARKING.truckBays},(_,j)=>PARKING.truckStart+j*PARKING.truckPitch).some(t=>s>=t-2&&s<=t+PARKING.truckLength+2);
+    if(access)continue;
+    const w=Math.min(PARKING.truckBuffer,parkingTruckExtra(s));if(w<.18)continue;
+    mark(s,s+w+.18,at=>safety(at)+Math.min(w,Math.max(0,at-s-.18)),at=>safety(at)+Math.min(w,at-s));
+   }
+   if(paintParts.length){
+    const pos:number[]=[],uv:number[]=[],indices:number[]=[];
+    for(const part of paintParts){const offset=pos.length/3;pos.push(...Array.from(part.getAttribute('position').array));uv.push(...Array.from(part.getAttribute('uv').array));indices.push(...Array.from(part.index!.array,v=>v+offset));part.dispose();}
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();g.add(new T.Mesh(geo,this.paint));
+   }
    const pitch=PARKING.bayWidth/Math.sin((PARKING.bayAngle*Math.PI/180)),run=PARKING.bayDepth/Math.tan((PARKING.bayAngle*Math.PI/180));
    for(let i=0;i<=PARKING.bays;i++){
     const s=PARKING.bayStart+i*pitch;
