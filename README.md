@@ -22,3 +22,7 @@ Fixed 120 Hz simulation clock, separate physics and presentation. Surface parame
 ## Development roadmap
 
 [Living roadmap — outstanding tasks, priorities and verification gates](ROADMAP.md). Update it alongside every development task.
+
+## Wangan PA V2 — geometry preview
+
+Enable with `?map=expressway&parkingArea=1`. Pilot remains 1320–1800 m. Preview starts on the parking access lane; 6 m circulation lane, 32 angled 60-degree bays (2.8 m nominal width), 1.5 m raised sidewalk, 4.5 m parking screens using existing panel material, existing asphalt and light budget. Temporary crash cushion and vending cabinet geometry only. New texture atlas deferred until visual acceptance. Parked fleet, boss, knockable cones, final collision and sign/UV acceptance remain pending. Dimensions are design targets, not certified Japanese standards.

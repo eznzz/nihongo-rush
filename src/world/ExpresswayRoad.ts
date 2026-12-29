@@ -110,7 +110,7 @@ export class ExpresswayRoad{
  private *make(id:number){this.generatorStage='asphaltVertices';const g=new T.Group(),a=id*CHUNK,b=a+CHUNK,inside=tunnel(a+1),cutting=cuttingChunk(id,this.detailed),w=HALF_WIDTH;g.add(yield* this.asphaltStrip(a,b,-w,w,0,inside&&this.tunnelV2&&this.tunnelAsphalt?this.tunnelAsphalt:cutting?this.cuttingLightMaterial():parkingEnabled()&&a<PARKING.end&&b>PARKING.start?this.parkingRoadMaterial():this.asphalt,g));yield g;this.generatorStage='barriersAndMarkings';if(cutting){g.add(new T.Mesh(cuttingBarriers(id,!!this.tunnelV2),this.concrete));yield g;}for(const side of [-1,1]){const o=side*w,ranges=side===-1&&!inside?parkingBarrierRanges(a,b):[[a,b]];if(!inside&&(cutting||this.smoothBarriers||this.noisePanels)){
  const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
  if(!cutting)for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];for(const [start,end] of ranges)g.add(this.strip(start,end,o+side*x,o+side*u,y,v,this.concrete));yield g;}
- if(!cutting&&this.noisePanels&&((id%12)+12)%12<4){
+ if(!cutting&&this.noisePanels&&(((id%12)+12)%12<4||(side===1&&parkingEnabled()&&a<PARKING.end&&b>PARKING.start))){
   const center=o+side*.34;
   if(this.acousticV2){
    const positions:number[]=[],uvs:number[]=[],indices:number[]=[];
@@ -203,7 +203,7 @@ export class ExpresswayRoad{
  this.generatorStage='detail';if(this.detailed)this.detail.add(g,id,inside,this.pavementFx,!!this.tunnelV2,this.quality);
  if(!inside&&this.detailed&&isUnderpassChunk(id)&&!cutting)this.fixturePools?.add(g,id,false,this.quality);
  yield g;
- if(parkingEnabled()){this.parking??=new ParkingArea(this.quality);this.parking.add(g,id,this.asphalt,this.concrete,this.steel,this.box);yield g;}
+ if(parkingEnabled()){this.parking??=new ParkingArea(this.quality);this.parking.add(g,id,this.asphalt,this.concrete,this.steel,this.box,this.panelMaterial);yield g;}
   this.generatorStage='merge';const batches=new Map<T.Material,T.Mesh[]>();for(const obj of g.children){if(!(obj instanceof T.Mesh)||obj instanceof T.InstancedMesh||obj.userData.pendingAtlasSurface||obj.geometry===this.box||Array.isArray(obj.material)||obj.material===this.signMaterial)continue;const list=batches.get(obj.material)??[];list.push(obj);batches.set(obj.material,list);}for(const [mat,list] of batches){if(list.length<2)continue;const merged=mergeGeometries(list.map(m=>m.geometry));if(!merged)continue;for(const m of list){g.remove(m);m.geometry.dispose();}merged.computeBoundingSphere();g.add(new T.Mesh(merged,mat));yield g;}
  limitModelTextures(g,textureLimit(this.quality,'environment'),this.quality);return g;}
  private releaseChunk(g:T.Group){g.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();else if(o instanceof T.Mesh&&o.geometry!==this.box)o.geometry.dispose();});}

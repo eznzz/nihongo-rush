@@ -17,9 +17,11 @@ export class ParkingArea{
  private asphalt?:T.MeshStandardMaterial;
  private paint=new T.MeshStandardMaterial({color:0xd9d8c8,roughness:.92,side:T.DoubleSide});
  private screen=new T.MeshStandardMaterial({color:0x858f95,roughness:.85,side:T.DoubleSide});
+ private hazard=new T.MeshStandardMaterial({color:0xe6b52c,roughness:.7});
+ private machine=new T.MeshStandardMaterial({color:0xd9dce0,roughness:.65});
  private emitter=new T.MeshBasicMaterial({color:0xffe6bb,toneMapped:false});
  constructor(private quality:string|null){}
- add(g:T.Group,id:number,asphalt:T.MeshStandardMaterial,concrete:T.Material,steel:T.Material,box:T.BoxGeometry){
+ add(g:T.Group,id:number,asphalt:T.MeshStandardMaterial,concrete:T.Material,steel:T.Material,box:T.BoxGeometry,panel:T.Material){
   if(!parkingEnabled())return;
   const a=Math.max(id*CHUNK,PARKING.start),b=Math.min((id+1)*CHUNK,PARKING.end);
   if(b<=a)return;
@@ -30,31 +32,38 @@ export class ParkingArea{
   // Shared station/height basis: widened asphalt is contiguous with the main carriageway.
   add(a,b,parkingOuter,main,0,0,this.asphalt);
   add(a,b,parkingOuter,parkingOuter,-1.2,0,concrete);
-  add(a,b,s=>parkingOuter(s)-.22,parkingOuter,.48,.48,concrete);
-  for(const o of [0,-.22])add(a,b,s=>parkingOuter(s)+o,s=>parkingOuter(s)+o,0,.48,concrete);
-  add(Math.max(a,PARKING.start+15),Math.min(b,PARKING.end-15),s=>parkingOuter(s)+.20,s=>parkingOuter(s)+.30,.021,.021,this.paint);
+  add(a,b,s=>parkingOuter(s)-1.5,parkingOuter,.16,.16,concrete);
+  for(const o of [0,-1.5])add(a,b,s=>parkingOuter(s)+o,s=>parkingOuter(s)+o,0,.16,concrete);
+  add(Math.max(a,PARKING.start+15),Math.min(b,PARKING.end-15),s=>parkingOuter(s)+.20,s=>parkingOuter(s)+.35,.021,.021,this.paint);
   const c=Math.max(a,PARKING.split),d=Math.min(b,PARKING.join);
   if(d>c){
    // Continuous median apron and acoustic screen; no gaps across chunk seams.
    add(c,d,inner,main,.04,.04,concrete);
    const screen=flat(-HALF_WIDTH-.34);
-   add(c,d,screen,screen,1.05,2.85,this.screen);
-   add(c,d,flat(-HALF_WIDTH-.43),flat(-HALF_WIDTH-.25),2.85,2.85,steel);
+   add(c,d,screen,screen,1.05,4.5,panel);
+   add(c,d,s=>parkingOuter(s)-1.5,s=>parkingOuter(s)-1.5,.16,4.5,panel);
+   add(c,d,inner,inner,.04,4.5,panel);
+   add(c,d,flat(-HALF_WIDTH-.43),flat(-HALF_WIDTH-.25),4.5,4.5,steel);
    const bayEdge=-HALF_WIDTH-PARKING.gap-PARKING.lane;
-   const bayEnd=PARKING.bayStart+PARKING.bays*PARKING.bayWidth;
+   const pitch=PARKING.bayWidth/Math.sin(Math.PI/3),run=PARKING.bayDepth/Math.tan(Math.PI/3);
    for(let i=0;i<=PARKING.bays;i++){
-    const s=PARKING.bayStart+i*PARKING.bayWidth;
-    add(Math.max(c,s-.045),Math.min(d,s+.045),flat(bayEdge-PARKING.bayDepth+.22),flat(bayEdge),.023,.023,this.paint);
+    const s=PARKING.bayStart+i*pitch;
+    const lo=Math.max(c,s),hi=Math.min(d,s+run);
+    const edge=(at:number)=>bayEdge-(at-s)*Math.tan(Math.PI/3);
+    add(lo,hi,at=>edge(at)-.075/Math.cos(Math.PI/3),at=>edge(at)+.075/Math.cos(Math.PI/3),.023,.023,this.paint);
    }
-   for(let s=PARKING.bayStart;s<bayEnd;s+=PARKING.bayWidth){
-    add(Math.max(c,s+.25),Math.min(d,s+PARKING.bayWidth-.25),flat(bayEdge-.045),flat(bayEdge+.045),.024,.024,this.paint);
-   }
+   add(Math.max(c,PARKING.bayStart+run),Math.min(d,PARKING.bayStart+PARKING.bays*pitch+run),flat(bayEdge-PARKING.bayDepth+.10),flat(bayEdge-PARKING.bayDepth+.25),.023,.023,this.paint);
   }
   const fixtures=parkingFixtures(id,true),items:{s:number;o:number;y:number;x:number;h:number;z:number}[]=[];
   for(const f of fixtures){const base=point(f.s,f.post),head=point(f.s,f.o);const delta=head.y-base.y;
    items.push({s:f.s,o:f.post,y:(f.y+delta)/2,x:.13,h:f.y+delta,z:.13},{s:f.s,o:(f.o+f.post)/2,y:f.y+.08,x:1.3,h:.12,z:.12});
   }
   const instances=(mat:T.Material,list:typeof items)=>{if(!list.length)return;const mesh=new T.InstancedMesh(box,mat,list.length),q=new T.Object3D();list.forEach((v,i)=>{const p=point(v.s,v.o),next=point(v.s+1,v.o);q.position.set(p.x,p.y+v.y,p.z);q.rotation.y=Math.atan2(p.x-next.x,p.z-next.z);q.scale.set(v.x,v.h,v.z);q.updateMatrix();mesh.setMatrixAt(i,q.matrix);});mesh.computeBoundingSphere();g.add(mesh);};
+  const props:typeof items=[],yellow:typeof items=[],machines:typeof items=[];
+  for(let s=Math.ceil(c/4)*4;s<d;s+=4)for(const o of [-HALF_WIDTH-.34,-HALF_WIDTH-PARKING.gap,parkingOuter(s)-1.5])props.push({s,o,y:2.25,x:.16,h:4.5,z:.16});
+  for(const s of [PARKING.split+1,PARKING.join-1])if(s>=a&&s<b){const o=-HALF_WIDTH-PARKING.gap/2;yellow.push({s,o,y:.55,x:1.9,h:1.1,z:1.8});}
+  const vs=1645;if(vs>=a&&vs<b){const o=parkingOuter(vs)-.85;machines.push({s:vs,o,y:1.1,x:.65,h:1.88,z:1.1});}
+  instances(this.machine,machines);instances(this.hazard,yellow);instances(steel,props);
   instances(steel,items);instances(this.emitter,fixtures.map(f=>({s:f.s,o:f.o,y:f.y,x:.42,h:.12,z:.65})));
   if(id===Math.floor(PARKING.start/CHUNK)){
    const s=PARKING.start-12,o=-HALF_WIDTH-1.6,p=point(s,o),q=point(s+1,o),canvas=document.createElement('canvas');
@@ -66,5 +75,5 @@ export class ParkingArea{
    instances(steel,[{s,o,y:1.2,x:.10,h:2.4,z:.10}]);
   }
  }
- dispose(){this.asphalt?.dispose();this.paint.dispose();this.screen.dispose();this.emitter.dispose();}
+ dispose(){this.asphalt?.dispose();this.paint.dispose();this.screen.dispose();this.hazard.dispose();this.machine.dispose();this.emitter.dispose();}
 }
