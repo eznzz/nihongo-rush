@@ -88,7 +88,11 @@ export class ExpresswayDetail{
  private stopAtlas?:()=>void;
  constructor(){
   const mode=viaductAtlasMode(typeof location==='undefined'?null:new URLSearchParams(location.search).get('viaductAtlas'));
-  if(!mode||!legacyViaductEnabled())return;
+  if(!legacyViaductEnabled()){
+   this.stopAtlas=loadViaductAtlas(true,maps=>applyViaductAtlas(this.cuttingConcrete,'pierConcrete',maps));
+   return;
+  }
+  if(!mode)return;
   const variants:Partial<Record<ViaductRegion,T.MeshStandardMaterial>>={pierConcrete:this.underConcrete,deckConcrete:this.underConcrete,girderSteel:this.steel,splicePlate:this.steel,drainPipe:this.steel,mountingHardware:this.steel,cableTray:this.steel,rubberJoint:this.expansionJoint,fixtureHousing:this.lampHousing};
   for(const [region,mat] of Object.entries(variants))this.atlasVariants.set(region as ViaductRegion,mat.clone());
   this.stopAtlas=loadViaductAtlas(mode==='compact',maps=>{for(const [region,mat] of this.atlasVariants)applyViaductAtlas(mat,region,maps);});
