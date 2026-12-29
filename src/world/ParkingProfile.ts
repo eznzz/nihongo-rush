@@ -1,6 +1,6 @@
 import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
 // One reversible pilot site in the first open Wangan section (chunks 8–11).
-export const PARKING={start:1320,split:1420,join:1680,end:1800,gap:2.75,lane:6,bayDepth:6.2,bayWidth:2.8,bays:24,bayStart:1470,bayAngle:35,restWidth:5} as const;
+export const PARKING={start:1320,split:1450,join:1650,end:1800,gap:2.75,lane:6,bayDepth:6.2,bayWidth:2.8,bays:12,bayStart:1510,bayAngle:35,restWidth:5} as const;
 const enabledByUrl=typeof location!=='undefined'&&new URLSearchParams(location.search).get('parkingArea')==='1';
 export function parkingEnabled(){return enabledByUrl;}
 const smooth=(x:number)=>{const u=Math.max(0,Math.min(1,x));return u*u*(3-2*u);};
@@ -40,8 +40,8 @@ export function streetFixtureStations(id:number,enabled=parkingEnabled()){
 export function parkingFixtures(id:number,enabled=parkingEnabled()){
  if(!enabled)return [];
  const fixtures:{s:number;o:number;post:number;y:number;sourceY:number}[]=[];
- for(let s=PARKING.split+20;s<PARKING.join;s+=40)if(s>=id*CHUNK&&s<(id+1)*CHUNK){
-  const post=parkingOuter(s)-.3,o=post+1.15,y=5.8;
+ for(let s=PARKING.start+40;s<PARKING.end-20;s+=40)if(s>=id*CHUNK&&s<(id+1)*CHUNK){
+  const post=parkingOuter(s)-.65,o=post+1.15,y=5.8;
   fixtures.push({s,o,post,y,sourceY:y-.08});
  }
  return fixtures;

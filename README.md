@@ -35,3 +35,6 @@ At station 1520 m, a 7 × 3 m canopy with four posts, two beverage vending cabin
 
 ### PA V2.3
 35-degree bays (24 nominal places to fit the existing row), corrected panel UV orientation and horizontal rails using the existing acoustic material, double-sided parking concrete barrier faces, extended right-hand standard screens, revised tapered crash cushion geometry and advance PA sign. Prototype geometry; exact Japanese sign and cushion certification and visual acceptance pending.
+
+### PA V2.4
+480 m site retained; entry 130 m, exit 150 m, 12 angled bays. Single central acoustic screen, existing median concrete edges retained. Parking lamps extend into approach tapers; cushion widened to cover median. Outer screen ends recessed 8 m. Visual portal transition and lighting acceptance pending.

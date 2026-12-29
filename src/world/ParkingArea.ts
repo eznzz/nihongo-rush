@@ -55,17 +55,17 @@ export class ParkingArea{
   // Match the existing Wangan concrete barrier cross-section along the outer perimeter.
   const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
   for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];add(a,b,s=>parkingBoundary(s)-x,s=>parkingBoundary(s)-u,y,v,barrier);}
-  acoustic(a,b,s=>parkingBoundary(s)-.34);
+  acoustic(Math.max(a,PARKING.start+8),Math.min(b,PARKING.end-8),s=>parkingBoundary(s)-.34);
   const c=Math.max(a,PARKING.split),d=Math.min(b,PARKING.join);
   if(d>c){
    // Continuous median apron and acoustic screen; no gaps across chunk seams.
    add(c,d,inner,main,.04,.04,concrete);
-   const screen=flat(-HALF_WIDTH-.34);
+   const screen=flat(-HALF_WIDTH-PARKING.gap/2);
    acoustic(c,d,screen);
    add(c,d,parkingBoundary,s=>parkingOuter(s)-1.5,.16,.16,concrete);
    for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];add(c,d,s=>inner(s)+u,s=>inner(s)+x,v,y,barrier);}
-   acoustic(c,d,s=>inner(s)+.34);
-   add(c,d,flat(-HALF_WIDTH-.43),flat(-HALF_WIDTH-.25),4.5,4.5,steel);
+
+   add(c,d,s=>screen(s)-.09,s=>screen(s)+.09,4.5,4.5,steel);
    const bayEdge=-HALF_WIDTH-PARKING.gap-PARKING.lane;
    const pitch=PARKING.bayWidth/Math.sin((PARKING.bayAngle*Math.PI/180)),run=PARKING.bayDepth/Math.tan((PARKING.bayAngle*Math.PI/180));
    for(let i=0;i<=PARKING.bays;i++){
@@ -82,11 +82,11 @@ export class ParkingArea{
   }
   const instances=(mat:T.Material,list:typeof items)=>{if(!list.length)return;const mesh=new T.InstancedMesh(box,mat,list.length),q=new T.Object3D();list.forEach((v,i)=>{const p=point(v.s,v.o),next=point(v.s+1,v.o);q.position.set(p.x,p.y+v.y,p.z);q.rotation.y=Math.atan2(p.x-next.x,p.z-next.z);q.scale.set(v.x,v.h,v.z);q.updateMatrix();mesh.setMatrixAt(i,q.matrix);});mesh.computeBoundingSphere();g.add(mesh);};
   const props:typeof items=[],yellow:typeof items=[],machines:typeof items=[];
-  for(let s=Math.ceil(c/4)*4;s<d;s+=4)for(const o of [-HALF_WIDTH-.34,-HALF_WIDTH-PARKING.gap,parkingBoundary(s)-.34])props.push({s,o,y:2.25,x:.16,h:4.5,z:.16});
+  for(let s=Math.ceil(c/4)*4;s<d;s+=4)for(const o of [-HALF_WIDTH-PARKING.gap/2,parkingBoundary(s)-.34])props.push({s,o,y:2.25,x:.16,h:4.5,z:.16});
   for(const [tip,dir] of [[PARKING.split,-1],[PARKING.join,1]]){
    const o=-HALF_WIDTH-PARKING.gap/2;
-   for(let j=0;j<6;j++){const s=tip+dir*(j+.5)*.65;if(s>=a&&s<b){const w=1.9-j*.19;props.push({s,o,y:.40,x:w,h:.68,z:.64});for(const side of [-1,1])yellow.push({s,o:o+side*(w/2-.035),y:.44,x:.07,h:.48,z:.60});}}
-   const nose=tip+dir*4.05;if(nose>=a&&nose<b){yellow.push({s:nose,o,y:.42,x:.76,h:.84,z:.48});for(const ds of [-.22,.22])props.push({s:nose+dir*.25,o:o+ds,y:.42,x:.12,h:.76,z:.035});}
+   for(let j=0;j<6;j++){const s=tip+dir*(j+.5)*.65;if(s>=a&&s<b){const w=2.65-j*.28;props.push({s,o,y:.40,x:w,h:.68,z:.64});for(const side of [-1,1])yellow.push({s,o:o+side*(w/2-.035),y:.44,x:.07,h:.48,z:.60});}}
+   const nose=tip+dir*4.05;if(nose>=a&&nose<b){yellow.push({s:nose,o,y:.42,x:1.05,h:.84,z:.48});for(const ds of [-.22,.22])props.push({s:nose+dir*.25,o:o+ds,y:.42,x:.12,h:.76,z:.035});}
    for(let j=0;j<8;j++){const s=tip+dir*(5+j*1.6);const lo=Math.max(a,s-.12),hi=Math.min(b,s+.12);const w=Math.max(.15,1.05-j*.12);add(lo,hi,flat(o-w),flat(o+w),.026,.026,this.paint);}
   }
   // Rest area: all objects stay behind the 1.5 m clear sidewalk.
@@ -95,7 +95,7 @@ export class ParkingArea{
   const place=(list:typeof items,s:number,depth:number,y:number,x:number,h:number,z:number)=>{
    if(s>=a&&s<b)list.push({s,o:parkingOuter(s)-1.5-depth,y:y+.16,x,h,z});
   };
-  const shelter=1520;
+  const shelter=1540;
   place(props,shelter,2.7,2.72,3.0,.14,7);
   for(const s of [shelter-3.25,shelter+3.25])for(const depth of [1.35,4.05])
    place(props,s,depth,1.35,.10,2.7,.10);
@@ -118,7 +118,7 @@ export class ParkingArea{
   for(const ds of [-.16,.16])place(glass,shelter-.1+ds,3.51,.76,.025,.15,.19);
   for(const s of [shelter-1.8,shelter+1.8])place(lights,s,2.7,2.60,.22,.07,1.05);
   // Compact WC facade, no interior. Front faces the pedestrian apron.
-  const wc=1531;
+  const wc=1551;
   place(walls,wc,3.25,1.35,2.7,2.7,5.4);
   place(props,wc,3.25,2.77,2.95,.14,5.65);
   for(const ds of [-1.35,1.35]){
@@ -126,7 +126,7 @@ export class ParkingArea{
    place(glass,wc+ds,1.85,2.29,.025,.20,.42);
   }
   // Bollards protect the furniture without narrowing the sidewalk.
-  for(let s=1515;s<=1535;s+=2.5)place(props,s,.28,.48,.10,.96,.10);
+  for(let s=1535;s<=1555;s+=2.5)place(props,s,.28,.48,.10,.96,.10);
   instances(this.blue,blue);instances(this.dark,dark);instances(this.wood,wood);
   instances(this.glass,glass);instances(this.emitter,lights);instances(concrete,walls);
   instances(this.machine,machines);instances(this.hazard,yellow);instances(steel,props);
