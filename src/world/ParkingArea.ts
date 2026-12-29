@@ -62,8 +62,26 @@ export class ParkingArea{
   const offset=parkingSiteForRange(id*CHUNK,(id+1)*CHUNK);if(offset===undefined)return;
   const PARKING={...BASE_PARKING,start:BASE_PARKING.start+offset,split:BASE_PARKING.split+offset,join:BASE_PARKING.join+offset,end:BASE_PARKING.end+offset};
   const a=Math.max(id*CHUNK,PARKING.start),b=Math.min((id+1)*CHUNK,PARKING.end);
-  if(b<=a)return;
   this.preparePaint();this.prepareAtlas();
+  // The preceding tunnel ends only 40 m before the widening. Place advance
+  // guidance after its portal, 150 m before the separated branch.
+  const signStation=PARKING.split-150;
+  if(signStation>=id*CHUNK&&signStation<(id+1)*CHUNK){
+   const s=signStation,o=-HALF_WIDTH-1.15,p=point(s,o),q=point(s+1,o),yaw=Math.atan2(p.x-q.x,p.z-q.z);
+   const sign=new T.Mesh(new T.PlaneGeometry(1.8,1.8),this.signs.get('parkingSign')!);sign.position.set(p.x,p.y+6.3,p.z);sign.rotation.y=yaw;g.add(sign);
+   const post=new T.Mesh(new T.BoxGeometry(.16,6.3,.16),steel);post.position.set(p.x,p.y+3.15,p.z);post.rotation.y=yaw;g.add(post);
+  }
+  const lane=-3.25;
+  const guide=(s:number,w:number,len:number,key:string)=>{
+   const lo=Math.max(id*CHUNK,s),hi=Math.min((id+1)*CHUNK,s+len);if(hi<=lo)return;
+   const geo=ribbon(lo,hi,()=>lane-w/2,()=>lane+w/2,.045,.045),uv=geo.getAttribute('uv');
+   for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(lo+(hi-lo)*Math.floor(i/2)/(uv.count/2-1)-s)/len);
+   g.add(new T.Mesh(geo,this.signs.get(key)!));
+  };
+  guide(PARKING.split-145,1.8,3.8,'paEntry');
+  guide(PARKING.split-50,1.8,3.8,'paEntry');
+  guide(PARKING.split-43,1.5,3.2,'mergeLeft');
+  if(b<=a)return;
   if(!this.asphalt){this.asphalt=asphalt.clone();this.asphalt.vertexColors=false;this.asphalt.emissiveMap=null;this.asphalt.emissive.set(0x000000);this.asphalt.emissiveIntensity=0;}
   if(!this.barrierMaterial){this.barrierMaterial=concrete.clone();this.barrierMaterial.side=T.DoubleSide;}
   const barrier=this.barrierMaterial;
@@ -281,11 +299,7 @@ export class ParkingArea{
   instances(steel,items);instances(this.emitter,fixtures.map(f=>({s:f.s,o:f.o,y:f.y,x:.42,h:.12,z:.65})));
   for(const child of g.children.slice(before))fallback.add(child);
   if(fallback.children.length)g.add(fallback);
-  if(id===Math.floor(PARKING.start/CHUNK)){
-   const s=PARKING.start-25,o=-HALF_WIDTH-1.0,p=point(s,o),q=point(s+1,o);
-   const sign=new T.Mesh(new T.PlaneGeometry(1.25,1.25),this.signs.get('parkingSign')!);sign.position.set(p.x,p.y+3.1,p.z);sign.rotation.y=Math.atan2(p.x-q.x,p.z-q.z);g.add(sign);
-   instances(steel,[{s,o,y:1.23,x:.10,h:2.46,z:.10}]);
-  }
+
  }
  dispose(){this.atlas?.dispose();for(const mat of this.extras.values())mat.dispose();this.frontWhite.dispose();this.frontBlue.dispose();this.roofMat.dispose();this.binMat.dispose();this.paving.dispose();this.wcWall.dispose();this.wcDoor.dispose();this.barrierMaterial?.dispose();this.asphalt?.dispose();this.paintTexture?.dispose();this.paint.dispose();this.screen.dispose();this.hazard.dispose();this.machine.dispose();this.blue.dispose();this.dark.dispose();this.wood.dispose();this.glass.dispose();this.emitter.dispose();}
 }
