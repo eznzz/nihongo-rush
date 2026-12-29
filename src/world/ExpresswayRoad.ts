@@ -40,7 +40,7 @@ export class ExpresswayRoad{
    limitModelTextures(scene,textureLimit(this.quality,'environment'));this.streetAsset=scene;
    if(this.disposed||!Number.isFinite(h)||h<=0){this.disposeStreetLights();return;}
    this.streetScale=8/h;this.streetBase=bounds.min.y;
-   scene.traverse(o=>{if(o instanceof T.Mesh)this.streetParts.push(o);});
+   scene.traverse(o=>{if(o instanceof T.Mesh){this.streetParts.push(o);for(const mat of Array.isArray(o.material)?o.material:[o.material]){if(mat instanceof T.MeshStandardMaterial){mat.roughness=Math.max(.4,mat.roughness);mat.emissiveIntensity=Math.min(1.5,mat.emissiveIntensity);mat.fog=true;}else if(mat instanceof T.MeshBasicMaterial){mat.fog=true;}}}});
    for(const [id,g] of this.chunks)this.replaceStreetLights(id,g);for(const [id,g] of this.warmChunks)this.replaceStreetLights(id,g);for(const [id,g] of this.preloaded)this.replaceStreetLights(id,g);
    if(this.building?.group)this.replaceStreetLights(this.building.id,this.building.group);
   }catch(e){console.warn('Street light model unavailable; retaining fallback',e);}
@@ -82,7 +82,7 @@ export class ExpresswayRoad{
  private tunnelRoof=new T.MeshStandardMaterial({color:0x92979a,roughness:.95,side:T.DoubleSide,emissive:0x000000,emissiveIntensity:0});
  private roof=new T.MeshStandardMaterial({color:0x41464c,roughness:.9,side:T.DoubleSide});
  private paint=roadPaint();
- private lamp=new T.MeshBasicMaterial({color:0xffe6bb,fog:false});private tunnelLamp=new T.MeshBasicMaterial({color:0xe8f2ff,fog:false});
+ private lamp=new T.MeshBasicMaterial({color:0xffe6bb,fog:true});private tunnelLamp=new T.MeshBasicMaterial({color:0xe8f2ff,fog:true});
  private smoothBarriers=new URLSearchParams(location.search).get('smoothBarriers')!=='0';
  private noisePanels=new URLSearchParams(location.search).get('noisePanels')!=='0';
  private acousticV2=new URLSearchParams(location.search).get('acousticV2')!=='0';

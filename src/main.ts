@@ -111,7 +111,7 @@ document.querySelector('#loading-retry')!.addEventListener('click',()=>location.
 loading(5,'INITIALIZING ENGINE');
 async function boot(){
   const scene=new T.Scene();const collisionFx=params.get('collisionFx')!=='0'?new CollisionEffects(effects.density):null;if(collisionFx)scene.add(collisionFx.root);window.addEventListener('pagehide',e=>{if(!e.persisted)collisionFx?.dispose();});scene.background=nightSky(true);scene.backgroundIntensity=.86;scene.fog=new T.FogExp2(0x141517,params.get('map')==='expressway'?.0055:.003);
-  const camera=new T.PerspectiveCamera(55,1,0.1,300);
+  const camera=new T.PerspectiveCamera(55,1,0.2,300);
   const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1));
   const basisManager=new T.LoadingManager();basisManager.setURLModifier(url=>/basis_transcoder\.(js|wasm)$/.test(url)?url+'?v='+T.REVISION:url);
   const ktx2=new KTX2Loader(basisManager).setTranscoderPath(import.meta.env.BASE_URL+'basis/').setWorkerLimit(2).detectSupport(renderer);
