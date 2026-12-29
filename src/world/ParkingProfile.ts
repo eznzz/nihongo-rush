@@ -3,7 +3,7 @@ import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
 import {MAIN_SECTION,MARK_WIDTH} from './RoadCrossSection';
 // One reversible pilot site in the first open Wangan section (chunks 8–11).
 export const PARKING={start:1320,split:1450,join:1650,end:1800,gap:2.75,lane:3.8,bayDepth:2.868,bayWidth:3.0,bays:12,bayStart:1510,bayAngle:35,restWidth:5,truckWidth:3.5,truckLength:13,truckBuffer:.8,truckStart:1500,truckPitch:17,truckBays:3} as const;
-const enabledByUrl=typeof location!=='undefined'&&new URLSearchParams(location.search).get('parkingArea')==='1';
+const enabledByUrl=typeof location!=='undefined'&&(new URLSearchParams(location.search).get('parkingArea')??'1')==='1';
 export function parkingEnabled(){return enabledByUrl;}
 const smooth=(x:number)=>{const u=Math.max(0,Math.min(1,x));return u*u*(3-2*u);};
 export function parkingActive(s:number){s-=parkingSiteOffset(s);return s>PARKING.start&&s<PARKING.end;}
