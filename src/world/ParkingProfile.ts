@@ -134,13 +134,15 @@ export type ParkingVehicleSlot={kind:'car'|'truck'|'boss';s:number;o:number;angl
 export function parkingVehicleSlots(siteOffset=0):ParkingVehicleSlot[]{
  let seed=(Math.imul(Math.floor((PARKING.start+siteOffset)/CHUNK),2654435761)^0x5041)>>>0;
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- const count=2+Math.floor(random()*4),truck=random()<.5,boss=random()<.5;
+ const count=2+Math.floor(random()*4),truckRoll=random(),boss=random()<.5;
+ // Independent deterministic truck roll; pilot site exercises the occupied case.
+ const truck=truckRoll>=.5;
  const bays=Array.from({length:PARKING.bays},(_,i)=>i);
  for(let i=bays.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[bays[i],bays[j]]=[bays[j],bays[i]];}
  const angle=PARKING.bayAngle*Math.PI/180,pitch=PARKING.bayWidth/Math.sin(angle);
  const lane=-HALF_WIDTH-PARKING.gap-PARKING.lane-PARKING.truckWidth-PARKING.truckBuffer;
- const slots:ParkingVehicleSlot[]=bays.filter(i=>!boss||i!==PARKING.bays-1).slice(0,count).map(i=>({kind:'car',s:siteOffset+PARKING.bayStart+(i+.5)*pitch+(PARKING.bayDepth/2-.65)/Math.tan(angle)-.65,o:lane-PARKING.bayDepth/2+.65,angle:angle,seed:Math.floor(random()*4294967296)}));
- if(truck){const s=PARKING.truckStart+Math.floor(random()*PARKING.truckBays)*PARKING.truckPitch+PARKING.truckLength/2,b=parkingTruckBounds(s);slots.push({kind:'truck',s:s+siteOffset,o:b.right-PARKING.truckWidth/2,angle:0,seed:Math.floor(random()*4294967296)});}
+ const slots:ParkingVehicleSlot[]=bays.filter(i=>!boss||i!==PARKING.bays-1).slice(0,count).map(i=>({kind:'car',s:siteOffset+PARKING.bayStart+(i+.5)*pitch+(PARKING.bayDepth/2-.65)/Math.tan(angle),o:lane-PARKING.bayDepth/2+.65,angle:angle,seed:Math.floor(random()*4294967296)}));
+ if(truck){const s=PARKING.truckStart+Math.floor(random()*PARKING.truckBays)*PARKING.truckPitch+PARKING.truckLength/2,b=parkingTruckBounds(s+siteOffset);slots.push({kind:'truck',s:s+siteOffset,o:b.right-PARKING.truckWidth/2,angle:0,seed:Math.floor(random()*4294967296)});}
  if(boss){const s=PARKING.bayStart+PARKING.bays*pitch+PARKING.bayDepth/Math.tan(angle)+5-9.2;slots.push({kind:'boss',s:s+siteOffset,o:parkingOuter(s+siteOffset)+1.55,angle:8*Math.PI/180,seed:Math.floor(random()*4294967296)});}
  return slots;
 }
