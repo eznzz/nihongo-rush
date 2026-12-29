@@ -32,10 +32,14 @@ export class ParkingArea{
  private paving=new T.MeshStandardMaterial({color:0x999999,roughness:.95});
  private wcWall=new T.MeshStandardMaterial({color:0x999999,roughness:.95});
  private wcDoor=new T.MeshStandardMaterial({color:0x30383b,roughness:.85});
+ private frontWhite=new T.MeshStandardMaterial({color:0xffffff,roughness:.7});
+ private frontBlue=new T.MeshStandardMaterial({color:0x355d87,roughness:.7});
+ private roofMat=new T.MeshStandardMaterial({color:0x30383b,roughness:.85});
+ private binMat=new T.MeshStandardMaterial({color:0x30383b,roughness:.85});
  private large?:T.Material;
  private arrow?:T.Material;
  constructor(private quality:string|null){}
- private prepareAtlas(){if(this.atlas)return;const atlas=this.atlas=new ParkingAtlas(this.quality);atlas.surface(this.paving,'paving',true);atlas.surface(this.wcWall,'wcWall');atlas.surface(this.wcDoor,'wcDoor');atlas.surface(this.wood,'wood');atlas.surface(this.hazard,'cushion',true);atlas.surface(this.machine,'vendingSide');atlas.surface(this.blue,'vendingSide');this.large=atlas.decal('large');this.arrow=atlas.decal('straight');}
+ private prepareAtlas(){if(this.atlas)return;const atlas=this.atlas=new ParkingAtlas(this.quality);atlas.surface(this.paving,'paving',true);atlas.surface(this.wcWall,'wcWall');atlas.surface(this.wcDoor,'wcDoor');atlas.surface(this.wood,'wood');atlas.surface(this.hazard,'cushion',true);atlas.surface(this.machine,'vendingSide');atlas.surface(this.blue,'vendingSide');atlas.surface(this.frontWhite,'vendingWhite',false,true);atlas.surface(this.frontBlue,'vendingBlue',false,true);atlas.surface(this.roofMat,'roof');atlas.surface(this.binMat,'binFront');this.large=atlas.decal('large');this.arrow=atlas.decal('straight');}
  private preparePaint(){if(this.paintTexture)return;const n=roadTextureCap(128,this.quality),canvas=document.createElement('canvas');canvas.width=canvas.height=n;const ctx=canvas.getContext('2d')!,im=ctx.createImageData(n,n);let seed=731;for(let i=0;i<im.data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=218+(seed>>>24)%38;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}ctx.putImageData(im,0,0);const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.userData.textureCategory='environment';this.paintTexture=map;this.paint.map=map;this.paint.needsUpdate=true;}
  add(g:T.Group,id:number,asphalt:T.MeshStandardMaterial,concrete:T.Material,steel:T.Material,box:T.BoxGeometry,panel:T.Material){
   if(!parkingEnabled())return;
@@ -64,7 +68,7 @@ export class ParkingArea{
   add(Math.max(a,PARKING.split),Math.min(b,PARKING.join),s=>parkingOuter(s)-parkingSidewalkWidth(s),parkingOuter,.16,.16,this.paving);
   for(const edge of [parkingOuter,(s:number)=>parkingOuter(s)-parkingSidewalkWidth(s)])add(Math.max(a,PARKING.split),Math.min(b,PARKING.join),edge,edge,0,.16,concrete);
   // Match the main edge exactly at the site limits; continuous metric width.
-  const edge=(s:number)=>{const t=Math.max(0,Math.min(1,(s-PARKING.start)/30,(PARKING.end-s)/30));const k=t*t*(3-2*t);return -MAIN_SECTION.edge+(parkingOuter(s)+.275+MAIN_SECTION.edge)*k;};
+  const edge=(s:number)=>{const t=Math.max(0,Math.min(1,(s-PARKING.start)/45,(PARKING.end-s)/45));const k=t*t*(3-2*t);return parkingOuter(s)+.275+(HALF_WIDTH-MAIN_SECTION.edge-.275)*(1-k);};
   add(a,b,s=>edge(s)-MARK_WIDTH/2,s=>edge(s)+MARK_WIDTH/2,.021,.021,this.paint);
   // Match the existing Wangan concrete barrier cross-section along the outer perimeter.
   const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
@@ -140,30 +144,30 @@ export class ParkingArea{
    }
    add(lo,hi,l,r,0,0,this.dark,.2);
    if(tip>=a&&tip<b)props.push({s:tip,o,y:2.25,x:.28,h:4.5,z:.32});
-   const length=22,from=Math.min(nose,tip+dir*(4.2+length)),to=Math.max(nose,tip+dir*(4.2+length));
-   const half=(s:number)=>.62*Math.max(0,1-Math.abs(s-nose)/length);
-   for(const side of [-1,1])add(Math.max(a,from),Math.min(b,to),s=>o+side*half(s)-.055,s=>o+side*half(s)+.055,.026,.026,this.paint);
-   for(let j=1;j<10;j++){const s=nose+dir*j*2,lo=Math.max(a,s-.65),hi=Math.min(b,s+.65);
-    const edge=(at:number)=>o+dir*(at-s)*.8;
-    add(lo,hi,at=>Math.max(o-half(at),Math.min(o+half(at),edge(at)-.09)),at=>Math.max(o-half(at),Math.min(o+half(at),edge(at)+.09)),.027,.027,this.paint,.15);
+   const length=32,from=Math.min(nose,tip+dir*(4.2+length)),to=Math.max(nose,tip+dir*(4.2+length));
+   const mainEdge=-MAIN_SECTION.edge;
+   const fraction=(s:number)=>Math.max(0,1-Math.abs(s-nose)/length);
+   const center=(s:number)=>mainEdge+(o-mainEdge)*fraction(s);
+   const half=(s:number)=>.62*fraction(s);
+   for(const side of [-1,1])add(Math.max(a,from),Math.min(b,to),s=>center(s)+side*half(s)-.055,s=>center(s)+side*half(s)+.055,.026,.026,this.paint);
+   for(let j=1;j<15;j++){const s=nose+dir*j*2,lo=Math.max(a,s-1),hi=Math.min(b,s+1);
+    const edge=(at:number)=>center(at)+dir*(at-s)*.8;
+    add(lo,hi,at=>Math.max(center(at)-half(at),Math.min(center(at)+half(at),edge(at)-.09)),at=>Math.max(center(at)-half(at),Math.min(center(at)+half(at),edge(at)+.09)),.027,.027,this.paint,.15);
    }
   }
   // Rest area: all objects stay behind the 1.5 m clear sidewalk.
   // Stable full-width bay section; each component belongs to its station chunk.
-  const blue:typeof items=[],dark:typeof items=[],wood:typeof items=[],glass:typeof items=[],lights:typeof items=[],walls:typeof items=[],doors:typeof items=[];
+  const blue:typeof items=[],dark:typeof items=[],wood:typeof items=[],glass:typeof items=[],lights:typeof items=[],walls:typeof items=[],doors:typeof items=[],frontWhite:typeof items=[],frontBlue:typeof items=[],roofs:typeof items=[],bins:typeof items=[];
   const place=(list:typeof items,s:number,depth:number,y:number,x:number,h:number,z:number)=>{
    if(s>=a&&s<b)list.push({s,o:parkingOuter(s)-1.5-depth,y:y+.16,x,h,z});
   };
   const shelter=1540;
-  place(props,shelter,2.7,2.72,3.0,.14,7);
+  place(roofs,shelter,2.7,2.72,3.0,.14,7);
   for(const s of [shelter-3.25,shelter+3.25])for(const depth of [1.35,4.05])
    place(props,s,depth,1.35,.10,2.7,.10);
   for(const s of [shelter-2.2,shelter-1.0]){
    place(s<shelter-1.5?machines:blue,s,3.75,.94,.72,1.88,1.08);
-   place(glass,s,3.38,1.29,.025,.78,.86);
-   place(dark,s,3.37,.48,.035,.23,.74);
-   place(dark,s+.43,3.36,.91,.04,.32,.13);
-   for(let j=0;j<3;j++)place(dark,s,3.35,1.03+j*.25,.025,.025,.85);
+   place(s<shelter-1.5?frontWhite:frontBlue,s,3.375,.94,.035,1.88,1.08);
   }
   for(const s of [shelter+.75,shelter+2.55]){
    for(let j=0;j<4;j++)place(wood,s,2.7+j*.13,.47,.11,.06,1.65);
@@ -173,20 +177,20 @@ export class ParkingArea{
     place(props,s+ds,3.17,.65,.07,.45,.07);
    }
   }
-  place(dark,shelter-.1,3.8,.47,.55,.94,.65);
+  place(bins,shelter-.1,3.8,.47,.55,.94,.65);
   for(const ds of [-.16,.16])place(glass,shelter-.1+ds,3.51,.76,.025,.15,.19);
   for(const s of [shelter-1.8,shelter+1.8])place(lights,s,2.7,2.60,.22,.07,1.05);
   // Compact WC facade, no interior. Front faces the pedestrian apron.
   const wc=1551;
   place(walls,wc,3.25,1.35,2.7,2.7,5.4);
-  place(props,wc,3.25,2.77,2.95,.14,5.65);
+  place(roofs,wc,3.25,2.77,2.95,.14,5.65);
   for(const ds of [-1.35,1.35]){
    place(doors,wc+ds,1.88,1.05,.035,2.1,1.05);
    place(glass,wc+ds,1.85,2.29,.025,.20,.42);
   }
   // Bollards protect the furniture without narrowing the sidewalk.
   for(let s=1535;s<=1555;s+=2.5)place(props,s,.28,.48,.10,.96,.10);
-  instances(this.blue,blue);instances(this.dark,dark);instances(this.wood,wood);
+  instances(this.frontWhite,frontWhite);instances(this.frontBlue,frontBlue);instances(this.roofMat,roofs);instances(this.binMat,bins);instances(this.blue,blue);instances(this.dark,dark);instances(this.wood,wood);
   instances(this.glass,glass);instances(this.emitter,lights);instances(this.wcWall,walls);instances(this.wcDoor,doors);
   instances(this.machine,machines);instances(this.hazard,yellow);instances(steel,props);
   const fallback=new T.Group();fallback.name='legacy-parking-lights';
@@ -204,5 +208,5 @@ export class ParkingArea{
    instances(steel,[{s,o,y:1.23,x:.10,h:2.46,z:.10}]);
   }
  }
- dispose(){this.atlas?.dispose();this.paving.dispose();this.wcWall.dispose();this.wcDoor.dispose();this.barrierMaterial?.dispose();this.asphalt?.dispose();this.paintTexture?.dispose();this.paint.dispose();this.screen.dispose();this.hazard.dispose();this.machine.dispose();this.blue.dispose();this.dark.dispose();this.wood.dispose();this.glass.dispose();this.emitter.dispose();}
+ dispose(){this.atlas?.dispose();this.frontWhite.dispose();this.frontBlue.dispose();this.roofMat.dispose();this.binMat.dispose();this.paving.dispose();this.wcWall.dispose();this.wcDoor.dispose();this.barrierMaterial?.dispose();this.asphalt?.dispose();this.paintTexture?.dispose();this.paint.dispose();this.screen.dispose();this.hazard.dispose();this.machine.dispose();this.blue.dispose();this.dark.dispose();this.wood.dispose();this.glass.dispose();this.emitter.dispose();}
 }
