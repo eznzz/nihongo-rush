@@ -21,3 +21,7 @@ export function isUnderpassChunk(id:number){const k=((id%12)+12)%12;return k===3
 // Shared emitting-surface offsets, measured from diffuser center.
 export const TUNNEL_DIFFUSER_THICKNESS=.07,UNDERPASS_DIFFUSER_THICKNESS=.12;
 export const FIXTURE_SOURCE_GAP=.01,FIXTURE_HALO_GAP=.015;
+
+// Global curvature-based warning zones, independent of chunk boundaries.
+export function wanganCurveWarning(s:number){return Math.max(Math.abs(ddx(s))/Math.pow(1+dx(s)**2,1.5),Math.abs(ddx(s+35))/Math.pow(1+dx(s+35)**2,1.5))>.0029;}
+export function wanganRedAmount(s:number){if(tunnel(s))return 0;let count=0;for(let i=-8;i<=8;i+=4)if(wanganCurveWarning(s+i))count++;return count/5;}

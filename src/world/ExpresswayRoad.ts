@@ -6,7 +6,7 @@ import * as T from 'three';
 import {FixturePools} from './FixturePools';
 import {TunnelV2} from './TunnelV2';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {CHUNK,HALF_WIDTH,point,tunnel,isUnderpassChunk} from './ExpresswayProfile';
+import {CHUNK,HALF_WIDTH,point,tunnel,isUnderpassChunk,wanganRedAmount} from './ExpresswayProfile';
 import {CUTTING,cuttingChunk,cuttingWallHeight} from './CuttingProfile';
 import {cuttingBarriers} from './CuttingGeometry';
 import {stripData} from './ExpresswayStripData';
@@ -83,10 +83,10 @@ export class ExpresswayRoad{
  if(this.wearEnabled&&(mat as T.MeshStandardMaterial).vertexColors){
  const cols=Math.ceil((b-a)/.20),rows=Math.ceil((end-start)/.5),vertices=(cols+1)*(rows+1),positions=new Float32Array(vertices*3),uv=new Float32Array(vertices*2),colors=new Float32Array(vertices*3),indices=vertices>65535?new Uint32Array(cols*rows*6):new Uint16Array(cols*rows*6);let indexOffset=0;
  const hash=(x:number,y:number)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n);};
- for(let j=0;j<=rows;j++){const s=start+(end-start)*j/rows;for(let i=0;i<=cols;i++){const o=a+(b-a)*i/cols,p=point(s,o),lane=((o+1.625)%3.25+3.25)%3.25-1.625;
+ for(let j=0;j<=rows;j++){const s=start+(end-start)*j/rows,red=wanganRedAmount(s);for(let i=0;i<=cols;i++){const o=a+(b-a)*i/cols,p=point(s,o),lane=((o+1.625)%3.25+3.25)%3.25-1.625;
  const wear=Math.exp(-Math.pow((Math.abs(lane)-.78)/.24,2)),patch=hash(Math.floor(o/1.6),Math.floor(s/18))>.86?1:0,edge=T.MathUtils.smoothstep(Math.abs(o),4.65,5.75);
  const tone=(.94+.06*hash(Math.floor(o/.8),Math.floor(s/3)))*(1-.08*wear)*(1-.12*patch)*(1-.16*edge);
- const n=j*(cols+1)+i;positions[n*3]=p.x;positions[n*3+1]=p.y+ya;positions[n*3+2]=p.z;uv[n*2]=o/2;uv[n*2+1]=s/2;colors[n*3]=colors[n*3+1]=colors[n*3+2]=tone;
+ const n=j*(cols+1)+i;positions[n*3]=p.x;positions[n*3+1]=p.y+ya;positions[n*3+2]=p.z;uv[n*2]=o/2;uv[n*2+1]=s/2;const tint=red*(1-T.MathUtils.smoothstep(Math.abs(o),MAIN_SECTION.edge-.15,MAIN_SECTION.edge+.15));colors[n*3]=tone*(1+.55*tint);colors[n*3+1]=tone*(1-.38*tint);colors[n*3+2]=tone*(1-.48*tint);
  if(i&&j){const k=n-cols-1;indices[indexOffset++]=k-1;indices[indexOffset++]=k;indices[indexOffset++]=n-1;indices[indexOffset++]=n-1;indices[indexOffset++]=k;indices[indexOffset++]=n;}
  }if(j%8===7)yield group;}
  this.generatorStage='asphaltBuffers';const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(positions,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('color',new T.BufferAttribute(colors,3));g.setIndex(new T.BufferAttribute(indices,1));yield group;this.generatorStage='asphaltNormals';yield* this.incrementalNormals(g,group);return new T.Mesh(g,mat);

@@ -9,7 +9,7 @@ import {cuttingWalls,cuttingBridges,cuttingTerraces} from './CuttingGeometry';
 import {applyCuttingAtlas} from './CuttingAtlas';
 import {createWanganPbrMaps} from './WanganTextureLibrary';
 import {applyViaductAtlas,loadViaductAtlas,viaductAtlasMode,type ViaductRegion} from './ViaductAtlas';
-import {CHUNK,HALF_WIDTH,point,isUnderpassChunk,UNDERPASS_FIXTURE_SPACING,UNDERPASS_FIXTURE_OFFSET,UNDERPASS_FIXTURE_HEIGHT,UNDERPASS_DIFFUSER_THICKNESS,FIXTURE_HALO_GAP} from './ExpresswayProfile';
+import {CHUNK,HALF_WIDTH,point,isUnderpassChunk,UNDERPASS_FIXTURE_SPACING,UNDERPASS_FIXTURE_OFFSET,UNDERPASS_FIXTURE_HEIGHT,UNDERPASS_DIFFUSER_THICKNESS,FIXTURE_HALO_GAP,wanganCurveWarning} from './ExpresswayProfile';
 export function taperedPierGeometry(){const g=new T.BufferGeometry();const v=[-.5,-.5,-.5,.5,-.5,-.5,.5,-.5,.5,-.5,-.5,.5,-.36,.5,-.42,.36,.5,-.42,.36,.5,.42,-.36,.5,.42];const idx=[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7];g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(idx);const flat=g.toNonIndexed();g.dispose();flat.computeVertexNormals();const pos=flat.getAttribute('position'),uv=[];for(let i=0;i<pos.count;i+=3){const n=flat.getAttribute('normal');const axis=Math.abs(n.getX(i))>.5?0:Math.abs(n.getY(i))>.5?1:2;for(let j=i;j<i+3;j++)uv.push((axis===0?pos.getZ(j):pos.getX(j))+.5,(axis===1?pos.getZ(j):pos.getY(j))+.5);}flat.setAttribute('uv',new T.Float32BufferAttribute(uv,2));return flat;}
 export const VIADUCT_BOX_GIRDER_CENTERS=[-3.8,3.8] as const;
 export const VIADUCT_BOX_GIRDER_WIDTH=2.15;
@@ -104,39 +104,33 @@ function cuttingSignGeometry(id:number,modern:boolean){
 function wanganPavementMaterial(profile:string|null){
  const n=asphaltTextureCap(profile),canvas=document.createElement('canvas');canvas.width=canvas.height=n;
  const ctx=canvas.getContext('2d')!;ctx.scale(n/256,n/256);
- // Four isolated 128px cells, transparent margins and subdued road paint.
- const words=['速度落せ','追突注意'];
- for(let i=0;i<2;i++){
-  ctx.fillStyle='#deded5';ctx.font='bold 27px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  [...words[i]].forEach((ch,j)=>ctx.fillText(ch,i*128+64,19+j*30));
- }
- ctx.fillStyle='#a5a59d';for(let j=0;j<4;j++)ctx.fillRect(8,136+j*29,112,5);
- ctx.fillStyle='#80534a';ctx.fillRect(132,132,120,120);
+ ctx.fillStyle='#deded5';ctx.font='bold 27px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ [...'速度落せ'].forEach((ch,j)=>ctx.fillText(ch,64,19+j*30));
+ [...'追突注意'].forEach((ch,j)=>ctx.fillText(ch,192,19+j*30));
+ ctx.fillRect(8,136,112,112);
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.userData.textureCategory='asphalt';map.anisotropy=4;
- return new T.MeshStandardMaterial({map,roughness:.98,metalness:0,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,side:T.DoubleSide});
+ return new T.MeshStandardMaterial({map,roughness:.98,metalness:0,alphaTest:.35,polygonOffset:true,polygonOffsetFactor:-2});
 }
 function wanganPavementGeometry(id:number){
  const a=id*CHUNK,b=a+CHUNK,positions:number[]=[],uv:number[]=[],indices:number[]=[];
  const patch=(s:number,o:number,w:number,len:number,k:number)=>{
-  const rows=Math.ceil(len/2),base=positions.length/3;
-  const u0=(k%2*128+4)/256,u1=(k%2*128+124)/256,v0=1-(Math.floor(k/2)*128+124)/256,v1=1-(Math.floor(k/2)*128+4)/256;
+  const rows=Math.ceil(len/1),base=positions.length/3;
+  const u0=(k%2*128+12)/256,u1=(k%2*128+116)/256,v0=1-(Math.floor(k/2)*128+124)/256,v1=1-(Math.floor(k/2)*128+4)/256;
   for(let j=0;j<=rows;j++)for(let i=0;i<2;i++){
-   const p=point(s+len*j/rows,o+(i-.5)*w);positions.push(p.x,p.y+.025,p.z);uv.push(i?u1:u0,v0+(v1-v0)*j/rows);
+   const p=point(s+len*j/rows,o+(i-.5)*w);positions.push(p.x,p.y+.032,p.z);
+   uv.push(i?u1:u0,k===2?.25:v1+(v0-v1)*j/rows);
   }
   for(let j=0;j<rows;j++){const q=base+j*2;indices.push(q,q+1,q+2,q+1,q+3,q+2);}
  };
- const zone=((id%12)+12)%12;
- const s=a+28,p=point(s),before=point(s-12),after=point(s+12);
- const bend=Math.abs(before.x+after.x-2*p.x)>.20;
- const portal=zone===4,warning=portal||bend;
- if(warning){
-  for(const o of [-3.25,0,3.25]){
-   patch(a+10,o,2.25,12,2);patch(a+27,o,1.35,8,0);
-   if(bend&&!portal)patch(a+55,o,2.55,20,3);
-  }
- }else if(zone%3===0||zone===5){
-  for(const o of [-3.25,0,3.25])patch(a+46,o,1.35,8,1);
+ for(let s=Math.ceil(a/6)*6;s+2<b;s+=6)if(wanganCurveWarning(s)){
+  for(const o of [-3.25,0,3.25])for(const side of [-1,1])patch(s,o+side*1.28,.16,1.8,2);
  }
+ for(let s=Math.ceil(a/2)*2;s+9<b;s+=2){
+  if(wanganCurveWarning(s)&&!wanganCurveWarning(s-2)){
+   for(const o of [-3.25,0,3.25])patch(s,o,1.4,8,0);
+  }
+ }
+ if(((id%12)+12)%12===4)for(const o of [-3.25,0,3.25])patch(b-36,o,1.4,8,1);
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();return g;
 }
 
