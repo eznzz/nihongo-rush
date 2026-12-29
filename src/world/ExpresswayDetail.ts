@@ -73,15 +73,7 @@ function cuttingSignGeometry(id:number,modern:boolean){
  for(let s=Math.ceil((a-24)/40)*40+24;s<b-3;s+=40){
   if(s<a+3||cuttingWallHeight(s)<2.8)continue;
   const k=((Math.floor(s/40)%4)+4)%4,side=k%2===0?-1:1;
-  const base=positions.length/3;
-  for(const [ds,h] of [[-.65,1.75],[.65,1.75],[.65,2.075],[-.65,2.075]]){
-   const at=s+ds,o=cuttingWallOffsets(id,at,modern),f=(h+.18)/(cuttingWallHeight(at)+.18);
-   const p=point(at,side*(o.inner+(o.topInner-o.inner)*f-.035));
-   positions.push(p.x,p.y+h,p.z);
-  }
   const u0=2/256,u1=254/256,v0=1-(k*64+62)/256,v1=1-(k*64+2)/256;
-  if(side<0)uv.push(u0,v0,u1,v0,u1,v1,u0,v1);else uv.push(u1,v0,u0,v0,u0,v1,u1,v1);
-  indices.push(base,base+1,base+2,base,base+2,base+3);
   // Fixed projecting sign facing approaching traffic (increasing station).
   const at=s+5,h0=2.15,h1=2.35;
   if(at<b-2&&cuttingWallHeight(at)>h1+.25){
