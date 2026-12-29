@@ -1,3 +1,4 @@
+import {parkingEnabled,parkingVehicleSlots,PARKING} from './ParkingProfile';
 import {trafficSteer,trafficHeadingOffset} from './TrafficMotion';
 import {TrafficSkidMarks} from './TrafficSkidMarks';
 import {prepareTrafficWheels,animateTrafficWheels} from './TrafficWheels';
@@ -70,7 +71,21 @@ export class ExpresswayTraffic{
  private updateLights(){
  for(const c of this.slots)if(c.model&&c.entry&&!this.optics.has(c.model))this.bindOptics(c.model,c.entry.id);
  }
+ private parked=new Map<number,T.Group>();
+ private updateParked(s:number){
+  if(!parkingEnabled()||s<PARKING.start-250||s>PARKING.end+250){for(const model of this.parked.values())model.removeFromParent();return;}
+  for(const slot of parkingVehicleSlots()){
+   if(slot.kind==='boss')continue;
+   let model=this.parked.get(slot.seed);
+   if(!model){const fleet=trafficFleet.filter(e=>slot.kind==='truck'?e.id==='npr':e.id!=='npr'),entry=fleet[slot.seed%fleet.length];
+    const base=this.templates.get(entry.id+':0');if(!base)continue;
+    model=cloneSkeleton(base) as T.Group;const p=trafficPose(slot.s,0,slot.o);model.position.set(p.x,p.y,p.z);model.rotation.y=p.yaw+slot.angle;model.name='parked-'+slot.kind;model.updateMatrixWorld(true);this.parked.set(slot.seed,model);
+   }
+   if(!model.parent)this.root.add(model);
+  }
+ }
  update(s:number,dt:number,player?:TrafficObstacle,staticObstacles:readonly TrafficObstacle[]=noObstacles){
+  this.updateParked(s);
   if(!Number.isFinite(s))return;this.attachBudget=1;
   const reset=!Number.isFinite(this.center)||Math.abs(s-this.center)>700;this.center=s;
   this.slots.forEach((c,i)=>{
@@ -96,5 +111,5 @@ export class ExpresswayTraffic{
   this.collideFleet();for(let i=0;i<this.slots.length;i++){const c=this.slots[i];if(!c.model||!c.entry){this.skidMarks.clearSlot(i);continue;}const p=trafficPose(c.s,c.lane,c.o,c.o+trafficHeadingOffset(c.speed,c.lateralVelocity??0));c.model.position.set(p.x,p.y,p.z);c.model.rotation.y=p.yaw+(c.impactYaw??0);c.model.updateMatrixWorld(true);const totalSpeed=Math.hypot(c.speed,c.lateralVelocity??0),slide=Math.abs(c.lateralVelocity??0)+Math.abs(c.impactYaw??0)*totalSpeed*.55;const intensity=(c.contactTime??0)>0&&totalSpeed>2&&slide>1?Math.min(.68,.24+slide*.055):0;if(intensity){const d=this.bounds.get(c.entry.id)??fallbackBounds,wheels:T.Vector3[]=[];for(const z of [-d.length*.32,d.length*.32])for(const x of [-d.width*.34,d.width*.34]){const v=c.model.localToWorld(new T.Vector3(x,0,z)),ground=point(c.s-z,c.o+x).y;v.y=ground+.025;wheels.push(v);}this.skidMarks.add(i,wheels,intensity);}else this.skidMarks.clearSlot(i);}
   this.updateLights();this.trimVariants();this.collectRetired();
  }
- dispose(){this.skidMarks.dispose();this.collectRetired();}
+ dispose(){for(const model of this.parked.values())model.removeFromParent();this.parked.clear();this.skidMarks.dispose();this.collectRetired();}
 }
