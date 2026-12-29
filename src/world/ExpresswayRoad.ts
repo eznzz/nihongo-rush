@@ -10,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {CHUNK,HALF_WIDTH,point,tunnel,isUnderpassChunk,wanganRedAmount,streetLightAnchor,STREET_EMITTER_INSET,STREET_EMITTER_HEIGHT,STREET_POLE_OFFSET} from './ExpresswayProfile';
 import {CUTTING,cuttingChunk,cuttingWallHeight} from './CuttingProfile';
 import {ParkingArea} from './ParkingArea';
-import {parkingBarrierRanges,parkingEnabled,parkingOpening,streetFixtureStations,parkingFixtures,PARKING,parkingMainEdgeOpenings} from './ParkingProfile';
+import {parkingSiteForRange,parkingBarrierRanges,parkingEnabled,parkingOpening,streetFixtureStations,parkingFixtures,PARKING,parkingMainEdgeOpenings} from './ParkingProfile';
 import {cuttingBarriers} from './CuttingGeometry';
 import {stripData} from './ExpresswayStripData';
 import {ExpresswayDetail,roadDetailTextures} from './ExpresswayDetail';
@@ -113,16 +113,16 @@ export class ExpresswayRoad{
  private strip(start:number,end:number,a:number,b:number,ya:number,yb:number,mat:T.Material){
  const data=stripData(start,end,a,b,ya,yb);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(data.position,3));g.setAttribute('uv',new T.BufferAttribute(data.uv,2));g.setIndex(new T.BufferAttribute(data.index,1));g.setAttribute('normal',new T.BufferAttribute(data.normal,3));return new T.Mesh(g,mat);}
 
- private *make(id:number){this.generatorStage='asphaltVertices';const g=new T.Group(),a=id*CHUNK,b=a+CHUNK,inside=tunnel(a+1),cutting=cuttingChunk(id,this.detailed),w=HALF_WIDTH;g.add(yield* this.asphaltStrip(a,b,-w,w,0,inside&&this.tunnelV2&&this.tunnelAsphalt?this.tunnelAsphalt:cutting?this.cuttingLightMaterial():parkingEnabled()&&a<PARKING.end&&b>PARKING.start?this.parkingRoadMaterial():this.asphalt,g));yield g;this.generatorStage='barriersAndMarkings';if(cutting){g.add(new T.Mesh(cuttingBarriers(id,!!this.tunnelV2),this.concrete));yield g;}for(const side of [-1,1]){const o=side*w,ranges=side===-1&&!inside?parkingBarrierRanges(a,b):[[a,b]];if(!inside&&(cutting||this.smoothBarriers||this.noisePanels)){
+ private *make(id:number){this.generatorStage='asphaltVertices';const g=new T.Group(),a=id*CHUNK,b=a+CHUNK,inside=tunnel(a+1),cutting=cuttingChunk(id,this.detailed),w=HALF_WIDTH,paOffset=parkingSiteForRange(a,b),paNear=parkingSiteForRange(a-CHUNK,b+CHUNK);g.add(yield* this.asphaltStrip(a,b,-w,w,0,inside&&this.tunnelV2&&this.tunnelAsphalt?this.tunnelAsphalt:cutting?this.cuttingLightMaterial():parkingEnabled()&&paOffset!==undefined?this.parkingRoadMaterial():this.asphalt,g));yield g;this.generatorStage='barriersAndMarkings';if(cutting){g.add(new T.Mesh(cuttingBarriers(id,!!this.tunnelV2),this.concrete));yield g;}for(const side of [-1,1]){const o=side*w,ranges=side===-1&&!inside?parkingBarrierRanges(a,b):[[a,b]];if(!inside&&(cutting||this.smoothBarriers||this.noisePanels)){
  const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
  if(!cutting)for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];for(const [start,end] of ranges)g.add(this.strip(start,end,o+side*x,o+side*u,y,v,this.concrete));yield g;}
- if(!cutting&&side===-1&&parkingEnabled())for(const s of [PARKING.start,PARKING.split,PARKING.join,PARKING.end])if(s>=a&&s<b)g.add(barrierEnd(s,o,side,this.concrete));
- if(!cutting&&this.noisePanels&&(((id%12)+12)%12<4||(parkingEnabled()&&a<PARKING.end+CHUNK&&b>PARKING.start-CHUNK))){
+ if(!cutting&&side===-1&&parkingEnabled()&&paOffset!==undefined)for(const s of [PARKING.start,PARKING.split,PARKING.join,PARKING.end].map(s=>s+paOffset))if(s>=a&&s<b)g.add(barrierEnd(s,o,side,this.concrete));
+ if(!cutting&&this.noisePanels&&(((id%12)+12)%12<4||(parkingEnabled()&&paNear!==undefined))){
   // PA owns its outer/median screens only inside the site; mainline keeps the exact same module elsewhere.
-  const segments=side===-1&&parkingEnabled()?[[a,Math.min(b,PARKING.start)],[Math.max(a,PARKING.end),b]]:[[a,b]];
+  const segments=side===-1&&parkingEnabled()&&paOffset!==undefined?[[a,Math.min(b,PARKING.start+paOffset)],[Math.max(a,PARKING.end+paOffset),b]]:[[a,b]];
   for(const [start,end] of segments)if(end>start)yield* addWanganAcoustic(g,start,end,()=>o+side*.34,side,this.acousticV2,this.box,this.panelMaterial,this.steel);
  }
- for(const [start,end] of ranges)g.add(this.strip(start,end,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));if(side===-1&&parkingEnabled())for(const [lo,hi] of parkingMainEdgeOpenings())for(let s=Math.ceil(lo/8)*8;s<hi;s+=8){const from=Math.max(a,s),to=Math.min(b,hi,s+3);if(to>from)g.add(this.strip(from,to,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));}
+ for(const [start,end] of ranges)g.add(this.strip(start,end,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));if(side===-1&&parkingEnabled()&&paOffset!==undefined)for(const [lo,hi] of parkingMainEdgeOpenings(paOffset))for(let s=Math.ceil(lo/8)*8;s<hi;s+=8){const from=Math.max(a,s),to=Math.min(b,hi,s+3);if(to>from)g.add(this.strip(from,to,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));}
  }else if(inside&&this.tunnelV2)g.add(this.strip(a,b,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));else for(const [start,end] of ranges)g.add(this.strip(start,end,inside?o+side*.7:o,inside?o+side*.7:o,inside?.48:0,inside?5.8:1.05,inside?this.tunnelWall:this.concrete),this.strip(start,end,inside?o+side*.7:o,inside?o+side*1.05:o+side*.35,inside?5.8:1.05,inside?5.8:1.05,this.concrete),this.strip(start,end,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));}if(inside&&!this.tunnelV2)g.add(this.strip(a,b,-w-.7,w+.7,5.8,5.8,this.tunnelRoof));for(let s=Math.floor(a/24)*24;s<b;s+=24)if(s+7>a)for(const o of MAIN_SECTION.dividers)g.add(this.strip(Math.max(a,s),Math.min(b,s+7),o-MARK_WIDTH/2,o+MARK_WIDTH/2,.02,.02,this.paint));
  this.generatorStage='drainage';yield g;
  if(this.wearEnabled){

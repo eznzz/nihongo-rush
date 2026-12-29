@@ -1,7 +1,7 @@
 import {addWanganAcoustic,barrierEnd} from './WanganAcoustic';
 import * as T from 'three';
 import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
-import {PARKING,parkingOuter,parkingFixtures,parkingEnabled,parkingBoundary,parkingSidewalkWidth,parkingGore,parkingPaintClamp,parkingHatches,parkingTruckBounds,parkingTruckZones,parkingBayDivider,clipPaint,paintPolygonArea,parkingAmenityFixtures,PARKING_SHELTER,type PaintPoint} from './ParkingProfile';
+import {PARKING as BASE_PARKING,parkingSiteForRange,parkingOuter,parkingFixtures,parkingEnabled,parkingBoundary,parkingSidewalkWidth,parkingGore,parkingPaintClamp,parkingHatches,parkingTruckBounds,parkingTruckZones,parkingBayDivider,clipPaint,paintPolygonArea,parkingAmenityFixtures,PARKING_SHELTER,type PaintPoint} from './ParkingProfile';
 import {MAIN_SECTION,MARK_WIDTH} from './RoadCrossSection';
 import {ParkingAtlas} from './ParkingAtlas';
 import {roadTextureCap} from '../rendering/TextureLimit';
@@ -59,6 +59,8 @@ export class ParkingArea{
  private preparePaint(){if(this.paintTexture)return;const n=roadTextureCap(128,this.quality),canvas=document.createElement('canvas');canvas.width=canvas.height=n;const ctx=canvas.getContext('2d')!,im=ctx.createImageData(n,n);let seed=731;for(let i=0;i<im.data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=218+(seed>>>24)%38;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}ctx.putImageData(im,0,0);const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.userData.textureCategory='environment';this.paintTexture=map;this.paint.map=map;this.paint.needsUpdate=true;}
  add(g:T.Group,id:number,asphalt:T.MeshStandardMaterial,concrete:T.Material,steel:T.Material,box:T.BoxGeometry,panel:T.Material,modernScreen=true,screenEnabled=true){
   if(!parkingEnabled())return;
+  const offset=parkingSiteForRange(id*CHUNK,(id+1)*CHUNK);if(offset===undefined)return;
+  const PARKING={...BASE_PARKING,start:BASE_PARKING.start+offset,split:BASE_PARKING.split+offset,join:BASE_PARKING.join+offset,end:BASE_PARKING.end+offset};
   const a=Math.max(id*CHUNK,PARKING.start),b=Math.min((id+1)*CHUNK,PARKING.end);
   if(b<=a)return;
   this.preparePaint();this.prepareAtlas();
@@ -111,8 +113,8 @@ export class ParkingArea{
    const left=(s:number)=>parkingTruckBounds(s).left,right=(s:number)=>parkingTruckBounds(s).right;
    line(c,d,s=>Math.max(left(s),right(s)-MARK_WIDTH),right);
    const decal=(s:number,o:number,w:number,len:number,mat:T.Material)=>{const lo=Math.max(c,s),hi=Math.min(d,s+len);if(hi<=lo)return;const geo=ribbon(lo,hi,flat(o-w/2),flat(o+w/2),.050,.050);const uv=geo.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(lo+(hi-lo)*Math.floor(i/2)/(uv.count/2-1)-s)/len);g.add(new T.Mesh(geo,mat));};
-   for(const s of [1480,1580,1620])decal(s,(parkingOuter(s)+parkingSidewalkWidth(s)+left(s))/2,1.1,2.7,this.arrow!);
-   for(const zone of parkingTruckZones()){
+   for(const s of [1480+offset,1580+offset,1620+offset])decal(s,(parkingOuter(s)+parkingSidewalkWidth(s)+left(s))/2,1.1,2.7,this.arrow!);
+   for(const zone of parkingTruckZones(offset)){
     const lo=Math.max(c,zone.from),hi=Math.min(d,zone.to);if(hi<=lo)continue;
     if(zone.kind==='hatch'){
      line(lo,hi,left,s=>Math.min(right(s),left(s)+MARK_WIDTH));
@@ -130,7 +132,7 @@ export class ParkingArea{
    // Japanese-style double separators: straight legs follow 35 degrees and join
    // at a semicircular end toward the drive lane, rather than a single diagonal stripe.
    for(let i=0;i<=PARKING.bays;i++){
-    const path=parkingBayDivider(i),edges:PaintPoint[][]=[];
+    const path=parkingBayDivider(i,offset),edges:PaintPoint[][]=[];
     for(let j=0;j<path.length;j++){
      const p=path[j],prev=path[Math.max(0,j-1)],next=path[Math.min(path.length-1,j+1)],dx=next[0]-prev[0],dy=next[1]-prev[1],n=Math.hypot(dx,dy)||1;
      const verts:PaintPoint[]=[[-dy/n,dx/n],[dy/n,-dx/n]].map(([x,y])=>{const s=p[0]+x*.055;return [s,Math.max(parkingOuter(s)+.275,parkingPaintClamp(s,p[1]+y*.055))] as PaintPoint;});edges.push(verts);
@@ -223,7 +225,7 @@ export class ParkingArea{
   const place=(list:typeof items,s:number,depth:number,y:number,x:number,h:number,z:number)=>{
    if(s>=a&&s<b)list.push({s,o:parkingOuter(s)-1.5-depth,y:y+.16,x,h,z});
   };
-  const shelter=PARKING_SHELTER;
+  const shelter=PARKING_SHELTER+offset;
   place(roofs,shelter,2.7,2.72,3.0,.14,7);
   for(const s of [shelter-3.25,shelter+3.25])for(const depth of [1.35,4.05])
    place(props,s,depth,1.35,.10,2.7,.10);
@@ -242,14 +244,14 @@ export class ParkingArea{
   place(bins,shelter-.1,3.8,.47,.55,.94,.65);
   for(const f of parkingAmenityFixtures(id))lights.push(f.kind==='shelter'?{...f,y:f.y-.12}:f);
   // Compact WC facade, no interior. Front faces the pedestrian apron.
-  const wc=1551;
+  const wc=1551+offset;
   place(walls,wc,3.25,1.35,2.7,2.7,5.4);
   place(roofs,wc,3.25,2.77,2.95,.14,5.65);
   for(const ds of [-1.35,1.35]){
    place(doors,wc+ds,1.88,1.05,.035,2.1,1.05);
   }
   // Bollards protect the furniture without narrowing the sidewalk.
-  for(let s=1535;s<=1555;s+=2.5)place(bollards,s,.28,.46,.10,.92,.10);
+  for(let s=1535+offset;s<=1555+offset;s+=2.5)place(bollards,s,.28,.46,.10,.92,.10);
   const metal=this.objectMat('brushedSteel'),whiteTop=this.objectMat('vendingTopWhite'),blueTop=this.objectMat('vendingTopBlue'),binSide=this.objectMat('binSide'),fascia=this.objectMat('roofFascia');
   instances(faces(this.frontWhite,whiteTop,whiteTop,whiteTop),frontWhite);
   instances(faces(this.frontBlue,blueTop,blueTop,blueTop),frontBlue);

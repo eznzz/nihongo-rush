@@ -1,5 +1,5 @@
 import {cars,importedYawCorrection} from '../vehicle/CarCatalog';
-import {parkingEnabled,parkingVehicleSlots,PARKING} from './ParkingProfile';
+import {parkingEnabled,parkingVehicleSlots,parkingSiteForRange} from './ParkingProfile';
 import {trafficSteer,trafficHeadingOffset} from './TrafficMotion';
 import {TrafficSkidMarks} from './TrafficSkidMarks';
 import {prepareTrafficWheels,animateTrafficWheels} from './TrafficWheels';
@@ -81,10 +81,12 @@ export class ExpresswayTraffic{
    this.bossTemplate=root;
   }catch(e){console.warn('PA boss asset unavailable',e);}
  }
- private parked=new Map<number,T.Group>();
+ private parked=new Map<number,T.Group>();private parkedSite?:number;
  private updateParked(s:number){
-  if(!parkingEnabled()||s<PARKING.start-250||s>PARKING.end+250){for(const model of this.parked.values())model.removeFromParent();return;}
-  for(const slot of parkingVehicleSlots()){
+  const offset=parkingSiteForRange(s-250,s+250);
+  if(!parkingEnabled()||offset===undefined){for(const model of this.parked.values())model.removeFromParent();return;}
+  if(this.parkedSite!==offset){for(const model of this.parked.values())model.removeFromParent();this.parked.clear();this.parkedSite=offset;}
+  for(const slot of parkingVehicleSlots(offset)){
    let model=this.parked.get(slot.seed);
    if(!model){const fleet=trafficFleet.filter(e=>slot.kind==='truck'?e.id==='npr':e.id!=='npr'),entry=fleet[slot.seed%fleet.length];
     const base=slot.kind==='boss'?this.bossTemplate:this.templates.get(entry.id+':0');if(!base)continue;

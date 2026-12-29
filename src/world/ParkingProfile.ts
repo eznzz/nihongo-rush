@@ -5,19 +5,19 @@ export const PARKING={start:1320,split:1450,join:1650,end:1800,gap:2.75,lane:3.8
 const enabledByUrl=typeof location!=='undefined'&&new URLSearchParams(location.search).get('parkingArea')==='1';
 export function parkingEnabled(){return enabledByUrl;}
 const smooth=(x:number)=>{const u=Math.max(0,Math.min(1,x));return u*u*(3-2*u);};
-export function parkingActive(s:number){return s>PARKING.start&&s<PARKING.end;}
-export function parkingOpening(s:number){return parkingActive(s)&&(s<PARKING.split||s>PARKING.join);}
-export function parkingSeparated(s:number){return s>=PARKING.split&&s<=PARKING.join;}
-export function parkingTruckExtra(s:number){return (PARKING.truckWidth+PARKING.truckBuffer)*smooth((s-PARKING.split)/40)*smooth((PARKING.join-s)/40);}
-export function parkingOuter(s:number){
+export function parkingActive(s:number){s-=parkingSiteOffset(s);return s>PARKING.start&&s<PARKING.end;}
+export function parkingOpening(s:number){return parkingActive(s)&&!parkingSeparated(s);}
+export function parkingSeparated(s:number){s-=parkingSiteOffset(s);return s>=PARKING.split&&s<=PARKING.join;}
+export function parkingTruckExtra(s:number){s-=parkingSiteOffset(s);return (PARKING.truckWidth+PARKING.truckBuffer)*smooth((s-PARKING.split)/40)*smooth((PARKING.join-s)/40);}
+export function parkingOuter(s:number){s-=parkingSiteOffset(s);
  const taper=smooth((s-PARKING.start)/(PARKING.split-PARKING.start))*smooth((PARKING.end-s)/(PARKING.end-PARKING.join));
  const bayEnd=PARKING.bayStart+PARKING.bays*PARKING.bayWidth/Math.sin(PARKING.bayAngle*Math.PI/180)+PARKING.bayDepth/Math.tan(PARKING.bayAngle*Math.PI/180);
  const bay=smooth((s-(PARKING.bayStart-12))/12)*smooth((bayEnd+12-s)/12);
  return -HALF_WIDTH-(PARKING.gap+PARKING.lane)*taper-PARKING.bayDepth*bay-parkingTruckExtra(s);
 }
 export function parkingBarrierRanges(a:number,b:number,enabled=parkingEnabled()):[number,number][]{
- if(!enabled)return [[a,b]];
- return [[a,Math.min(b,PARKING.start)],[Math.max(a,PARKING.split),Math.min(b,PARKING.join)],[Math.max(a,PARKING.end),b]].filter(([x,y])=>y>x) as [number,number][];
+ const offset=parkingSiteForRange(a,b);if(!enabled||offset===undefined)return [[a,b]];
+ return [[a,Math.min(b,PARKING.start+offset)],[Math.max(a,PARKING.split+offset),Math.min(b,PARKING.join+offset)],[Math.max(a,PARKING.end+offset),b]].filter(([x,y])=>y>x) as [number,number][];
 }
 export function parkingIntervals(s:number,margin:number,enabled=parkingEnabled()):[number,number][]{
  const limit=Math.max(.5,HALF_WIDTH-margin);
@@ -42,7 +42,8 @@ export function streetFixtureStations(id:number,enabled=parkingEnabled()){
 export function parkingFixtures(id:number,enabled=parkingEnabled()){
  if(!enabled)return [];
  const fixtures:{s:number;o:number;post:number;y:number;sourceY:number}[]=[];
- for(let s=PARKING.start+40;s<PARKING.end-20;s+=40)if(s>=id*CHUNK&&s<(id+1)*CHUNK){
+ const offset=parkingSiteForRange(id*CHUNK,(id+1)*CHUNK);if(offset===undefined)return [];
+ for(let s=PARKING.start+offset+40;s<PARKING.end+offset-20;s+=40)if(s>=id*CHUNK&&s<(id+1)*CHUNK){
   const post=parkingOuter(s)-.65,o=post+3.30637*5.8/7.33578,y=5.8;
   fixtures.push({s,o,post,y,sourceY:y-.01});
  }
@@ -50,8 +51,8 @@ export function parkingFixtures(id:number,enabled=parkingEnabled()){
 }
 export function parkingFixturePosition(f:ReturnType<typeof parkingFixtures>[number]){return point(f.s,f.o);}
 
-export function parkingRestWidth(s:number){return PARKING.restWidth*smooth((s-PARKING.split)/20)*smooth((PARKING.join-s)/20);}
-export function parkingSidewalkWidth(s:number){return 1.5*smooth((s-PARKING.split)/30)*smooth((PARKING.join-s)/30);}
+export function parkingRestWidth(s:number){s-=parkingSiteOffset(s);return PARKING.restWidth*smooth((s-PARKING.split)/20)*smooth((PARKING.join-s)/20);}
+export function parkingSidewalkWidth(s:number){s-=parkingSiteOffset(s);return 1.5*smooth((s-PARKING.split)/30)*smooth((PARKING.join-s)/30);}
 export function parkingBoundary(s:number){return parkingOuter(s)-parkingSidewalkWidth(s)-parkingRestWidth(s);}
 
 
@@ -72,27 +73,27 @@ export const PARKING_SHELTER=1540;
 export type ParkingAmenity={s:number;o:number;y:number;sourceY:number;x:number;h:number;z:number;kind:'shelter'|'bollard'};
 export function parkingAmenityFixtures(id:number,enabled=parkingEnabled()):ParkingAmenity[]{
  if(!enabled)return [];
- const all:ParkingAmenity[]=[];
+ const all:ParkingAmenity[]=[];const offset=parkingSiteForRange(id*CHUNK,(id+1)*CHUNK);if(offset===undefined)return [];
  const add=(s:number,depth:number,y:number,x:number,h:number,z:number,kind:ParkingAmenity['kind'])=>{
-  if(s<id*CHUNK||s>=(id+1)*CHUNK)return;
+  s+=offset;if(s<id*CHUNK||s>=(id+1)*CHUNK)return;
   all.push({s,o:parkingOuter(s)-1.5-depth,y,sourceY:kind==='shelter'?y-h/2-.01:y,x,h,z,kind});
  };
  for(const s of [PARKING_SHELTER-1.8,PARKING_SHELTER+1.8])add(s,2.7,2.76,.22,.07,1.05,'shelter');
  for(let s=1535;s<=1555;s+=2.5)add(s,.28,1.10,.108,.045,.108,'bollard');
  return all;
 }
-export function parkingMainEdgeOpenings(){
+export function parkingMainEdgeOpenings(offset=0){
  const entry=parkingGore(PARKING.split,-1,PARKING.split-4.2),exit=parkingGore(PARKING.join,1,PARKING.join+4.2);
- return [[PARKING.start,entry.from],[exit.to,PARKING.end]] as const;
+ return [[PARKING.start+offset,entry.from+offset],[exit.to+offset,PARKING.end+offset]] as const;
 }
 export function parkingTruckBounds(s:number){
  const inner=-HALF_WIDTH-PARKING.gap,left=inner-parkingTruckExtra(s);
  return {left,right:Math.max(left,inner-.12)};
 }
-export function parkingTruckZones(){
+export function parkingTruckZones(offset=0){
  const zones:{from:number;to:number;kind:'hatch'|'bay'}[]=[];let cursor:number=PARKING.split;
  for(let j=0;j<PARKING.truckBays;j++){const from=PARKING.truckStart+j*PARKING.truckPitch,to=from+PARKING.truckLength;zones.push({from:cursor,to:from,kind:'hatch'},{from,to,kind:'bay'});cursor=to;}
- zones.push({from:cursor,to:PARKING.join,kind:'hatch'});return zones;
+ zones.push({from:cursor,to:PARKING.join,kind:'hatch'});return zones.map(z=>({...z,from:z.from+offset,to:z.to+offset}));
 }
 // Convex clipping in road coordinates: [station, lateral offset]. No degenerating ribbon ends.
 export type PaintPoint=[number,number];
@@ -115,10 +116,10 @@ export function parkingHatches(start:number,end:number,left:(s:number)=>number,r
  }return polygons;
 }
 // Double U-divider, with a round cap facing the travel lane. 35-degree entry is unchanged.
-export function parkingBayDivider(index:number):PaintPoint[]{
+export function parkingBayDivider(index:number,offset=0):PaintPoint[]{
  const angle=PARKING.bayAngle*Math.PI/180,ds=-Math.cos(angle),doff=Math.sin(angle),ns=-doff,no=ds;
  const pitch=PARKING.bayWidth/Math.sin(angle),lane=-HALF_WIDTH-PARKING.gap-PARKING.lane-PARKING.truckWidth-PARKING.truckBuffer;
- const s0=PARKING.bayStart+index*pitch,r=.22;
+ const s0=PARKING.bayStart+offset+index*pitch,r=.22;
  const capS=s0-ds*(r+.10),capO=lane-doff*(r+.10),length=(PARKING.bayDepth-.32-doff*(r+.10))/doff;
  const curbS=capS-ds*length,curbO=capO-doff*length;
  const curbLine=lane-PARKING.bayDepth+.275;
