@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest';
-import {PARKING,parkingOuter,parkingClamp,parkingContains,parkingBarrierRanges,parkingOpening,parkingFixtures,streetFixtureStations} from './ParkingProfile';
+import {PARKING,parkingOuter,parkingClamp,parkingContains,parkingBarrierRanges,parkingOpening,parkingFixtures,streetFixtureStations,parkingGore,parkingPaintClamp} from './ParkingProfile';
 import {CHUNK,HALF_WIDTH,point,project,tunnel,isUnderpassChunk} from './ExpresswayProfile';
 it('uses one open section and continuous road-aligned tapers',()=>{
  expect(parkingOuter(PARKING.start)).toBeCloseTo(-HALF_WIDTH);
@@ -32,4 +32,20 @@ it('removes only the entrance/exit side barriers and poles, with one shared park
  for(const f of fixtures){expect(f.post).toBeLessThan(parkingOuter(f.s));expect(f.sourceY).toBeCloseTo(f.y-.01);}
  for(let id=8;id<12;id++)for(const f of streetFixtureStations(id,true))expect(f.side===-1&&parkingOpening(f.s)).toBe(false);
  expect(parkingFixtures(9,false)).toEqual([]);
+});
+
+
+it('V3 gore expands to the full median without escaping the paved approach',()=>{
+ for(const [tip,dir] of [[PARKING.split,-1],[PARKING.join,1]]){
+  const nose=tip+dir*4.2,range=parkingGore(tip,dir,nose);
+  expect(range.right-range.left).toBeGreaterThan(PARKING.gap);
+  expect(parkingGore(tip,dir,nose+dir*32).right-parkingGore(tip,dir,nose+dir*32).left).toBeCloseTo(0);
+  for(let s=range.from;s<=range.to;s+=.1){const {left,right}=parkingGore(tip,dir,s);expect(left).toBeLessThanOrEqual(right);expect(left).toBeGreaterThan(parkingOuter(s));}
+ }
+});
+it('clips bay paint to the actual pavement instead of extending under the sidewalk',()=>{
+ for(let s=PARKING.split;s<=PARKING.join;s+=.5){
+  const a=parkingPaintClamp(s,-100),b=parkingPaintClamp(s,100);
+  expect(a).toBeCloseTo(parkingOuter(s)+.12);expect(b).toBeCloseTo(-HALF_WIDTH-.10);expect(a).toBeLessThan(b);
+ }
 });

@@ -1,40 +1,57 @@
 import * as T from 'three';
-type Region={uvOffset:number[];uvScale:number[]};
-type Sheet={size:number[];regions:Record<string,Region>};
+type Family='surfaces'|'objects'|'markings';
+type Channel='basecolor'|'normal'|'orm'|'emissive';
+type Region={uvOffset:number[];uvScale:number[];wrap:'repeat'|'repeatU'|'clamp'};
+type Sheet={size:number[];tileCap:number;maxSafeMip:number;regions:Record<string,Region>;files:Partial<Record<Channel,string>>};
+type Loaded={sheet:Sheet;maps:Partial<Record<Channel,T.Texture>>};
+const families:Family[]=['surfaces','objects','markings'];
 export class ParkingAtlas{
  private textures:T.Texture[]=[];
  private materials:T.Material[]=[];
  private stopped=false;
- private ready:Promise<{environment:Sheet;markings:Sheet;signage:Sheet;maps:T.Texture[]}>;
+ private ready:Promise<Record<Family,Loaded>>;
  constructor(quality:string|null){
  const profile=quality==='low'||quality==='eco'?quality:'cinematic';
  const root=import.meta.env.BASE_URL+'textures/parking/';
- this.ready=fetch(root+'uv_manifest.json?v=210').then(r=>{if(!r.ok)throw Error('PA manifest');return r.json();}).then(async manifest=>{
- const sheets=manifest[profile] as {environment:Sheet;markings:Sheet;signage:Sheet};
- const specs:[string,Sheet,boolean][]=[['environment_basecolor',sheets.environment,true],['environment_normal',sheets.environment,false],['environment_orm',sheets.environment,false],['environment_emissive',sheets.environment,true],['markings_basecolor',sheets.markings,true],['signage_basecolor',sheets.signage,true]];
- const maps=await Promise.all(specs.map(([name,sheet,srgb])=>new T.TextureLoader().loadAsync(root+profile+'_'+name+'.webp?v=210').then(t=>{
+ this.ready=fetch(root+'uv_manifest.json?v=300').then(r=>{if(!r.ok)throw Error('PA manifest');return r.json();}).then(async manifest=>{
+ if(manifest.schema!=='wangan-pa-atlas-v3')throw Error('PA V3 manifest required');
+ const sheets=manifest.profiles[profile] as Record<Family,Sheet>;
+ const entries=await Promise.all(families.map(async family=>{
+ const sheet=sheets[family],maps:Loaded['maps']={};
+ await Promise.all(Object.entries(sheet.files).map(async ([channel,file])=>{
+ const t=await new T.TextureLoader().loadAsync(root+file+'?v=300');
  if(this.stopped||t.image.width!==sheet.size[0]||t.image.height!==sheet.size[1]){t.dispose();throw Error('PA atlas dimensions or disposal');}
- t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.userData.wanganAtlas=true;t.userData.textureCategory=name.startsWith('markings')?'asphalt':'environment';t.userData.atlasTileSize=sheet.size[0]/(name.startsWith('signage')?2:4);t.anisotropy=4;this.textures.push(t);return t;
- })));
- return {...sheets,maps};
+ t.colorSpace=channel==='basecolor'||channel==='emissive'?T.SRGBColorSpace:T.NoColorSpace;
+ t.userData.wanganAtlas=true;t.userData.textureCategory=family==='markings'?'asphalt':'environment';t.userData.atlasTileSize=sheet.tileCap;
+ t.anisotropy=1;if(sheet.maxSafeMip===0){t.generateMipmaps=false;t.minFilter=T.LinearFilter;}t.needsUpdate=true;
+ this.textures.push(t);maps[channel as Channel]=t;
+ }));
+ return [family,{sheet,maps}] as const;
+ }));
+ return Object.fromEntries(entries) as Record<Family,Loaded>;
  });this.ready.catch(e=>{if(!this.stopped)console.warn('PA atlas fallback',e);});
  }
- surface(mat:T.MeshStandardMaterial,region:string,repeat=false,emissive=false){
- this.ready.then(({environment,maps})=>{if(this.stopped)return;const r=environment.regions[region];if(!r){console.warn('PA missing atlas region',region);return;}
- mat.map=maps[0];mat.normalMap=maps[1];mat.aoMap=mat.roughnessMap=mat.metalnessMap=maps[2];mat.color.set(0xffffff);mat.roughness=1;mat.metalness=1;mat.normalScale.set(.25,.25);
- if(emissive){mat.emissiveMap=maps[3];mat.emissive.set(0xffffff);mat.emissiveIntensity=.65;}
- this.region(mat,r,region,repeat);
+ surface(mat:T.MeshStandardMaterial,family:'surfaces'|'objects',region:string,emissive=false){
+ this.ready.then(all=>{if(this.stopped)return;const {sheet,maps}=all[family],r=sheet.regions[region];if(!r)throw Error('PA missing region '+region);
+ mat.map=maps.basecolor!;mat.normalMap=maps.normal!;mat.aoMap=mat.roughnessMap=mat.metalnessMap=maps.orm!;
+ mat.color.set(0xffffff);mat.roughness=1;mat.metalness=1;mat.normalScale.set(.27,.27);
+ if(emissive&&maps.emissive){mat.emissiveMap=maps.emissive;mat.emissive.set(0xffffff);mat.emissiveIntensity=.65;}
+ this.region(mat,sheet,r,family+'/'+region);
  }).catch(e=>{if(!this.stopped)console.warn('PA material',region,e);});
  }
  decal(region:string,sign=false){
  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.95,alphaTest:sign?0:.35,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,visible:false});this.materials.push(mat);
- this.ready.then(({markings,signage,maps})=>{if(this.stopped)return;const r=(sign?signage:markings).regions[region];if(!r)return;mat.map=maps[sign?5:4];this.region(mat,r,region,false);mat.visible=true;}).catch(e=>{if(!this.stopped)console.warn('PA material',region,e);});return mat;
+ this.ready.then(all=>{if(this.stopped)return;const family:Family=sign?'objects':'markings',{sheet,maps}=all[family],r=sheet.regions[region];if(!r)throw Error('PA missing decal '+region);
+ mat.map=maps.basecolor!;this.region(mat,sheet,r,family+'/'+region);mat.visible=true;}).catch(e=>{if(!this.stopped)console.warn('PA material',region,e);});return mat;
  }
- private region(mat:T.MeshStandardMaterial,r:Region,key:string,repeat:boolean){
- const o='vec2('+r.uvOffset.join(',')+')',s='vec2('+r.uvScale.join(',')+')';
+ private region(mat:T.MeshStandardMaterial,sheet:Sheet,r:Region,key:string){
+ const vec=(a:number[])=>'vec2('+a.map(v=>v.toFixed(10)).join(',')+')';
+ const o=vec(r.uvOffset),s=vec(r.uvScale),size=vec(sheet.size),max=(2**sheet.maxSafeMip).toFixed(1);
+ const wrap=(u:string)=>r.wrap==='repeat'?'fract('+u+')':r.wrap==='repeatU'?'vec2(fract('+u+'.x),clamp('+u+'.y,0.0,1.0))':'clamp('+u+',0.0,1.0)';
+ const grad=(u:string,axis:string)=>'('+axis+'('+u+') * '+s+' * min(1.0, '+max+' / max(0.00001,max(length(dFdx('+u+') * '+s+' * '+size+'),length(dFdy('+u+') * '+s+' * '+size+')))))';
  mat.onBeforeCompile=shader=>{for(const chunk of ['map_fragment','normal_fragment_maps','roughnessmap_fragment','metalnessmap_fragment','aomap_fragment','emissivemap_fragment'] as const){
- shader.fragmentShader=shader.fragmentShader.replace('#include <'+chunk+'>',T.ShaderChunk[chunk].replace(/texture2D\s*\(\s*(map|normalMap|roughnessMap|metalnessMap|aoMap|emissiveMap)\s*,\s*(v\w+Uv)\s*\)/g,(_,m,u)=>'textureGrad('+m+', '+o+' + '+(repeat?'fract('+u+')':'clamp('+u+',0.0,1.0)')+' * '+s+', dFdx('+u+') * '+s+', dFdy('+u+') * '+s+')'));
- }};mat.customProgramCacheKey=()=> 'pa-v1-'+key+'-'+repeat;mat.needsUpdate=true;
+ shader.fragmentShader=shader.fragmentShader.replace('#include <'+chunk+'>',T.ShaderChunk[chunk].replace(/texture2D\s*\(\s*(map|normalMap|roughnessMap|metalnessMap|aoMap|emissiveMap)\s*,\s*(v\w+Uv)\s*\)/g,(_,m,u)=>'textureGrad('+m+', '+o+' + '+wrap(u)+' * '+s+', '+grad(u,'dFdx')+', '+grad(u,'dFdy')+')'));
+ }};mat.customProgramCacheKey=()=> 'pa-v3-'+key+'-'+r.wrap+'-'+sheet.tileCap;mat.needsUpdate=true;
  }
  dispose(){this.stopped=true;for(const t of this.textures)t.dispose();for(const m of this.materials)m.dispose();}
 }

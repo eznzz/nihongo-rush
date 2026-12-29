@@ -1,2 +1,2 @@
-# Wangan PA Atlas V1
-Upload the extracted atlas files and uv_manifest.json directly into this directory. Keep original filenames. Do not upload the ZIP itself. Existing Wangan asphalt, barriers, acoustic panels and lamp textures remain unchanged. Runtime atlas integration is pending.
+# Wangan PA Atlas V3
+Runtime reads the V3 manifest and the surfaces/objects/markings WebP files directly from this directory. Keep exact filenames. Legacy V2 environment/signage files remain for reference only; V3 marking maps and manifest replaced the legacy equivalents. The atlas resolution limits refer to padded regions, not total sheet allocation. Do not upload the ZIP or preview. See docs/wangan-parking-area.md.

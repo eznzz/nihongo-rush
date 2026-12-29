@@ -1,4 +1,5 @@
 import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
+import {MAIN_SECTION} from './RoadCrossSection';
 // One reversible pilot site in the first open Wangan section (chunks 8–11).
 export const PARKING={start:1320,split:1450,join:1650,end:1800,gap:2.75,lane:3.8,bayDepth:2.868,bayWidth:3.0,bays:12,bayStart:1510,bayAngle:35,restWidth:5,truckWidth:3.5,truckLength:13,truckBuffer:.8,truckStart:1500,truckPitch:17,truckBays:3} as const;
 const enabledByUrl=typeof location!=='undefined'&&new URLSearchParams(location.search).get('parkingArea')==='1';
@@ -52,3 +53,15 @@ export function parkingFixturePosition(f:ReturnType<typeof parkingFixtures>[numb
 export function parkingRestWidth(s:number){return PARKING.restWidth*smooth((s-PARKING.split)/20)*smooth((PARKING.join-s)/20);}
 export function parkingSidewalkWidth(s:number){return 1.5*smooth((s-PARKING.split)/30)*smooth((PARKING.join-s)/30);}
 export function parkingBoundary(s:number){return parkingOuter(s)-parkingSidewalkWidth(s)-parkingRestWidth(s);}
+
+
+// Paint-only safety gore: boundaries follow the full median width as it opens.
+// station increases in the driving direction; the nose sits 4.2 m from the wall.
+export function parkingGore(tip:number,dir:number,s:number){
+ const nose=tip+dir*4.2,length=32;
+ const t=Math.max(0,Math.min(1,1-Math.abs(s-nose)/length));
+ const main=-MAIN_SECTION.edge-.08;
+ const branch=-HALF_WIDTH-PARKING.gap+.08;
+ return {left:main+(branch-main)*t,right:main,nose,from:Math.min(nose,nose+dir*length),to:Math.max(nose,nose+dir*length)};
+}
+export function parkingPaintClamp(s:number,o:number){return Math.max(parkingOuter(s)+.12,Math.min(-HALF_WIDTH-.10,o));}

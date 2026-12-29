@@ -7,3 +7,8 @@ Enable with `?map=expressway&parkingArea=1`; omit parkingArea to restore the pri
 - Check in all profiles: enter and exit without invisible barrier, do not cross median, drive bay, check camera and chunk seams, ensure support and sign are out of swept path, compare light pools under each wall/bridge fixture, compare frame time and draw calls with/without feature. No visual or FPS acceptance claimed until measured.
 
 Open-road GLB calibration: source 3.30637 m inward from each pole and 7.32578 m above its base (1 cm below measured diffuser plane). Fallback arms reproduce the same offset; baked pool centers move inward rather than staying under poles.
+
+
+## PA V3 — atlas and marking integration
+
+The 25 uploaded V3 files reside directly in public/textures/parking, including uv_manifest.json (schema wangan-pa-atlas-v3). The loader selects eight maps per quality profile (surface PBR, object PBR + emission, transparent marking); uses bottom-left UV offsets, linear normal/ORM, and capped textureGrad footprints. Geometry uses actual face groups for machines, bin, doors, bollards and damper end caps; metric UVs for tiles, roof and wood; separate WC sign and tactile strip. The gore is clipped to its road-space boundaries, approaches the full median width and has a closed nose; parking bay paint is clamped inside the paved edge. Paint ribbons share one batch per chunk. The optional switch, shared asphalt, collision logic, and existing fixture/light bank are unchanged. Geometry and asset checks run locally; full CI/Alpha and visual/performance acceptance remain pending.
