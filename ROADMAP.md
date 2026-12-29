@@ -845,3 +845,5 @@ GFX-FIX-05 / GFX-TEXTURE-01: tunnel V2 final visual acceptance by user including
 
 
 GFX-PARKING-01 / PA V3 (VERIFY): uploaded 25/25 files match generated Git blob hashes at 5a8e7e9; root path retained. Load surfaces/objects/markings with profile-specific regions and guarded mip sampling. Face-local vending, WC, bin, bollard and damper materials; metric wall/roof/wood UV, tactile strip and PA signs. Full-width gore bounds and clipped bay paint, merged paint per chunk; no route collision/light-bank changes. Local asset validation PASS (24 WebP); 1,043 pure station/edge checks PASS; Vitest/TypeScript build and Alpha deployment pending CI, in-game screenshot/FPS acceptance pending. Existing V2 atlas files preserved but root manifest is V3.
+
+GFX-PARKING-01: consolidate equal face material groups into one indexed draw group, and explicitly release cloned UV/index buffers on InstancedMesh disposal during chunk streaming. CI pending.

@@ -155,7 +155,21 @@ export class ParkingArea{
       for(const i of vertices){const u=uv.getX(i),t=uv.getY(i);if(metric==='wood'&&(face===2||face===3))uv.setXY(i,t*v.z/1.65,u*v.x/.825);else uv.setXY(i,u*w/(metric==='wood'?1.65:2),t*h/(metric==='wood' ? .825 : 2));}
      }
     }
-    const mesh=new T.InstancedMesh(geo,mat,group.length),q=new T.Object3D();group.forEach((v,i)=>{const p=point(v.s,v.o),next=point(v.s+1,v.o);q.position.set(p.x,p.y+v.y,p.z);q.rotation.y=Math.atan2(p.x-next.x,p.z-next.z);q.scale.set(v.x,v.h,v.z);q.updateMatrix();mesh.setMatrixAt(i,q.matrix);});mesh.computeBoundingSphere();g.add(mesh);
+    // Consolidate identical face materials into one index group per material.
+    // InstancedMesh disposal does not dispose its geometry, so own cloned buffers explicitly.
+    let material=mat;
+    if(Array.isArray(mat)){
+     const unique=[...new Set(mat)];
+     if(unique.length<mat.length){
+      if(geo===box)geo=box.clone();
+      const byMaterial=unique.map(()=>[] as number[]),index=geo.index!;
+      for(const face of geo.groups){const target=byMaterial[unique.indexOf(mat[face.materialIndex??0])];for(let i=face.start;i<face.start+face.count;i++)target.push(index.getX(i));}
+      geo.clearGroups();const merged:number[]=[];for(let i=0;i<byMaterial.length;i++){geo.addGroup(merged.length,byMaterial[i].length,i);merged.push(...byMaterial[i]);}geo.setIndex(merged);material=unique;
+     }
+    }
+    const mesh=new T.InstancedMesh(geo,material,group.length),q=new T.Object3D();
+    if(geo!==box)mesh.addEventListener('dispose',()=>geo.dispose());
+    group.forEach((v,i)=>{const p=point(v.s,v.o),next=point(v.s+1,v.o);q.position.set(p.x,p.y+v.y,p.z);q.rotation.y=Math.atan2(p.x-next.x,p.z-next.z);q.scale.set(v.x,v.h,v.z);q.updateMatrix();mesh.setMatrixAt(i,q.matrix);});mesh.computeBoundingSphere();g.add(mesh);
    }
   };
   const props:typeof items=[],yellow:typeof items=[],rear:typeof items=[],machines:typeof items=[];
