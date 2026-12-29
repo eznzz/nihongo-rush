@@ -1,10 +1,10 @@
-import {asphaltTextureCap} from '../rendering/TextureLimit';
+import {asphaltTextureCap,roadTextureCap} from '../rendering/TextureLimit';
 import {roadDetailQuality} from './RoadDetailQuality';
 import {roadPaint,hqTexture} from './RoadPaint';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {fixtureHalo} from './FixtureDiffuser';
-import {cuttingChunk,cuttingLampAnchor,cuttingLampStations,CUTTING,legacyViaductEnabled} from './CuttingProfile';
+import {cuttingChunk,cuttingLampAnchor,cuttingLampStations,cuttingWallHeight,cuttingWallOffsets,cuttingWallEnd,CUTTING,legacyViaductEnabled} from './CuttingProfile';
 import {cuttingWalls,cuttingBridges,cuttingTerraces} from './CuttingGeometry';
 import {applyCuttingAtlas} from './CuttingAtlas';
 import {createWanganPbrMaps} from './WanganTextureLibrary';
@@ -53,7 +53,41 @@ export function roadDetailTextures(n=asphaltTextureCap()){
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=100+(seed>>>24)*.48;const i=(y*n+x)*4;data.data[i]=data.data[i+1]=data.data[i+2]=v;data.data[i+3]=255;}
  ctx.putImageData(data,0,0);const bump=new T.CanvasTexture(canvas);bump.userData.textureCategory='asphalt';bump.wrapS=bump.wrapT=T.RepeatWrapping;bump.repeat.set(3,3);return bump;
 }
+
+// One shared sign atlas and one mesh per cutting chunk.
+function cuttingSignMaterial(){
+ const n=roadTextureCap(),canvas=document.createElement('canvas');canvas.width=canvas.height=n;
+ const ctx=canvas.getContext('2d')!;ctx.scale(n/256,n/256);
+ const labels=['速度注意','車間距離','追突注意','距離標'];
+ for(let i=0;i<4;i++){
+  const y=i*64;ctx.fillStyle=i===3?'#176447':'#e5c54c';ctx.fillRect(0,y,256,64);
+  ctx.strokeStyle=i===3?'#fff':'#242827';ctx.lineWidth=2;ctx.strokeRect(4,y+4,248,56);
+  ctx.fillStyle=i===3?'#fff':'#242827';ctx.font='bold 38px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(labels[i],128,y+32);
+ }
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.userData.textureCategory='environment';map.anisotropy=4;
+ return new T.MeshStandardMaterial({map,roughness:.85,metalness:0,side:T.DoubleSide});
+}
+function cuttingSignGeometry(id:number,modern:boolean){
+ const positions:number[]=[],uv:number[]=[],indices:number[]=[];
+ const a=id*CHUNK,b=cuttingWallEnd(id,modern);
+ for(let s=Math.ceil((a-24)/40)*40+24;s<b-3;s+=40){
+  if(s<a+3||cuttingWallHeight(s)<2.8)continue;
+  const k=((Math.floor(s/40)%4)+4)%4,side=k%2===0?-1:1;
+  const base=positions.length/3;
+  for(const [ds,h] of [[-.65,1.75],[.65,1.75],[.65,2.075],[-.65,2.075]]){
+   const at=s+ds,o=cuttingWallOffsets(id,at,modern),f=(h+.18)/(cuttingWallHeight(at)+.18);
+   const p=point(at,side*(o.inner+(o.topInner-o.inner)*f-.035));
+   positions.push(p.x,p.y+h,p.z);
+  }
+  const u0=2/256,u1=254/256,v0=1-(k*64+62)/256,v1=1-(k*64+2)/256;
+  if(side<0)uv.push(u0,v0,u1,v0,u1,v1,u0,v1);else uv.push(u1,v0,u0,v0,u0,v1,u1,v1);
+  indices.push(base,base+1,base+2,base,base+2,base+3);
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();return g;
+}
+
 export class ExpresswayDetail{
+ private cuttingSigns?:T.MeshStandardMaterial;
  private cuttingConcrete=new T.MeshStandardMaterial({color:0x999b98,roughness:.95,metalness:0});
  private cuttingGround=new T.MeshStandardMaterial({color:0x414647,roughness:1,metalness:0});
  private cuttingMetal=new T.MeshStandardMaterial({color:0x626a6c,roughness:.8,metalness:.15});
@@ -119,6 +153,7 @@ export class ExpresswayDetail{
   if(merged){walls.dispose();bridges.dispose();g.add(new T.Mesh(merged,this.cuttingConcrete));}
   else g.add(new T.Mesh(walls,this.cuttingConcrete),new T.Mesh(bridges,this.cuttingConcrete));
   g.add(new T.Mesh(cuttingTerraces(id,tunnelV2),this.cuttingGround));
+  const signs=cuttingSignGeometry(id,tunnelV2);if(signs.getAttribute('position').count){this.cuttingSigns??=cuttingSignMaterial();g.add(new T.Mesh(signs,this.cuttingSigns));}else signs.dispose();
   // One metal batch and one emitter batch; no extra point lights or halos.
   for(const s of cuttingLampStations(id))for(const side of [-1,1]){
    const lamp=cuttingLampAnchor(s,side),post=side*CUTTING.lampPost,head=lamp.height;
@@ -202,5 +237,5 @@ export class ExpresswayDetail{
  batch(this.tunnelDark,vents.concat(recess));batch(this.tunnelService,cable.concat(service));batch(this.tunnelWhite,fixtures);
  if(pavementFx){batch(this.rubber,tracks);batch(this.seam,seams);}batch(this.steel,rails);batch(this.reflector,reflectors);batch(this.concrete,beams);flush();
  }
- dispose(){this.stopAtlas?.();for(const mat of this.atlasVariants.values())mat.dispose();this.atlasVariants.clear();this.underHaloGeometry.dispose();this.chevron.dispose();this.box.dispose();this.pierGeometry.dispose();for(const m of [this.cuttingConcrete,this.cuttingGround,this.cuttingMetal,this.cuttingEmitter,this.rubber,this.bearingRubber,this.expansionJoint,this.seam,this.steel,this.reflector,this.concrete,this.marking,this.amberPanel,this.amberLamp,this.underConcrete,this.lampHousing,this.underHalo,this.underLamp,this.leftSign,this.rightSign,this.signBack,this.tunnelWhite,this.tunnelDark,this.tunnelService]){m.dispose();}}
+ dispose(){this.cuttingSigns?.map?.dispose();this.cuttingSigns?.dispose();this.stopAtlas?.();for(const mat of this.atlasVariants.values())mat.dispose();this.atlasVariants.clear();this.underHaloGeometry.dispose();this.chevron.dispose();this.box.dispose();this.pierGeometry.dispose();for(const m of [this.cuttingConcrete,this.cuttingGround,this.cuttingMetal,this.cuttingEmitter,this.rubber,this.bearingRubber,this.expansionJoint,this.seam,this.steel,this.reflector,this.concrete,this.marking,this.amberPanel,this.amberLamp,this.underConcrete,this.lampHousing,this.underHalo,this.underLamp,this.leftSign,this.rightSign,this.signBack,this.tunnelWhite,this.tunnelDark,this.tunnelService]){m.dispose();}}
 }
