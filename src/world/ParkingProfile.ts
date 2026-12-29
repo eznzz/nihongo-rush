@@ -127,3 +127,19 @@ export function parkingBayDivider(index:number):PaintPoint[]{
  for(let i=0;i<=12;i++){const t=Math.PI*i/12;path.push([capS+ns*r*Math.cos(t)+ds*r*Math.sin(t),capO+no*r*Math.cos(t)+doff*r*Math.sin(t)]);}
  path.push(foot(-1));return path;
 }
+
+// Stable population plan, independent of chunk loading order and traffic AI.
+export type ParkingVehicleSlot={kind:'car'|'truck'|'boss';s:number;o:number;angle:number;seed:number};
+export function parkingVehicleSlots(siteOffset=0):ParkingVehicleSlot[]{
+ let seed=(Math.imul(Math.floor((PARKING.start+siteOffset)/CHUNK),2654435761)^0x5041)>>>0;
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const count=2+Math.floor(random()*4),truck=random()<.5,boss=random()<.5;
+ const bays=Array.from({length:PARKING.bays},(_,i)=>i);
+ for(let i=bays.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[bays[i],bays[j]]=[bays[j],bays[i]];}
+ const angle=PARKING.bayAngle*Math.PI/180,pitch=PARKING.bayWidth/Math.sin(angle);
+ const lane=-HALF_WIDTH-PARKING.gap-PARKING.lane-PARKING.truckWidth-PARKING.truckBuffer;
+ const slots:ParkingVehicleSlot[]=bays.slice(0,count).map(i=>({kind:'car',s:siteOffset+PARKING.bayStart+(i+.5)*pitch+PARKING.bayDepth/2/Math.tan(angle),o:lane-PARKING.bayDepth/2,angle:-angle,seed:Math.floor(random()*4294967296)}));
+ if(truck){const s=PARKING.truckStart+Math.floor(random()*PARKING.truckBays)*PARKING.truckPitch+PARKING.truckLength/2,b=parkingTruckBounds(s);slots.push({kind:'truck',s:s+siteOffset,o:b.right-PARKING.truckWidth/2,angle:0,seed:Math.floor(random()*4294967296)});}
+ if(boss){const s=PARKING.join-28;slots.push({kind:'boss',s:s+siteOffset,o:parkingOuter(s)+1.15,angle:0,seed:Math.floor(random()*4294967296)});}
+ return slots;
+}
