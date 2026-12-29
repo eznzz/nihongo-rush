@@ -29,3 +29,6 @@ Enable with `?map=expressway&parkingArea=1`. Pilot remains 1320–1800 m. Previe
 
 ### PA V2.1 geometry corrections
 75-degree bays, continuous outer concrete barrier using Wangan cross-section, acoustic panels above barriers, 5 m pedestrian rest apron behind sidewalk, segmented crash cushions and preliminary approach markings. City placement reserves parking envelope plus building radius and clearance. Visual acceptance, exact Japanese markings, fleet/boss and knockable cones remain pending.
+
+### PA V2.2 — rest area geometry preview
+At station 1520 m, a 7 × 3 m canopy with four posts, two beverage vending cabinets, two slatted benches, recycling bin, two emissive ceiling fixtures and protective bollards. A compact WC exterior at 1531 m has two door panels; no interior or final signage. All props are behind the clear 1.5 m sidewalk, within the 5 m rest apron. Shared box geometry and instanced materials; no new textures or dynamic lights. Final UV atlas, signage, baked illumination, pedestrian/prop collision and visual acceptance pending.

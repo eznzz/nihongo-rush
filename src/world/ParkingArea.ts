@@ -19,6 +19,10 @@ export class ParkingArea{
  private screen=new T.MeshStandardMaterial({color:0x858f95,roughness:.85,side:T.DoubleSide});
  private hazard=new T.MeshStandardMaterial({color:0xe6b52c,roughness:.7});
  private machine=new T.MeshStandardMaterial({color:0xd9dce0,roughness:.65});
+ private blue=new T.MeshStandardMaterial({color:0x355d87,roughness:.65});
+ private dark=new T.MeshStandardMaterial({color:0x30383b,roughness:.85});
+ private wood=new T.MeshStandardMaterial({color:0x846b50,roughness:.9});
+ private glass=new T.MeshBasicMaterial({color:0xd9e4dc,toneMapped:false});
  private emitter=new T.MeshBasicMaterial({color:0xffe6bb,toneMapped:false});
  constructor(private quality:string|null){}
  add(g:T.Group,id:number,asphalt:T.MeshStandardMaterial,concrete:T.Material,steel:T.Material,box:T.BoxGeometry,panel:T.Material){
@@ -71,7 +75,46 @@ export class ParkingArea{
    for(let j=0;j<5;j++){const s=tip+dir*(j+.5)*.8;if(s>=a&&s<b){const v={s,o,y:.45,x:2.1-j*.22,h:.9,z:.76};(j%2?props:yellow).push(v);}}
    for(let j=0;j<8;j++){const s=tip+dir*(5+j*1.6);const lo=Math.max(a,s-.12),hi=Math.min(b,s+.12);const w=Math.max(.15,1.05-j*.12);add(lo,hi,flat(o-w),flat(o+w),.026,.026,this.paint);}
   }
-  const vs=1645;if(vs>=a&&vs<b){const o=parkingOuter(vs)-2.7;machines.push({s:vs,o,y:1.1,x:.65,h:1.88,z:1.1});}
+  // Rest area: all objects stay behind the 1.5 m clear sidewalk.
+  // Stable full-width bay section; each component belongs to its station chunk.
+  const blue:typeof items=[],dark:typeof items=[],wood:typeof items=[],glass:typeof items=[],lights:typeof items=[],walls:typeof items=[];
+  const place=(list:typeof items,s:number,depth:number,y:number,x:number,h:number,z:number)=>{
+   if(s>=a&&s<b)list.push({s,o:parkingOuter(s)-1.5-depth,y:y+.16,x,h,z});
+  };
+  const shelter=1520;
+  place(props,shelter,2.7,2.72,3.0,.14,7);
+  for(const s of [shelter-3.25,shelter+3.25])for(const depth of [1.35,4.05])
+   place(props,s,depth,1.35,.10,2.7,.10);
+  for(const s of [shelter-2.2,shelter-1.0]){
+   place(s<shelter-1.5?machines:blue,s,3.75,.94,.72,1.88,1.08);
+   place(glass,s,3.38,1.29,.025,.78,.86);
+   place(dark,s,3.37,.48,.035,.23,.74);
+   place(dark,s+.43,3.36,.91,.04,.32,.13);
+   for(let j=0;j<3;j++)place(dark,s,3.35,1.03+j*.25,.025,.025,.85);
+  }
+  for(const s of [shelter+.75,shelter+2.55]){
+   for(let j=0;j<4;j++)place(wood,s,2.7+j*.13,.47,.11,.06,1.65);
+   for(let j=0;j<3;j++)place(wood,s,3.17,.65+j*.10,.055,.085,1.65);
+   for(const ds of [-.65,.65]){
+    place(props,s+ds,2.94,.23,.43,.46,.07);
+    place(props,s+ds,3.17,.65,.07,.45,.07);
+   }
+  }
+  place(dark,shelter-.1,3.8,.47,.55,.94,.65);
+  for(const ds of [-.16,.16])place(glass,shelter-.1+ds,3.51,.76,.025,.15,.19);
+  for(const s of [shelter-1.8,shelter+1.8])place(lights,s,2.7,2.60,.22,.07,1.05);
+  // Compact WC facade, no interior. Front faces the pedestrian apron.
+  const wc=1531;
+  place(walls,wc,3.25,1.35,2.7,2.7,5.4);
+  place(props,wc,3.25,2.77,2.95,.14,5.65);
+  for(const ds of [-1.35,1.35]){
+   place(dark,wc+ds,1.88,1.05,.035,2.1,1.05);
+   place(glass,wc+ds,1.85,2.29,.025,.20,.42);
+  }
+  // Bollards protect the furniture without narrowing the sidewalk.
+  for(let s=1515;s<=1535;s+=2.5)place(props,s,.28,.48,.10,.96,.10);
+  instances(this.blue,blue);instances(this.dark,dark);instances(this.wood,wood);
+  instances(this.glass,glass);instances(this.emitter,lights);instances(concrete,walls);
   instances(this.machine,machines);instances(this.hazard,yellow);instances(steel,props);
   instances(steel,items);instances(this.emitter,fixtures.map(f=>({s:f.s,o:f.o,y:f.y,x:.42,h:.12,z:.65})));
   if(id===Math.floor(PARKING.start/CHUNK)){
@@ -84,5 +127,5 @@ export class ParkingArea{
    instances(steel,[{s,o,y:1.2,x:.10,h:2.4,z:.10}]);
   }
  }
- dispose(){this.asphalt?.dispose();this.paint.dispose();this.screen.dispose();this.hazard.dispose();this.machine.dispose();this.emitter.dispose();}
+ dispose(){this.asphalt?.dispose();this.paint.dispose();this.screen.dispose();this.hazard.dispose();this.machine.dispose();this.blue.dispose();this.dark.dispose();this.wood.dispose();this.glass.dispose();this.emitter.dispose();}
 }
