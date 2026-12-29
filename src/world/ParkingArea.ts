@@ -65,7 +65,7 @@ export class ParkingArea{
   const lane=-3.25;
   const guide=(s:number,w:number,len:number,key:string)=>{
    const lo=Math.max(id*CHUNK,s),hi=Math.min((id+1)*CHUNK,s+len);if(hi<=lo)return;
-   const geo=ribbon(lo,hi,()=>lane-w/2,()=>lane+w/2,.045,.045),uv=geo.getAttribute('uv');
+   const geo=ribbon(lo,hi,()=>lane-w/2,()=>lane+w/2,.008,.008),uv=geo.getAttribute('uv');
    for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(lo+(hi-lo)*Math.floor(i/2)/(uv.count/2-1)-s)/len);
    g.add(new T.Mesh(geo,this.signs.get(key)!));
   };
@@ -85,12 +85,12 @@ export class ParkingArea{
   const polygon=(points:PaintPoint[])=>{
    const p=clipPaint(clipPaint(points,v=>v[0]-a),v=>b-v[0]);if(p.length<3||paintPolygonArea(p)<1e-6)return;
    const offset=paintPositions.length/3;
-   for(const [s,o] of p){const q=point(s,o);paintPositions.push(q.x,q.y+.045,q.z);paintUV.push(o/2,s/2);}
+   for(const [s,o] of p){const q=point(s,o);paintPositions.push(q.x,q.y+.008,q.z);paintUV.push(o/2,s/2);}
    let signed=0;for(let i=0;i<p.length;i++){const u=p[i],v=p[(i+1)%p.length];signed+=u[0]*v[1]-v[0]*u[1];}
    for(let i=1;i<p.length-1;i++){if(signed>0)paintIndices.push(offset,offset+i+1,offset+i);else paintIndices.push(offset,offset+i,offset+i+1);}
   };
   const hatch=(lo:number,hi:number,l:Edge,r:Edge,slope:number,spacing=2,width=.25)=>{for(const p of parkingHatches(Math.max(a,lo),Math.min(b,hi),l,r,slope,spacing,width))polygon(p);};
-  const line=(lo:number,hi:number,l:Edge,r:Edge)=>add(Math.max(a,lo),Math.min(b,hi),l,r,.045,.045,this.paint);
+  const line=(lo:number,hi:number,l:Edge,r:Edge)=>add(Math.max(a,lo),Math.min(b,hi),l,r,.008,.008,this.paint);
   const main=flat(-HALF_WIDTH),inner=flat(-HALF_WIDTH-PARKING.gap);
   // Shared station/height basis: widened asphalt is contiguous with the main carriageway.
   add(a,b,parkingOuter,main,0,0,this.asphalt);
@@ -102,7 +102,7 @@ export class ParkingArea{
   if(tactileEnd>tactileStart){const geo=ribbon(tactileStart,tactileEnd,s=>parkingOuter(s)-1.12,s=>parkingOuter(s)-.52,.164,.164);const uv=geo.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(tactileStart+(tactileEnd-tactileStart)*Math.floor(i/2)/(uv.count/2-1))/.6);g.add(new T.Mesh(geo,this.objectMat('tactile')));}
   // Match the main edge exactly at the site limits; continuous metric width.
   const edge=(s:number)=>{const t=Math.max(0,Math.min(1,(s-PARKING.start)/45,(PARKING.end-s)/45));const k=t*t*(3-2*t);return parkingOuter(s)+.275+(HALF_WIDTH-MAIN_SECTION.edge-.275)*(1-k);};
-  add(a,b,s=>edge(s)-MARK_WIDTH/2,s=>edge(s)+MARK_WIDTH/2,.045,.045,this.paint);
+  add(a,b,s=>edge(s)-MARK_WIDTH/2,s=>edge(s)+MARK_WIDTH/2,.008,.008,this.paint);
   // Match the existing Wangan concrete barrier cross-section along the outer perimeter.
   const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
   for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];add(a,b,s=>parkingBoundary(s)-x,s=>parkingBoundary(s)-u,y,v,barrier);}
@@ -121,7 +121,7 @@ export class ParkingArea{
    // Right-hand truck bays and no-parking area cover the entire variable-width strip.
    const left=(s:number)=>parkingTruckBounds(s).left,right=(s:number)=>parkingTruckBounds(s).right;
    line(c,d,s=>Math.max(left(s),right(s)-MARK_WIDTH),right);
-   const decal=(s:number,o:number,w:number,len:number,mat:T.Material)=>{const lo=Math.max(c,s),hi=Math.min(d,s+len);if(hi<=lo)return;const geo=ribbon(lo,hi,flat(o-w/2),flat(o+w/2),.050,.050);const uv=geo.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(lo+(hi-lo)*Math.floor(i/2)/(uv.count/2-1)-s)/len);g.add(new T.Mesh(geo,mat));};
+   const decal=(s:number,o:number,w:number,len:number,mat:T.Material)=>{const lo=Math.max(c,s),hi=Math.min(d,s+len);if(hi<=lo)return;const geo=ribbon(lo,hi,flat(o-w/2),flat(o+w/2),.009,.009);const uv=geo.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(lo+(hi-lo)*Math.floor(i/2)/(uv.count/2-1)-s)/len);g.add(new T.Mesh(geo,mat));};
    for(const zone of parkingTruckZones(offset)){
     const lo=Math.max(c,zone.from),hi=Math.min(d,zone.to);if(hi<=lo)continue;
     if(zone.kind==='hatch'){
@@ -215,7 +215,7 @@ export class ParkingArea{
    // Direction and PA text on the branch approach / departure, never in the gore.
    const station=tip+dir*16,len=2.7;
    const near=Math.max(a,station),far=Math.min(b,station+len);
-   if(far>near){const center=(s:number)=>(edge(s)+MARK_WIDTH/2+parkingGore(tip,dir,s).left)/2,geo=ribbon(near,far,s=>center(s)-.85,s=>center(s)+.85,.035,.035),uv=geo.getAttribute('uv');
+   if(far>near){const center=(s:number)=>(edge(s)+MARK_WIDTH/2+parkingGore(tip,dir,s).left)/2,geo=ribbon(near,far,s=>center(s)-.85,s=>center(s)+.85,.009,.009),uv=geo.getAttribute('uv');
     for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(near+(far-near)*Math.floor(i/2)/(uv.count/2-1)-station)/len);g.add(new T.Mesh(geo,this.signs.get(dir<0?'paEntry':'paExit')!));}
 
   }
