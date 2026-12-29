@@ -13,17 +13,31 @@ npm test
 npm run build
 ```
 
-Playable alpha: eight player vehicles, Industrial Arena, Mountain Pass and Expressway Run. WASD/arrows to drive, Space handbrake, R reset, C camera, M mute, F2 setup. Approved audio baseline: Audio Performance V6 (`?audioPerf=1` for diagnostics). [Play alpha](https://eznzz.github.io/crimed-slide/). Asset attribution and license verification remain release gates.
+Playable alpha: eight player vehicles, Industrial Arena, Mountain Pass and Expressway Run. WASD/arrows to drive, Space handbrake, R reset, C camera, M mute, F2 setup. Approved audio baseline: Audio Performance V6 (`?audioPerf=1` for diagnostics). [Play alpha](https://eznzz.github.io/nihongo-rush/). Asset attribution and license verification remain release gates.
 
 ## Architecture
 
-Fixed 120 Hz simulation clock, separate physics and presentation. Surface parameters are provisional tuning values, not measured tire data. See [current implementation and validation status](docs/current.md) for the V14.4 baseline. Older subsystem notes are historical unless explicitly reconciled there.
+Fixed 120 Hz simulation clock, separate physics and presentation. Surface parameters are provisional tuning values, not measured tire data. See [current implementation and validation status](docs/current.md) for the current Wangan V8 baseline. Older subsystem notes are historical unless explicitly reconciled there.
 
 ## Development roadmap
 
 [Living roadmap — outstanding tasks, priorities and verification gates](ROADMAP.md). Update it alongside every development task.
 
-## Wangan PA V2 — geometry preview
+## Current Wangan baseline — V8 (2026-12-29)
+
+Runtime commit `c425135e0d05dd02ffeb35970975daeb662c79cf` (2026-12-29): [CI](https://github.com/eznzz/nihongo-rush/actions/runs/52608333777) and [Alpha deployment](https://github.com/eznzz/nihongo-rush/actions/runs/52608333955) passed, including full repository tests, production build and asset generation. Local TypeScript and 223 tests passed; asset-dependent checks excluded locally ran in CI. In-game visual acceptance and matched FPS/frame-time measurements remain pending.
+
+- Cinematic NPC LOD0 original near models, LOD1 at 40 m and LOD2 at 90 m, 10 m hysteresis; NPR geometry exception retained. Eco/Low thresholds unchanged. Far-tier preload increases startup asset volume.
+- Minor static detail culling at 120/150 m, decorative city halos at 350 m; secondary standalone textures capped at 128 px, compatible street-light parts batched, static matrices frozen and road projection reused. Road geometry, light anchors, traffic count, player graphics, MSAA and peripheral blur unchanged by V8.
+- PA V6.8 layout visually accepted: 480 m pilot, 3.8 m circulation lane, twelve 35-degree passenger bays and three truck bays. Recurring sites, parked traffic and boss events implemented behind `parkingArea=1`; later stationary physics and boss-cache changes retained. Do not treat historical PA preview limitations as current. V8 regression acceptance remains pending.
+- Canonical comparison: [Cinematic V8](https://eznzz.github.io/nihongo-rush/?map=expressway&parkingArea=1&quality=cinematic&fixedScale=1) versus [V8 disabled](https://eznzz.github.io/nihongo-rush/?map=expressway&parkingArea=1&quality=cinematic&fixedScale=1&perfV8=0). Same vehicle, route, viewport and device; fixedScale disables dynamic scaling, not necessarily native resolution. Record FPS, frame-time percentiles, draw calls, triangles, startup and LOD transitions. No measured improvement claimed.
+- See [V8 technical notes](docs/wangan-v8-performance.md) for scope and rollback. Asset licensing remains a release gate.
+
+## Historical PA development notes (V2 series)
+
+The following entries are retained for history, not current acceptance status.
+
+### Wangan PA V2 — geometry preview
 
 Enable with `?map=expressway&parkingArea=1`. Pilot remains 1320–1800 m. Preview starts on the parking access lane; 6 m circulation lane, 32 angled 60-degree bays (2.8 m nominal width), 1.5 m raised sidewalk, 4.5 m parking screens using existing panel material, existing asphalt and light budget. Temporary crash cushion and vending cabinet geometry only. New texture atlas deferred until visual acceptance. Parked fleet, boss, knockable cones, final collision and sign/UV acceptance remain pending. Dimensions are design targets, not certified Japanese standards.
 

@@ -1,5 +1,19 @@
-# Current project baseline — V14.4
-Updated 2026-12-22. PR #35 merged (ccb44bb4). This document supersedes conflicting historical subsystem notes; ROADMAP.md tracks outstanding work.
+# Current project baseline — Wangan V8
+Updated 2026-12-29. Current summary supersedes conflicting historical notes; ROADMAP.md tracks outstanding work.
+
+## Current Wangan baseline — V8 (2026-12-29)
+
+Runtime commit `c425135e0d05dd02ffeb35970975daeb662c79cf` (2026-12-29): [CI](https://github.com/eznzz/nihongo-rush/actions/runs/52608333777) and [Alpha deployment](https://github.com/eznzz/nihongo-rush/actions/runs/52608333955) passed, including full repository tests, production build and asset generation. Local TypeScript and 223 tests passed; asset-dependent checks excluded locally ran in CI. In-game visual acceptance and matched FPS/frame-time measurements remain pending.
+
+- Cinematic NPC LOD0 original near models, LOD1 at 40 m and LOD2 at 90 m, 10 m hysteresis; NPR geometry exception retained. Eco/Low thresholds unchanged. Far-tier preload increases startup asset volume.
+- Minor static detail culling at 120/150 m, decorative city halos at 350 m; secondary standalone textures capped at 128 px, compatible street-light parts batched, static matrices frozen and road projection reused. Road geometry, light anchors, traffic count, player graphics, MSAA and peripheral blur unchanged by V8.
+- PA V6.8 layout visually accepted: 480 m pilot, 3.8 m circulation lane, twelve 35-degree passenger bays and three truck bays. Recurring sites, parked traffic and boss events implemented behind `parkingArea=1`; later stationary physics and boss-cache changes retained. Do not treat historical PA preview limitations as current. V8 regression acceptance remains pending.
+- Canonical comparison: [Cinematic V8](https://eznzz.github.io/nihongo-rush/?map=expressway&parkingArea=1&quality=cinematic&fixedScale=1) versus [V8 disabled](https://eznzz.github.io/nihongo-rush/?map=expressway&parkingArea=1&quality=cinematic&fixedScale=1&perfV8=0). Same vehicle, route, viewport and device; fixedScale disables dynamic scaling, not necessarily native resolution. Record FPS, frame-time percentiles, draw calls, triangles, startup and LOD transitions. No measured improvement claimed.
+- See [V8 technical notes](wangan-v8-performance.md) for scope and rollback. Asset licensing remains a release gate.
+
+## Historical baseline and development notes
+
+The following dated entries describe earlier implementations and are not current status.
 
 ## Runtime
 Three.js / TypeScript / Vite; fixed 120 Hz physics, three maps (Industrial Arena, Mountain Pass, Expressway Run). Player fleet: 240SX, 180SX, S15, R34, AE86, RX-7, 911, GT3 RS. Traffic: GTO, Impreza, Altezza, Aristo, Vellfire; five loaded templates, up to eight active models, bounded pools. AI following, braking, lane changes and collision handling implemented; visual and behavioral acceptance pending. Optimized NPC GLBs generated at build; optional KTX2 fallback.

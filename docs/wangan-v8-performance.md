@@ -10,3 +10,8 @@ Default V8; add `?perfV8=0` to restore original Cinematic NPC assets and detaile
 - Scope limit: no lower-poly street-lamp proxy yet; no PA atlas resampling, no renderer scale change. Further work depends on measured bottleneck.
 
 Local verification: TypeScript PASS; Vitest 77 files / 223 tests passed across two invocations. Four asset-dependent model audits and ImpactPolicy audio-file test were excluded locally; full CI uses original assets. Standard EnvironmentAcoustics exclusion is unchanged.
+
+## Published validation — 2026-12-29
+Runtime commit `c425135e0d05dd02ffeb35970975daeb662c79cf` (2026-12-29): [CI](https://github.com/eznzz/nihongo-rush/actions/runs/52608333777) and [Alpha deployment](https://github.com/eznzz/nihongo-rush/actions/runs/52608333955) passed, including full repository tests, production build and asset generation. Local TypeScript and 223 tests passed; asset-dependent checks excluded locally ran in CI. In-game visual acceptance and matched FPS/frame-time measurements remain pending.
+
+Use the canonical [V8 benchmark](https://eznzz.github.io/nihongo-rush/?map=expressway&parkingArea=1&quality=cinematic&fixedScale=1) and [control](https://eznzz.github.io/nihongo-rush/?map=expressway&parkingArea=1&quality=cinematic&fixedScale=1&perfV8=0). `fixedScale=1` disables dynamic scaling; it does not independently guarantee native resolution. Do not mark performance tasks DONE until measured and visually accepted.
