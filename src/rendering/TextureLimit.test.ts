@@ -1,8 +1,12 @@
 import {it,expect} from 'vitest';
-import {textureLimit,limitedDimensions,resizeRgba,asphaltTextureCap} from './TextureLimit';
-it('uses independent approved category caps',()=>{for(const category of ['player','npc','environment'] as const){expect(textureLimit('eco',category)).toBe(256);expect(textureLimit('low',category)).toBe(category==='environment'?128:256);expect(textureLimit('cinematic',category)).toBe(category==='environment'?256:512);}});
+import * as T from 'three';
+import {textureLimit,limitedDimensions,resizeRgba,asphaltTextureCap,atlasTextureBudget,limitModelTextures} from './TextureLimit';
+it('uses the approved category matrix',()=>{for(const [profile,asphalt,environment,car] of [['cinematic',256,256,512],['eco',256,128,512],['low',128,64,256]] as const){expect(textureLimit(profile,'asphalt')).toBe(asphalt);expect(textureLimit(profile,'environment')).toBe(environment);expect(textureLimit(profile,'player')).toBe(car);expect(textureLimit(profile,'npc')).toBe(car);}});
 it('preserves aspect ratio without enlargement',()=>{expect(limitedDimensions(1024,512,256)).toEqual([256,128]);expect(limitedDimensions(64,32,512)).toEqual([64,32]);});
 
 it('averages RGBA data channels independently',()=>{expect(Array.from(resizeRgba(new Uint8Array([0,20,40,255,100,40,60,255]),2,1,1,1))).toEqual([50,30,50,255]);});
 
-it('uses profile-specific asphalt caps',()=>{expect(asphaltTextureCap('cinematic')).toBe(512);expect(asphaltTextureCap('eco')).toBe(256);expect(asphaltTextureCap('low')).toBe(128);});
+it('uses profile-specific asphalt caps',()=>{expect(asphaltTextureCap('cinematic')).toBe(256);expect(asphaltTextureCap('eco')).toBe(256);expect(asphaltTextureCap('low')).toBe(128);});
+
+it('caps shared source clones and preserves independent asphalt budget',()=>{const make=()=>new T.DataTexture(new Uint8Array(512*256*4),512,256);const road=make(),wall=make(),clone=wall.clone();road.userData.textureCategory='asphalt';const root=new T.Group();root.add(new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({map:road,roughnessMap:wall})));limitModelTextures(root,64,'low');expect([road.image.width,road.image.height]).toEqual([128,64]);expect([wall.image.width,wall.image.height]).toEqual([64,32]);expect(clone.image).toBe(wall.image);});
+it('derives shared atlas variants without changing UV proportions',()=>{expect(atlasTextureBudget('cinematic')).toEqual({tile:256,width:768,height:512});expect(atlasTextureBudget('eco')).toEqual({tile:128,width:384,height:256});expect(atlasTextureBudget('low')).toEqual({tile:64,width:192,height:128});});

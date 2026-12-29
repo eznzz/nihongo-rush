@@ -1,12 +1,14 @@
+import {asphaltTextureCap} from '../rendering/TextureLimit';
 import * as T from 'three';
 import {TRACK_WIDTH,TRACK_LENGTH} from './TrackSurface';
-export const ASPHALT_ATLAS_SIZE=1024;
+export const ASPHALT_ATLAS_SIZE=256;
 export function asphaltMaterial(photographic=false){
- const canvas=document.createElement('canvas');canvas.width=ASPHALT_ATLAS_SIZE;canvas.height=ASPHALT_ATLAS_SIZE;const c=canvas.getContext('2d')!;
+ const size=asphaltTextureCap();
+ const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;const c=canvas.getContext('2d')!;
  let seed=123456;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
- const image=c.createImageData(ASPHALT_ATLAS_SIZE,ASPHALT_ATLAS_SIZE);
+ const image=c.createImageData(size,size);
  for(let i=0;i<image.data.length;i+=4){const v=48+rnd()*24;image.data.set([v,v+2,v+3,255],i);}if(!photographic)c.putImageData(image,0,0);
- c.save();c.scale(ASPHALT_ATLAS_SIZE/TRACK_WIDTH,ASPHALT_ATLAS_SIZE/TRACK_LENGTH);c.translate(TRACK_WIDTH/2,TRACK_LENGTH/2);
+ c.save();c.scale(size/TRACK_WIDTH,size/TRACK_LENGTH);c.translate(TRACK_WIDTH/2,TRACK_LENGTH/2);
  c.lineCap='round';c.lineJoin='round';
  for(let i=0;i<160;i++){const x=rnd()*100-50,z=rnd()*160-80;c.strokeStyle='rgba(12,13,15,.35)';c.lineWidth=.025+rnd()*.07;c.beginPath();c.moveTo(x,z);for(let j=1;j<6;j++)c.lineTo(x+j*.4,z+(rnd()-.5)*1.5);c.stroke();}
  for(let i=0;i<45;i++){const x=rnd()*76-38,z=rnd()*130-65,r=5+rnd()*19,a=rnd()*6.28;for(const offset of [0,1.45]){c.strokeStyle='rgba(9,10,12,.48)';c.lineWidth=.24;c.beginPath();c.arc(x,z,r+offset,a,a+.5+rnd()*1.8);c.stroke();}}
@@ -15,11 +17,11 @@ export function asphaltMaterial(photographic=false){
  c.fillStyle='#c0b94e';c.font='bold 4px sans-serif';c.textAlign='center';c.fillText('CRIMED SLIDE',0,24);c.font='bold 2px sans-serif';c.fillText('NIGHT SESSION / 01',0,28);
  c.save();c.translate(27,-28);c.rotate(-.25);c.font='italic bold 5px sans-serif';c.fillStyle='#a7a9a0';c.fillText('NO GRIP',0,0);c.fillStyle='#b7a642';c.fillText('DRIFT ZONE',0,5);c.restore();
  c.restore();
- const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ const map=new T.CanvasTexture(canvas);map.userData.textureCategory='asphalt';map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
  // Independent repeating micro-surface, preserving the unique painted macro layer.
- const n=512,detail=new Uint8Array(n*n*4);
+ const n=size,detail=new Uint8Array(n*n*4);
  for(let i=0;i<detail.length;i+=4){const v=Math.round(85+rnd()*120);detail.set([v,v,v,255],i);}
- const bump=new T.DataTexture(detail,n,n);bump.wrapS=bump.wrapT=T.RepeatWrapping;bump.repeat.set(32,48);bump.magFilter=T.LinearFilter;bump.minFilter=T.LinearMipmapLinearFilter;bump.generateMipmaps=true;bump.needsUpdate=true;
+ const bump=new T.DataTexture(detail,n,n);bump.userData.textureCategory='asphalt';bump.wrapS=bump.wrapT=T.RepeatWrapping;bump.repeat.set(32,48);bump.magFilter=T.LinearFilter;bump.minFilter=T.LinearMipmapLinearFilter;bump.generateMipmaps=true;bump.needsUpdate=true;
  if(photographic){bump.dispose();return new T.MeshStandardMaterial({map,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,roughness:.95,envMapIntensity:.1});}
  return new T.MeshStandardMaterial({map,bumpMap:bump,bumpScale:.018,roughness:.9,metalness:0,envMapIntensity:.18});
 }

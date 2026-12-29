@@ -1,8 +1,9 @@
+import {roadTextureCap} from '../rendering/TextureLimit';
 import * as T from 'three';
 // Seamless spherical cloud field, baked once; no scenery or artificial sun.
-export const NIGHT_SKY_WIDTH=1024,NIGHT_SKY_HEIGHT=512;
+export const NIGHT_SKY_WIDTH=256,NIGHT_SKY_HEIGHT=128;
 export function nightSky(neutral=false):T.Texture{
- const w=NIGHT_SKY_WIDTH,h=NIGHT_SKY_HEIGHT,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ const w=roadTextureCap(NIGHT_SKY_WIDTH),h=w/2,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
  const c=canvas.getContext('2d')!,image=c.createImageData(w,h),d=image.data;
  const smooth=(x:number)=>x*x*(3-2*x);
  function hash(x:number,y:number,z:number){let n=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;}

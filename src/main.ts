@@ -64,7 +64,7 @@ const requestedProfile=qualityParam==='low'||qualityParam==='eco'?qualityParam:'
 const graphics=graphicsProfile(requestedProfile);
 const lighting=lightingQuality(requestedProfile);
 const effects=effectsQuality(requestedProfile);
-const textureProfile=requestedProfile==='low'||requestedProfile==='eco'?'low':'full';
+const textureProfile=requestedProfile==='low'?'low':requestedProfile==='eco'?'eco':'full';
 const originalModel=control||requestedProfile==='cinematic'||!calibrated||!import.meta.env.PROD;
 const useKtx2=false; // Profile caps require decoded images until capped KTX2 variants are available.
 const fleetOptimized=!control&&requestedProfile!=='cinematic'&&!calibrated&&import.meta.env.PROD&&new URLSearchParams(location.search).get('model')==='optimized';
@@ -141,7 +141,7 @@ async function boot(){
   const chase=new RaceCamera();chase.setWangan(reference);if(road&&params.get('cameraCollision')!=='0')chase.setCorridor(q=>{const p=project(q.x,q.z),g=point(p.s,p.o).y;return Math.abs(p.o)<=HALF_WIDTH-.45&&q.y>=g+.22&&(!expressway||!expresswayProfile.tunnel(p.s)||q.y<=g+5.25);});chase.setFree(expressway&&params.get('freeCamera')!=='0');chase.setPullback(params.get('cameraPullback')!=='0');const speedBlur=reference&&(control||graphics.postprocess&&params.get('speedBlur')!=='0')?new PeripheralBlur(cinematic,v14,params.get('filmGrain')!=='0',control?'cinematic':requestedProfile,!control||fxTest==='a'||fxTest==='c',!control||fxTest==='a'||fxTest==='b'):null;window.addEventListener('pagehide',e=>{if(!e.persisted)speedBlur?.dispose();});let speedFxOpacity=0;const speedFx=expressway&&params.get('speedFx')==='1'?document.createElement('div'):null;if(speedFx){Object.assign(speedFx.style,{position:'fixed',inset:'0',pointerEvents:'none',zIndex:'1',opacity:'0',background:'radial-gradient(ellipse at 50% 52%,transparent 55%,rgba(10,18,30,.08) 78%,rgba(10,18,30,.38) 100%)',willChange:'opacity'});app.append(speedFx);}chase.setLength(selected.length);chase.setGround(road?height:undefined);const cameraObstacles:T.Object3D[]=[];track.traverse(o=>{if(o.name==='arena-concrete'||o.name==='arena-metal')cameraObstacles.push(o);});track.updateMatrixWorld(true);chase.setObstacles(cameraObstacles);chase.update(camera,rig.root,expressway?3:1,0,0,0);
   const physics=new VehiclePhysics();physics.setWangan(reference);physics.setArenaSteering(!road);physics.setSoftSteering(expressway&&params.get('softSteering')!=='0');physics.configureRoadLoad(selected.id);physics.setAero(params.get('aero')==='1');physics.drivetrain.configureEngine(selected.id);physics.drivetrain.setImprovedClutch(expressway&&params.get('clutchV2')==='1');if(reference){physics.setup.finalDrive=({'240sx':3.7,'180sx':3.7,s15:3.69,'911':3.44,ae86:4.1,rx7:3.9,r34:3.55,gt3rs:3.97} as Record<string,number>)[selected.id]??4.08;physics.setup.upshift=({'240sx':7200,'180sx':7100,s15:7400,'911':7400,ae86:7200,rx7:8100,r34:7800,gt3rs:8800} as Record<string,number>)[selected.id]??6800;} const input=new KeyboardInput();if(!expressway)setupPanel(app,selected.id,physics.setup);physics.setHighwayTuning(playground);
   const silent=new URLSearchParams(location.search).get('audio')==='off';const audio=new DrivingAudio(selected);const audioMeterEnabled=params.get('audioMeter')==='1';let nextAudioMeter=0;const exhaust=new ExhaustFlame(rig.body,selected.id,expressway);exhaust.onFire=row=>audio.backfire(row);const hud=new DrivingHud(app);
-  let mode=expressway?3:1,loaded=false;const economy=!originalModel&&textureProfile!=='full';const lod=new VehicleLod(rig.body);const textures=new VehicleTexturePool();
+  let mode=expressway?3:1,loaded=false;const economy=!originalModel&&requestedProfile!=='cinematic';const lod=new VehicleLod(rig.body);const textures=new VehicleTexturePool();
   window.addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat)audio.toggle();});
   window.addEventListener('pointerdown',()=>{if(!silent)audio.unlock();});
   window.addEventListener('keydown',()=>{if(!silent)audio.unlock();});
@@ -153,7 +153,7 @@ async function boot(){
  const assets=[{file:'nissan_180sx.glb',length:4.52},{file:'nissan_s15_drift.glb',length:4.45},{file:'porsche_911_rauh-welt.glb',length:4.3}];
  const parkedAssets=await Promise.allSettled(assets.slice(0,Math.min(3,carCount-1)).map(async a=>{
  const {scene:car}=await loader().loadAsync(import.meta.env.BASE_URL+'models/'+a.file+'?v='+__CAR_VERSION__);
- return alignParkedVehicle(car,a.length);
+ limitModelTextures(car,textureLimit(requestedProfile,'npc'));return alignParkedVehicle(car,a.length);
  }));
  const available=parkedAssets.flatMap(a=>a.status==='fulfilled'?[a.value]:[]);
  for(const a of parkedAssets)if(a.status==='rejected')console.warn('Parked vehicle unavailable',a.reason);

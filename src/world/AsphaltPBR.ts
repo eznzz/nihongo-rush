@@ -15,7 +15,7 @@ export function asphaltMicrostructure(n=asphaltTextureCap()){
  normal.set([Math.round((q.x*.5+.5)*255),Math.round((q.y*.5+.5)*255),Math.round((q.z*.5+.5)*255),255],i);
  const r=Math.round(255*(.55+.30*v));rough.set([r,r,r,255],i);
  }
- const texture=(data:Uint8Array)=>{const t=new T.DataTexture(data,n,n,T.RGBAFormat);t.userData.asphalt512=true;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(4,4);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t;};
+ const texture=(data:Uint8Array)=>{const t=new T.DataTexture(data,n,n,T.RGBAFormat);t.userData.textureCategory='asphalt';t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(4,4);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t;};
  return {normalMap:texture(normal),roughnessMap:texture(rough)};
 }
 

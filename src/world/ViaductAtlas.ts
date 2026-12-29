@@ -1,3 +1,4 @@
+import {atlasTextureBudget} from '../rendering/TextureLimit';
 import * as T from 'three';
 export const VIADUCT_ATLAS_WIDTH=1536,VIADUCT_ATLAS_HEIGHT=1024,VIADUCT_ATLAS_GUTTER=8;
 // Pixel rectangles, top-left origin, exclusive max; identical for all three maps.
@@ -14,15 +15,15 @@ export function viaductRegionTransform(region:ViaductRegion){
 }
 export function viaductAtlasMode(value:string|null){return value==='full'||value==='1'||value==='compact'?'compact':null;}
 type Maps={map:T.Texture;normalMap:T.Texture;orm:T.Texture};
-export function loadViaductAtlas(compact:boolean,ready:(maps:Maps)=>void){
- compact=true;
+export function loadViaductAtlas(_compact:boolean,ready:(maps:Maps)=>void){
+ const {tile,width,height}=atlasTextureBudget();
  const loader=new T.TextureLoader(),loaded:T.Texture[]=[];let cancelled=false;
  const discard=()=>{for(const t of loaded)t.dispose();loaded.length=0;};
  const load=(channel:string)=>new Promise<T.Texture>((resolve,reject)=>{
-  loader.load(import.meta.env.BASE_URL+'textures/atlases/wangan-viaduct-v1-'+channel+(compact?'-256':'')+'.webp',t=>{
+  loader.load(import.meta.env.BASE_URL+'textures/atlases/wangan-viaduct-v1-'+channel+'-'+tile+'.webp?v=3',t=>{
    if(cancelled){t.dispose();reject(Error('cancelled'));return;}
-   if(t.image.width!==VIADUCT_ATLAS_WIDTH/(compact?2:1)||t.image.height!==VIADUCT_ATLAS_HEIGHT/(compact?2:1)){t.dispose();reject(Error('invalid '+channel+' dimensions'));return;}
-   t.name='viaduct-atlas-'+channel;t.userData.wanganAtlas=true;t.colorSpace=channel==='basecolor'?T.SRGBColorSpace:T.NoColorSpace;
+   if(t.image.width!==width||t.image.height!==height){t.dispose();reject(Error('invalid '+channel+' dimensions'));return;}
+   t.name='viaduct-atlas-'+channel;t.userData.wanganAtlas=true;t.userData.atlasTileSize=tile;t.colorSpace=channel==='basecolor'?T.SRGBColorSpace:T.NoColorSpace;
    t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;
    loaded.push(t);resolve(t);
   },undefined,reject);

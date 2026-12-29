@@ -1,4 +1,8 @@
 # Texture quality profiles
-Cabin culling is disabled by design. Preserve vehicle visual integrity and independent wheel rig. Existing geometry LOD remains.
-Production startup: ?quality=low (256), eco (512, default), full (1024). Missing variants fall back to FULL. KTX2 experimental override remains separate. Q toggles material quality, not texture resolution; changing texture profile requires reload. AdaptiveQuality adjusts render pixel ratio only, after two slow or five fast two-second windows. Physics remains 120 Hz.
-CI #91 and Alpha #36 passed before runtime integration. Validate new CI, compare texture profiles, wheel geometry, dashboard readability, cache behavior and FPS on target devices. Critical texture exceptions and runtime texture switching are not implemented.
+| Preset | Asphalt | Environment | Player and NPC vehicles |
+|---|---:|---:|---:|
+| CINEMATIC | 256 | 256 | 512 |
+| ECO | 256 | 128 | 512 |
+| LOW | 128 | 64 | 256 |
+
+Limits are maximum image dimension (pixels), no upscaling. Apply to decoded material maps including PBR and procedural textures across Expressway, Mountain and arena. Shared Wangan tunnel/viaduct atlases use tile budgets 256/128/64 and corresponding 768×512 / 384×256 / 192×128 sheets, preserving master region coordinates (the tunnel inset is adjusted to one output texel to reduce bleeding). Originals retained in source; build creates variants. Environment includes sky source; GPU-generated reflection/shadow and postprocess buffers use independent rendering settings. KTX2 experimental loading remains disabled until capped variants are available. Quality is selected on reload via ?quality=cinematic|eco|low. Physics and geometry LOD unchanged. Use ?textureAudit=1 and F8 to inspect loaded texture dimensions; visual acceptance and FPS measurement on target devices remain required.

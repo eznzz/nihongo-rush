@@ -9,7 +9,7 @@ const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'
 const {output}=JSON.parse(await readFile('assets/vehicles/nissan-240sx.json','utf8'));
 for(const suffix of ['','-lod1','-lod2']){
  const input=output.replace(/\.glb$/,suffix+'.glb');
- for(const [profile,size] of [['eco',256],['low',256]]){
+ for(const [profile,size] of [['eco',512],['low',256]]){
   const doc=await io.read(input);
   await doc.transform(textureCompress({encoder:sharp,resize:[size,size],targetFormat:'webp'}));
   const path=input.replace(/\.glb$/,'-'+profile+'.glb');

@@ -22,6 +22,8 @@ Baseline: 2026-12-23, V16.4.4 (9966d99). Current sprint supersedes historical en
 
 ## Graphics revision — approved
 
+- GFX-TEXTURE-01 VERIFY: prior 0409a66 CI #1389 and Alpha #1076 passed. Superseding matrix (Cinematic/Eco/Low): asphalt 256/256/128, environment 256/128/64, player/NPC 512/512/256. Profile-specific Wangan atlas sheets 768×512, 384×256, 192×128; preserve source and UVs. Apply to streamed, asynchronous, procedural, arena and mountain material textures, parked fleet and sky source. Build and runtime audit updated; CI/deployment for this revision and visual/FPS acceptance pending.
+
 - GFX-PROFILE-01 VERIFY: Eco enables Default postprocess and bokeh; Eco/Low use Default 18-light budget. CI and Alpha deployment passed at f31c7a5; visual acceptance pending.
 - GFX-TEXTURE-01 WIP: independent player/NPC/environment runtime texture budgets (256/256/512 by profile); initial track and city material traversal added. Original files retained. Completed expressway chunks, streamed city chunks and asynchronously loaded street-light GLB now apply the environment budget. Explicit vehicle KTX2 overrides disabled until capped variants exist; oversized unsupported texture types emit warnings. Unsigned-byte RGBA DataTexture without custom mipmaps now uses channel-wise box filtering. Other data formats, cube textures, other world paths and runtime verification remain pending.
 - GFX-FIXTURE-01 VERIFY: removed synthetic street lamp emissive markers on loaded GLB; tunnel housing extends to crown, diffuser and light position unchanged. Visual verification of actual GLB emitter alignment and housing fit pending.

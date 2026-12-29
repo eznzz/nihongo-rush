@@ -2,4 +2,4 @@ import {describe,it,expect} from 'vitest';import {phrases,signLayout,signDimensi
 it('scales short signs by four and long signs by 1.2 after roof fitting, preserving original mode',()=>{for(let h=0;h<100000;h+=137){const s=signLayout(h,true);const base=signDimensions(s,3,false),scaled=signDimensions(s,3,true);const factor=Math.floor(s.tile/6)<3?1.2:4;expect(scaled.width).toBeCloseTo(base.width*factor);expect(scaled.height).toBeCloseTo(base.height*factor);}});
 
 import {CITY_SIGN_ATLAS_SIZE} from './CitySigns';
-it('caps runtime city sign atlas at 1024',()=>{expect(CITY_SIGN_ATLAS_SIZE).toBe(1024);});
+it('caps runtime city sign atlas at 256',()=>{expect(CITY_SIGN_ATLAS_SIZE).toBe(256);});

@@ -1,3 +1,4 @@
+import {asphaltTextureCap} from '../rendering/TextureLimit';
 import {roadDetailQuality} from './RoadDetailQuality';
 import {roadPaint,hqTexture} from './RoadPaint';
 import * as T from 'three';
@@ -46,10 +47,10 @@ export function viaductPipeSweep(a:number,b:number,o:number,y:number,radius:numb
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();const normals=g.getAttribute('normal');for(let i=0;i<stations.length;i++){const before=point(stations[i]-.1,o),after=point(stations[i]+.1,o),tx=after.x-before.x,tz=after.z-before.z,len=Math.hypot(tx,tz)||1;for(let j=0;j<=segments;j++){const angle=j/segments*Math.PI*2;normals.setXYZ(i*(segments+1)+j,tz/len*Math.cos(angle),Math.sin(angle),-tx/len*Math.cos(angle));}}return g;
 }
-export function roadDetailTextures(){
- const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d')!;const data=ctx.createImageData(256,256);let seed=71;
- for(let y=0;y<256;y++)for(let x=0;x<256;x++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=100+(seed>>>24)*.48;const i=(y*256+x)*4;data.data[i]=data.data[i+1]=data.data[i+2]=v;data.data[i+3]=255;}
- ctx.putImageData(data,0,0);const bump=new T.CanvasTexture(canvas);bump.wrapS=bump.wrapT=T.RepeatWrapping;bump.repeat.set(3,3);return bump;
+export function roadDetailTextures(n=asphaltTextureCap()){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=n;const ctx=canvas.getContext('2d')!;const data=ctx.createImageData(n,n);let seed=71;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=100+(seed>>>24)*.48;const i=(y*n+x)*4;data.data[i]=data.data[i+1]=data.data[i+2]=v;data.data[i+3]=255;}
+ ctx.putImageData(data,0,0);const bump=new T.CanvasTexture(canvas);bump.userData.textureCategory='asphalt';bump.wrapS=bump.wrapT=T.RepeatWrapping;bump.repeat.set(3,3);return bump;
 }
 export class ExpresswayDetail{
  private cuttingConcrete=new T.MeshStandardMaterial({color:0x999b98,roughness:.95,metalness:0});

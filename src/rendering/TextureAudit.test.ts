@@ -12,3 +12,5 @@ it('audits standalone scene maps and deduplicates shared maps',()=>{
  const root=new T.Group(),sky=new T.DataTexture(new Uint8Array(1024*4),1024,1);
  const a=auditTextures(root,512,[sky,sky,null]);expect(a.textures).toBe(1);expect(a.oversized).toHaveLength(1);
 });
+
+it('recognizes only atlas dimensions matching the selected profile and independent asphalt cap',()=>{const root=new T.Group();const atlas=new T.DataTexture(new Uint8Array(192*128*4),192,128);atlas.userData.wanganAtlas=true;atlas.userData.atlasTileSize=64;const asphalt=new T.DataTexture(new Uint8Array(128*128*4),128,128);asphalt.userData.textureCategory='asphalt';const a=auditTextures(root,64,[atlas,asphalt],'low');expect(a.oversized).toHaveLength(0);expect(a.sharedAtlases).toHaveLength(1);expect(auditTextures(root,128,[atlas],'eco').oversized).toHaveLength(1);});

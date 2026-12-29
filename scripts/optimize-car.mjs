@@ -48,7 +48,7 @@ for(const [m,c] of protectedCounts)if(m.listPrimitives().map(p=>p.getIndices()?.
 // Limit texture dimensions without changing UVs or material assignments.
 const {textureCompress}=await import('@gltf-transform/functions');
 const {default:sharp}=await import('sharp');
-await doc.transform(textureCompress({encoder:sharp,resize:[optimization.textureSize,optimization.textureSize],targetFormat:'webp'}));
+await doc.transform(textureCompress({encoder:sharp,resize:[Math.min(512,optimization.textureSize),Math.min(512,optimization.textureSize)],targetFormat:'webp'}));
 // Lossless buffer compression: no additional quantization of calibrated hubs.
 const {EXTMeshoptCompression}=await import('@gltf-transform/extensions');
 doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({method:EXTMeshoptCompression.EncoderMethod.QUANTIZE});

@@ -12,7 +12,7 @@ const digest=d=>createHash('sha256').update(JSON.stringify(geometry(d))).digest(
 for(const name of names){
  const source='public/models/'+name+'.glb',target='public/models/'+name+'-optimized.glb';
  const doc=await io.read(source),before=digest(doc);
- await doc.transform(textureCompress({encoder:sharp,resize:[1024,1024],targetFormat:'webp'}));
+ await doc.transform(textureCompress({encoder:sharp,resize:[512,512],targetFormat:'webp'}));
  await io.write(target,doc);
  if(digest(await io.read(target))!==before)throw new Error('Geometry changed: '+name);
  const entry={name,sourceBytes:(await stat(source)).size,optimizedBytes:(await stat(target)).size,geometryPreserved:true};report.push(entry);console.log(JSON.stringify(entry));

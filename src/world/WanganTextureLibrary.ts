@@ -1,9 +1,10 @@
+import {roadTextureCap} from '../rendering/TextureLimit';
 import * as T from 'three';
-export const WANGAN_TEXTURE_MAX=512;
+export const WANGAN_TEXTURE_MAX=256;
 export type WanganSurface='viaductConcrete'|'viaductSteel'|'concrete'|'paintedConcrete'|'galvanizedSteel'|'paintedMetal'|'rubber'|'servicePlastic'|'diffuser';
 export interface WanganPbrMaps{map:T.CanvasTexture;normalMap:T.CanvasTexture;roughnessMap:T.CanvasTexture;metalnessMap:T.CanvasTexture;aoMap:T.CanvasTexture;}
 const cache=new Map<string,WanganPbrMaps>();
-export function wanganTextureSize(size=512){const low=typeof location!=='undefined'&&new URLSearchParams(location.search).get('quality')==='low';return Math.max(16,Math.min(low?128:WANGAN_TEXTURE_MAX,Math.floor(size)));}
+export function wanganTextureSize(size=WANGAN_TEXTURE_MAX){return Math.max(1,roadTextureCap(Math.floor(size)));}
 const specs:Record<WanganSurface,{base:number;rough:number;metal:number;grain:number;freq:number}>={viaductConcrete:{base:145,rough:.91,metal:0,grain:14,freq:5},viaductSteel:{base:154,rough:.68,metal:.78,grain:10,freq:32},concrete:{base:145,rough:.94,metal:0,grain:12,freq:5},paintedConcrete:{base:184,rough:.82,metal:0,grain:7,freq:4},galvanizedSteel:{base:154,rough:.62,metal:.82,grain:13,freq:38},paintedMetal:{base:83,rough:.7,metal:.35,grain:11,freq:24},rubber:{base:43,rough:.97,metal:0,grain:8,freq:18},servicePlastic:{base:79,rough:.78,metal:0,grain:12,freq:14},diffuser:{base:224,rough:.42,metal:0,grain:3,freq:42}};
 function hash(x:number,y:number){const n=Math.sin(x*127.1+y*311.7+19.19)*43758.5453;return n-Math.floor(n);}
 function canvasTexture(data:Uint8ClampedArray,size:number,colorSpace:T.ColorSpace){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');if(!x)throw new Error('2D canvas unavailable for Wangan texture generation');const im=x.createImageData(size,size);im.data.set(data);x.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.colorSpace=colorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;return t;}

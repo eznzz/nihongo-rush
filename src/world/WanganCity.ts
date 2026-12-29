@@ -1,4 +1,4 @@
-import {limitModelTextures,textureLimit} from '../rendering/TextureLimit';
+import {limitModelTextures,textureLimit,roadTextureCap} from '../rendering/TextureLimit';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {validCityShapes,type CityShape} from './CityEnvelope';
@@ -9,10 +9,10 @@ type Part={geometry:T.BufferGeometry;material:T.Material;matrix:T.Matrix4};
 type Building={parts:Part[];width:number;depth:number;height:number};
 import {CitySigns,signLayout,signDimensions} from './CitySigns';
 function makeCityProxies(templates:CityShape[]):Building[]{
- const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
+ const canvas=document.createElement('canvas');canvas.width=roadTextureCap();canvas.height=canvas.width;
  const ctx=canvas.getContext('2d');if(!ctx)throw Error('City facade canvas unavailable');
- ctx.fillStyle='#101218';ctx.fillRect(0,0,512,512);
- const roughCanvas=document.createElement('canvas');roughCanvas.width=512;roughCanvas.height=512;const rough=roughCanvas.getContext('2d');if(!rough)throw Error('City roughness canvas unavailable');rough.fillStyle='#e6e6e6';rough.fillRect(0,0,512,512);
+ ctx.scale(canvas.width/512,canvas.height/512);ctx.fillStyle='#101218';ctx.fillRect(0,0,512,512);
+ const roughCanvas=document.createElement('canvas');roughCanvas.width=canvas.width;roughCanvas.height=canvas.height;const rough=roughCanvas.getContext('2d');if(!rough)throw Error('City roughness canvas unavailable');rough.scale(roughCanvas.width/512,roughCanvas.height/512);rough.fillStyle='#e6e6e6';rough.fillRect(0,0,512,512);
  const rows=templates.length, tile=480/rows;
  templates.forEach((t,i)=>{
   const y=16+i*tile, floors=Math.max(2,Math.min(16,Math.round(t.height/3.2)));

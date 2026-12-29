@@ -10,3 +10,5 @@ it('keeps the shared asphalt roughness map in a matte road range',()=>{
  expect(max).toBeLessThanOrEqual(Math.round(.85*255));
  roughnessMap.dispose();
 });
+
+it('generates asphalt PBR at the requested profile size',()=>{for(const n of [256,128]){const {normalMap,roughnessMap}=asphaltMicrostructure(n);expect(normalMap.image.width).toBe(n);expect(roughnessMap.image.height).toBe(n);normalMap.dispose();roughnessMap.dispose();}});

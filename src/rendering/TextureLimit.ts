@@ -1,9 +1,9 @@
 import * as T from 'three';
-export type TextureCategory='player'|'npc'|'environment';
+export type TextureCategory='player'|'npc'|'environment'|'asphalt';
 const limits:Record<'eco'|'low'|'cinematic',Record<TextureCategory,number>>={
- eco:{player:256,npc:256,environment:256},
- low:{player:256,npc:256,environment:128},
- cinematic:{player:512,npc:512,environment:256}
+ eco:{player:512,npc:512,environment:128,asphalt:256},
+ low:{player:256,npc:256,environment:64,asphalt:128},
+ cinematic:{player:512,npc:512,environment:256,asphalt:256}
 };
 export function textureLimit(profile:string|null,category:TextureCategory){return limits[profile==='eco'||profile==='low'?profile:'cinematic'][category];}
 export function limitedDimensions(width:number,height:number,limit:number):[number,number]{
@@ -19,33 +19,47 @@ export function resizeRgba(data:Uint8Array,width:number,height:number,w:number,h
  for(let c=0;c<4;c++)result[(y*w+x)*4+c]=Math.round(sums[c]/((x1-x0)*(y1-y0)));
  }return result;
 }
-// Resize ordinary decoded material images without touching geometry, UVs or sampler settings.
-export function limitModelTextures(root:T.Object3D,limit:number){
- if(typeof location!=='undefined'&&['a','b','c','d'].includes(new URLSearchParams(location.search).get('fxTest')??''))return;
- const seen=new Set<T.Texture>();
- root.traverse(o=>{if(!(o instanceof T.Mesh))return;
- for(const material of Array.isArray(o.material)?o.material:[o.material]){
- for(const value of Object.values(material)){
- if(!(value instanceof T.Texture)||seen.has(value))continue;seen.add(value);if(value.userData.wanganAtlas===true||value.userData.asphalt512===true)continue;
- if(value instanceof T.DataTexture&&value.format===T.RGBAFormat&&value.type===T.UnsignedByteType&&value.image.data instanceof Uint8Array&&value.mipmaps.length===0){
- const {data,width,height}=value.image;const [w,h]=limitedDimensions(width,height,limit);
- if(w!==width||h!==height){value.source=new T.Source({data:resizeRgba(data,width,height,w,h),width:w,height:h});value.needsUpdate=true;}continue;
- }
- if(value instanceof T.CompressedTexture||value instanceof T.DataTexture||value instanceof T.CubeTexture){const images=Array.isArray(value.image)?value.image:[value.image];if(images.some(image=>image&&Math.max(image.width??0,image.height??0)>limit))console.warn('Texture budget exceeded by unsupported texture type',value.name,value.uuid,limit);continue;}
- const image=value.image;
- if(!image||!image.width||!image.height)continue;
+// Resize decoded material images without changing geometry, UVs or sampler settings.
+// Update shared Source in place so pre-load clones observe the capped image.
+export function capLoadedTexture(texture:T.Texture,limit:number){
+ if(texture.isRenderTargetTexture||texture.userData.wanganAtlas===true)return;
+ const image=texture.image;if(!image?.width||!image?.height)return;
  const [w,h]=limitedDimensions(image.width,image.height,limit);
- if(w===image.width&&h===image.height)continue;
+ if(w===image.width&&h===image.height)return;
+ if(texture instanceof T.DataTexture&&texture.format===T.RGBAFormat&&texture.type===T.UnsignedByteType&&image.data instanceof Uint8Array&&texture.mipmaps.length===0){
+  texture.source.data={data:resizeRgba(image.data,image.width,image.height,w,h),width:w,height:h};texture.needsUpdate=true;return;
+ }
+ if(texture instanceof T.DataTexture&&texture.format===T.RGBAFormat&&texture.mipmaps.length===0&&(texture.type===T.HalfFloatType||texture.type===T.FloatType)){
+  // HDR sources: preserve linear values, including values above one.
+  const data=texture.type===T.HalfFloatType?new Uint16Array(w*h*4):new Float32Array(w*h*4);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let c=0;c<4;c++){
+   const ix=Math.floor((x+.5)*image.width/w),iy=Math.floor((y+.5)*image.height/h);
+   data[(y*w+x)*4]=image.data[(iy*image.width+ix)*4+c];
+  }
+  texture.source.data={data,width:w,height:h};texture.needsUpdate=true;return;
+ }
+ if(texture instanceof T.CompressedTexture||texture instanceof T.DataTexture||texture instanceof T.CubeTexture){console.warn('Unsupported oversized texture',texture.name,limit);return;}
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Texture resize canvas unavailable');
  ctx.drawImage(image as CanvasImageSource,0,0,w,h);
- value.source=new T.Source(canvas);value.needsUpdate=true;
- }
- }
+ texture.source.data=canvas;texture.needsUpdate=true;
+}
+export function previewProfile(){return typeof location!=='undefined'?new URLSearchParams(location.search).get('quality'):null;}
+export function roadTextureCap(max=256,profile=previewProfile()){return Math.min(max,textureLimit(profile,'environment'));}
+export function asphaltTextureCap(profile=previewProfile()){return textureLimit(profile,'asphalt');}
+export function atlasTextureBudget(profile=previewProfile()){
+ const tile=roadTextureCap(256,profile),scale=tile/512;
+ return {tile,width:1536*scale,height:1024*scale};
+}
+export function limitModelTextures(root:T.Object3D,limit:number,profile=previewProfile()){
+ const seen=new Set<T.Texture>();
+ const visit=(v:unknown)=>{if(!(v instanceof T.Texture)||seen.has(v))return;seen.add(v);
+  capLoadedTexture(v,v.userData.textureCategory==='asphalt'?asphaltTextureCap(profile):limit);
+ };
+ root.traverse(o=>{if(!(o instanceof T.Mesh||o instanceof T.Sprite||o instanceof T.Points||o instanceof T.Line))return;
+  for(const material of Array.isArray(o.material)?o.material:[o.material]){
+   for(const v of Object.values(material))visit(v);
+   if(material instanceof T.ShaderMaterial)for(const u of Object.values(material.uniforms)){if(Array.isArray(u.value))u.value.forEach(visit);else visit(u.value);}
+  }
  });
 }
-
-export function capLoadedTexture(texture:T.Texture,limit:number){const image=texture.image;if(!image?.width||!image?.height)return;const [w,h]=limitedDimensions(image.width,image.height,limit);if(w===image.width&&h===image.height)return;const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');if(!ctx)return;ctx.drawImage(image,0,0,w,h);texture.source=new T.Source(canvas);texture.needsUpdate=true;}
-export function roadTextureCap(max=256){return typeof location!=='undefined'&&new URLSearchParams(location.search).get('quality')==='low'?Math.min(max,128):max;}
-
-export function asphaltTextureCap(profile=typeof location!=='undefined'?new URLSearchParams(location.search).get('quality'):null){return profile==='low'?128:profile==='eco'?256:512;}
