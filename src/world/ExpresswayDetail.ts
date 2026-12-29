@@ -6,6 +6,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {fixtureHalo} from './FixtureDiffuser';
 import {cuttingChunk,cuttingLampAnchor,cuttingLampStations,CUTTING,legacyViaductEnabled} from './CuttingProfile';
 import {cuttingWalls,cuttingBridges,cuttingTerraces} from './CuttingGeometry';
+import {applyCuttingAtlas} from './CuttingAtlas';
 import {createWanganPbrMaps} from './WanganTextureLibrary';
 import {applyViaductAtlas,loadViaductAtlas,viaductAtlasMode,type ViaductRegion} from './ViaductAtlas';
 import {CHUNK,HALF_WIDTH,point,isUnderpassChunk,UNDERPASS_FIXTURE_SPACING,UNDERPASS_FIXTURE_OFFSET,UNDERPASS_FIXTURE_HEIGHT,UNDERPASS_DIFFUSER_THICKNESS,FIXTURE_HALO_GAP} from './ExpresswayProfile';
@@ -89,7 +90,7 @@ export class ExpresswayDetail{
  constructor(){
   const mode=viaductAtlasMode(typeof location==='undefined'?null:new URLSearchParams(location.search).get('viaductAtlas'));
   if(!legacyViaductEnabled()){
-   this.stopAtlas=loadViaductAtlas(true,maps=>applyViaductAtlas(this.cuttingConcrete,'pierConcrete',maps));
+   this.stopAtlas=applyCuttingAtlas(this.cuttingConcrete);
    return;
   }
   if(!mode)return;
