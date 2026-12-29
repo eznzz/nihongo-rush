@@ -79,8 +79,8 @@ export class ParkingArea{
    g.add(new T.Mesh(geo,this.signs.get(key)!));
   };
   guide(PARKING.split-145,1.8,3.8,'paEntry');
-  guide(PARKING.split-50,1.8,3.8,'paEntry');
-  guide(PARKING.split-43,1.5,3.2,'mergeLeft');
+  guide(PARKING.start+5,1.8,3.8,'paEntry');
+  guide(PARKING.start+12,1.5,3.2,'mergeLeft');
   if(b<=a)return;
   if(!this.asphalt){this.asphalt=asphalt.clone();this.asphalt.vertexColors=false;this.asphalt.emissiveMap=null;this.asphalt.emissive.set(0x000000);this.asphalt.emissiveIntensity=0;}
   if(!this.barrierMaterial){this.barrierMaterial=concrete.clone();this.barrierMaterial.side=T.DoubleSide;}
