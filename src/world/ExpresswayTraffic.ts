@@ -73,14 +73,17 @@ export class ExpresswayTraffic{
  private updateLights(){
  for(const c of this.slots)if(c.model&&c.entry&&!this.optics.has(c.model))this.bindOptics(c.model,c.entry.id);
  }
- private bossTemplate?:T.Group;
+ private bossTemplates:{root:T.Group;id:string;length:number}[]=[];
  async preloadParkingBoss(load:(file:string)=>Promise<T.Group>,renderer:T.WebGLRenderer,scene:T.Scene,camera:T.Camera){
-  if(!parkingEnabled()||this.bossTemplate)return;
-  const car=cars.find(c=>c.id==='r34')!;
+  if(!parkingEnabled()||this.bossTemplates.length)return;
+  const candidates=cars.filter(c=>c.engine==='Custom');
+  for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
+  for(const car of candidates){if(this.bossTemplates.length>=5)break;
   try{const model=alignParkedVehicle(await load(car.file),car.length);model.rotation.y=importedYawCorrection(car.id);const root=new T.Group();root.add(model);setEconomyMaterials(root,this.quality==='eco'||this.quality==='low');scene.add(root);
    try{await renderer.compileAsync(root,camera,scene);root.traverse(o=>{if(o instanceof T.Mesh)for(const mat of Array.isArray(o.material)?o.material:[o.material])for(const v of Object.values(mat))if(v instanceof T.Texture)renderer.initTexture(v);});}finally{scene.remove(root);}
-   this.bossTemplate=root;
-  }catch(e){console.warn('PA boss asset unavailable',e);}
+   this.bossTemplates.push({root,id:car.id,length:car.length});
+  }catch(e){console.warn('PA boss asset unavailable',car.id,e);}
+  }
  }
  private parkedDarkMaterials=new Map<T.Material,T.Material>();
  private darkenParked(root:T.Group){
@@ -95,8 +98,9 @@ export class ExpresswayTraffic{
   for(const slot of this.parkedPlan){
    let model=this.parked.get(slot.seed);
    if(!model){const fleet=trafficFleet.filter(e=>slot.kind==='truck'?e.id==='npr':e.id!=='npr'),entry=fleet[slot.seed%fleet.length];
-    const base=slot.kind==='boss'?this.bossTemplate:this.templates.get(entry.id+':0');if(!base)continue;
-    model=cloneSkeleton(base) as T.Group;this.darkenParked(model);const p=trafficPose(slot.s,0,slot.o);model.position.set(p.x,p.y,p.z);model.rotation.y=p.yaw+slot.angle;model.name='parked-'+slot.kind;const size=new T.Box3().setFromObject(base).getSize(new T.Vector3());model.userData.parkingBounds={width:size.x,length:slot.kind==='boss'?4.6:entry.length};if(slot.kind==='boss')model.userData.parkingEvent={id:'pa-boss-'+slot.seed,kind:'boss',station:slot.s,carId:'r34'};model.updateMatrixWorld(true);this.parked.set(slot.seed,model);
+    const boss=slot.kind==='boss'&&this.bossTemplates.length?this.bossTemplates[slot.seed%this.bossTemplates.length]:undefined;
+    const base=slot.kind==='boss'?boss?.root:this.templates.get(entry.id+':0');if(!base)continue;
+    model=cloneSkeleton(base) as T.Group;this.darkenParked(model);const p=trafficPose(slot.s,0,slot.o);model.position.set(p.x,p.y,p.z);model.rotation.y=p.yaw+slot.angle;model.name='parked-'+slot.kind;const size=new T.Box3().setFromObject(base).getSize(new T.Vector3());model.userData.parkingBounds={width:size.x,length:boss?.length??entry.length};if(slot.kind==='boss')model.userData.parkingEvent={id:'pa-boss-'+slot.seed,kind:'boss',station:slot.s,carId:boss?.id};model.updateMatrixWorld(true);this.parked.set(slot.seed,model);
    }
    if(!model.parent)this.root.add(model);
   }

@@ -171,6 +171,7 @@ export class VehiclePhysics {
   q.yaw+=q.yawRate*dt;const nc=Math.cos(q.yaw),nn=Math.sin(q.yaw);
   q.vx=-nn*u+nc*v;q.vz=-nc*u-nn*v;
   if(heightAt){q.vx-=9.81*(heightAt(q.x+.5,q.z)-heightAt(q.x-.5,q.z))*dt;q.vz-=9.81*(heightAt(q.x,q.z+.5)-heightAt(q.x,q.z-.5))*dt;}
+  if(throttle<.01&&speed<.15&&Math.hypot(q.vx,q.vz)<.18){u=v=0;q.vx=q.vz=q.yawRate=0;q.yaw=this.previous.yaw;this.ax=this.lateral=0;}
   q.x+=q.vx*dt;q.z+=q.vz*dt;
   this.suspension.step(dt,this.ax,this.lateral);
   for(const m of this.mounts){const w=this.wheels[m.id],radius=this.radii.get(m.id)??s.wheelRadius;const rollingOmega=(u+q.yawRate*m.x)/radius;if(hand===0||m.steer){if(m.driven&&hand===0&&launchBlend>.01){const excess=Math.max(0,force/Math.max(1,driven.length)-this.suspension.loads[m.id]*grip);const target=rollingOmega+Math.max(Math.min(35,excess*.025),(this.movingKick&&this.kickActive?24*smooth(this.kickAge/.25):45)*clamp(this.launchTime/.65,0,1)*Math.max(.25,1-speed/top))*launchBlend*throttle*(1-brake);w.omega+=(target-w.omega)*(1-Math.exp(-dt*12));w.slip=(w.omega*radius-rollingOmega*radius)/Math.max(3,Math.abs(w.omega*radius),Math.abs(rollingOmega*radius));}else{w.omega=rollingOmega;w.slip=0;}}w.angle-=w.omega*dt;const delta=m.steer?this.steer:0,wu=u+q.yawRate*m.x,wv=v+q.yawRate*m.z;w.slipAngle=Math.atan2(wu*Math.sin(delta)+wv*Math.cos(delta),Math.max(1,Math.abs(wu*Math.cos(delta)-wv*Math.sin(delta))));w.load=this.suspension.loads[m.id];}
