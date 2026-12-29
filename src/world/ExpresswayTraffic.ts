@@ -1,3 +1,4 @@
+import {cars,importedYawCorrection} from '../vehicle/CarCatalog';
 import {parkingEnabled,parkingVehicleSlots,PARKING} from './ParkingProfile';
 import {trafficSteer,trafficHeadingOffset} from './TrafficMotion';
 import {TrafficSkidMarks} from './TrafficSkidMarks';
@@ -71,15 +72,23 @@ export class ExpresswayTraffic{
  private updateLights(){
  for(const c of this.slots)if(c.model&&c.entry&&!this.optics.has(c.model))this.bindOptics(c.model,c.entry.id);
  }
+ private bossTemplate?:T.Group;
+ async preloadParkingBoss(load:(file:string)=>Promise<T.Group>,renderer:T.WebGLRenderer,scene:T.Scene,camera:T.Camera){
+  if(!parkingEnabled()||this.bossTemplate)return;
+  const car=cars.find(c=>c.id==='r34')!;
+  try{const model=alignParkedVehicle(await load(car.file),car.length);model.rotation.y=importedYawCorrection(car.id);const root=new T.Group();root.add(model);setEconomyMaterials(root,this.quality==='eco'||this.quality==='low');scene.add(root);
+   try{await renderer.compileAsync(root,camera,scene);root.traverse(o=>{if(o instanceof T.Mesh)for(const mat of Array.isArray(o.material)?o.material:[o.material])for(const v of Object.values(mat))if(v instanceof T.Texture)renderer.initTexture(v);});}finally{scene.remove(root);}
+   this.bossTemplate=root;
+  }catch(e){console.warn('PA boss asset unavailable',e);}
+ }
  private parked=new Map<number,T.Group>();
  private updateParked(s:number){
   if(!parkingEnabled()||s<PARKING.start-250||s>PARKING.end+250){for(const model of this.parked.values())model.removeFromParent();return;}
   for(const slot of parkingVehicleSlots()){
-   if(slot.kind==='boss')continue;
    let model=this.parked.get(slot.seed);
    if(!model){const fleet=trafficFleet.filter(e=>slot.kind==='truck'?e.id==='npr':e.id!=='npr'),entry=fleet[slot.seed%fleet.length];
-    const base=this.templates.get(entry.id+':0');if(!base)continue;
-    model=cloneSkeleton(base) as T.Group;const p=trafficPose(slot.s,0,slot.o);model.position.set(p.x,p.y,p.z);model.rotation.y=p.yaw+slot.angle;model.name='parked-'+slot.kind;model.updateMatrixWorld(true);this.parked.set(slot.seed,model);
+    const base=slot.kind==='boss'?this.bossTemplate:this.templates.get(entry.id+':0');if(!base)continue;
+    model=cloneSkeleton(base) as T.Group;const p=trafficPose(slot.s,0,slot.o);model.position.set(p.x,p.y,p.z);model.rotation.y=p.yaw+slot.angle;model.name='parked-'+slot.kind;if(slot.kind==='boss')model.userData.parkingEvent={id:'pa-boss-'+slot.seed,kind:'boss',station:slot.s,carId:'r34'};model.updateMatrixWorld(true);this.parked.set(slot.seed,model);
    }
    if(!model.parent)this.root.add(model);
   }
