@@ -1,4 +1,21 @@
 import {it,expect} from 'vitest';
-import {trafficLod} from './TrafficLod';
-it('keeps all NPCs at LOD0 in Cinematic and legacy profiles',()=>{expect(trafficLod(null,500)).toBe(0);expect(trafficLod('full',500)).toBe(0);expect(trafficLod('cinematic',500)).toBe(0);});
-it('uses identical distance LOD thresholds in Low and Eco',()=>{for(const d of [0,34,35,70,100,180])for(const current of [undefined,0,1,2])expect(trafficLod('eco',d,current)).toBe(trafficLod('low',d,current));});
+import {trafficLod,trafficLodFile,generatedTrafficLod} from './TrafficLod';
+it('uses original nearby and existing simplified NPCs at distance in Cinematic',()=>{
+ expect([0,39,40,89,90,240].map(d=>trafficLod('cinematic',d))).toEqual([0,0,1,1,2,2]);
+ expect(trafficLod('cinematic',45,0)).toBe(0);
+ expect(trafficLod('cinematic',35,1)).toBe(1);
+ expect(trafficLod('cinematic',25,1)).toBe(0);
+ expect(trafficLod('cinematic',95,1)).toBe(1);
+ expect(trafficLod('cinematic',85,2)).toBe(2);
+ expect(trafficLod('cinematic',75,2)).toBe(1);
+ expect(trafficLod('cinematic',500,undefined,false)).toBe(0);
+ expect(trafficLod(null,500)).toBe(0);expect(trafficLod('full',500)).toBe(0);
+});
+it('keeps existing Eco and Low thresholds and generated filenames',()=>{
+ for(const d of [0,34,35,70,100,180])for(const current of [undefined,0,1,2])expect(trafficLod('eco',d,current)).toBe(trafficLod('low',d,current));
+ expect(trafficLodFile('car.glb',0,false)).toBe('car.glb');
+ expect(trafficLodFile('car.glb',0,true)).toBe('car-npc-lod0.glb');
+ expect(trafficLodFile('car.glb',2,false)).toBe('car-npc-lod2.glb');
+ expect(generatedTrafficLod('car-npc-lod1.glb')).toBe(true);
+ expect(generatedTrafficLod('car.glb')).toBe(false);
+});

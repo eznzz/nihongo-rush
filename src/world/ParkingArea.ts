@@ -154,7 +154,7 @@ export class ParkingArea{
    items.push({s:f.s,o:f.post,y:(f.y+delta)/2,x:.13,h:f.y+delta,z:.13},{s:f.s,o:(f.o+f.post)/2,y:f.y+.08,x:1.3,h:.12,z:.12});
   }
   const faces=(front:T.Material,back:T.Material,top:T.Material,side:T.Material):T.Material[]=>[front,back,top,top,side,side];
-  const instances=(mat:T.Material|T.Material[],list:typeof items,metric?:'wall'|'roof'|'wood')=>{
+  const instances=(mat:T.Material|T.Material[],list:typeof items,metric?:'wall'|'roof'|'wood',detailLimit?:number)=>{
    if(!list.length)return;
    const groups=new Map<string,typeof items>();
    for(const v of list){const key=metric?[v.x,v.h,v.z].join('/'):'shared';const group=groups.get(key)??[];group.push(v);groups.set(key,group);}
@@ -182,10 +182,10 @@ export class ParkingArea{
     }
     const mesh=new T.InstancedMesh(geo,material,group.length),q=new T.Object3D();
     if(geo!==box)mesh.addEventListener('dispose',()=>geo.dispose());
-    group.forEach((v,i)=>{const p=point(v.s,v.o),next=point(v.s+1,v.o);q.position.set(p.x,p.y+v.y,p.z);q.rotation.y=Math.atan2(p.x-next.x,p.z-next.z);q.scale.set(v.x,v.h,v.z);q.updateMatrix();mesh.setMatrixAt(i,q.matrix);});mesh.computeBoundingSphere();g.add(mesh);
+    group.forEach((v,i)=>{const p=point(v.s,v.o),next=point(v.s+1,v.o);q.position.set(p.x,p.y+v.y,p.z);q.rotation.y=Math.atan2(p.x-next.x,p.z-next.z);q.scale.set(v.x,v.h,v.z);q.updateMatrix();mesh.setMatrixAt(i,q.matrix);});mesh.computeBoundingSphere();if(detailLimit)mesh.userData.detailRange={start:Math.max(a,PARKING_SHELTER+offset-8),end:Math.min(b,PARKING_SHELTER+offset+8),limit:detailLimit};g.add(mesh);
    }
   };
-  const props:typeof items=[],yellow:typeof items=[],rear:typeof items=[],machines:typeof items=[];
+  const props:typeof items=[],benchSupports:typeof items=[],yellow:typeof items=[],rear:typeof items=[],machines:typeof items=[];
   for(const [tip,dir] of [[PARKING.split,-1],[PARKING.join,1]]){
    const o=-HALF_WIDTH-PARKING.gap/2;
    const nose=tip+dir*4.2;
@@ -237,8 +237,8 @@ export class ParkingArea{
    for(let j=0;j<4;j++)place(wood,s,2.7+j*.13,.47,.11,.06,1.65);
    for(let j=0;j<3;j++)place(wood,s,3.17,.65+j*.10,.055,.085,1.65);
    for(const ds of [-.65,.65]){
-    place(props,s+ds,2.94,.23,.43,.46,.07);
-    place(props,s+ds,3.17,.65,.07,.45,.07);
+    place(benchSupports,s+ds,2.94,.23,.43,.46,.07);
+    place(benchSupports,s+ds,3.17,.65,.07,.45,.07);
    }
   }
   place(bins,shelter-.1,3.8,.47,.55,.94,.65);
@@ -258,13 +258,13 @@ export class ParkingArea{
   instances(faces(whiteTop,this.objectMat('vendingBackWhite'),whiteTop,this.machine),machines);
   instances(faces(blueTop,this.objectMat('vendingBackBlue'),blueTop,this.blue),blue);
   instances(faces(fascia,fascia,this.roofMat,fascia),roofs,'roof');
-  instances(faces(this.binMat,binSide,metal,binSide),bins);
-  instances(this.dark,dark);instances(this.wood,wood,'wood');
+  instances(faces(this.binMat,binSide,metal,binSide),bins,undefined,120);
+  instances(this.dark,dark);instances(this.wood,wood,'wood',120);
   instances(this.glass,glass);instances(this.emitter,lights);instances(this.wcWall,walls,'wall');
   instances(faces(this.wcDoor,metal,metal,metal),doors);
   instances(faces(this.objectMat('bollardSide'),this.objectMat('bollardSide'),metal,this.objectMat('bollardSide')),bollards);
   for(const [ends,mat] of [[yellow,this.objectMat('cushionFront')],[rear,this.objectMat('cushionRear')]] as const)instances(faces(this.dark,this.dark,this.dark,mat),ends);
-  instances(steel,props);
+  instances(steel,props);instances(steel,benchSupports,undefined,120);
   // Signs facing the sidewalk / approaching driver, independent of the facade UV.
   const wcSign=(s:number,depth:number,y:number,w:number,h:number,key:string)=>{
    if(s<a||s>=b)return;const o=parkingOuter(s)-1.5-depth,p=point(s,o),q=point(s+1,o),mesh=new T.Mesh(new T.PlaneGeometry(w,h),this.signs.get(key)!);

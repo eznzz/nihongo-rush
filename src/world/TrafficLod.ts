@@ -1,8 +1,13 @@
-export function trafficLod(profile:string|null,distance:number,current?:number){
- if(profile!=='low'&&profile!=='eco')return 0;
- const near=35,far=100,hysteresis=10;
+export function trafficLod(profile:string|null,distance:number,current?:number,cinematicLod=profile==='cinematic'){
+ const economy=profile==='low'||profile==='eco';
+ if(!economy&&!cinematicLod)return 0;
+ const near=economy?35:40,far=economy?100:90,hysteresis=10;
  if(current===0&&distance<near+hysteresis)return 0;
  if(current===2&&distance>far-hysteresis)return 2;
  if(current===1&&distance>=near-hysteresis&&distance<=far+hysteresis)return 1;
  return distance<near?0:distance<far?1:2;
 }
+export function trafficLodFile(file:string,level:number,economy:boolean){
+ return economy||level>0?file.replace(/\.glb$/,'-npc-lod'+level+'.glb'):file;
+}
+export function generatedTrafficLod(file:string){return /-npc-lod[012]\.glb$/.test(file);}

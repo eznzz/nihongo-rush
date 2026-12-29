@@ -1,3 +1,4 @@
+import {secondaryTextureSize,worldPerformanceEnabled} from './WorldPerformance';
 import {parkingEnabled,parkingOpening} from './ParkingProfile';
 import {asphaltTextureCap,roadTextureCap} from '../rendering/TextureLimit';
 import {roadDetailQuality} from './RoadDetailQuality';
@@ -149,7 +150,7 @@ export class ExpresswayDetail{
  private amberLamp=new T.MeshBasicMaterial({color:0xffb35b,fog:false});
  private underConcreteMaps=createWanganPbrMaps('viaductConcrete');
  private underConcrete=new T.MeshStandardMaterial({map:this.underConcreteMaps.map,normalMap:this.underConcreteMaps.normalMap,roughnessMap:this.underConcreteMaps.roughnessMap,color:0x9a9da0,roughness:.94,metalness:0});
- private lampHousingMaps=createWanganPbrMaps('paintedMetal');
+ private lampHousingMaps=createWanganPbrMaps('paintedMetal',secondaryTextureSize(worldPerformanceEnabled()));
  private lampHousing=new T.MeshStandardMaterial({map:this.lampHousingMaps.map,normalMap:this.lampHousingMaps.normalMap,roughnessMap:this.lampHousingMaps.roughnessMap,metalnessMap:this.lampHousingMaps.metalnessMap,roughness:.72,metalness:.25});
  private underHalo=fixtureHalo(0xc9f2d4);private underHaloGeometry=new T.PlaneGeometry(1,1);
  private diffuserMaps=createWanganPbrMaps('diffuser');
@@ -159,9 +160,9 @@ export class ExpresswayDetail{
  private curveSign(left:boolean){const map=this.chevron.clone();map.wrapS=map.wrapT=T.ClampToEdgeWrapping;if(left){map.repeat.x=-1;map.offset.x=1;}return new T.MeshStandardMaterial({map,roughness:.78,metalness:0});}
  private signBack=new T.MeshStandardMaterial({color:0x9ca3a6,roughness:.8,metalness:.45});
  private tunnelWhite=new T.MeshBasicMaterial({color:0xe8f2ff});
- private tunnelDarkMaps=createWanganPbrMaps('servicePlastic');
+ private tunnelDarkMaps=createWanganPbrMaps('servicePlastic',secondaryTextureSize(worldPerformanceEnabled()));
  private tunnelDark=new T.MeshStandardMaterial({map:this.tunnelDarkMaps.map,normalMap:this.tunnelDarkMaps.normalMap,roughnessMap:this.tunnelDarkMaps.roughnessMap,metalnessMap:this.tunnelDarkMaps.metalnessMap,color:0x343e45,roughness:.85});
- private tunnelServiceMaps=createWanganPbrMaps('galvanizedSteel');
+ private tunnelServiceMaps=createWanganPbrMaps('galvanizedSteel',secondaryTextureSize(worldPerformanceEnabled()));
  private tunnelService=new T.MeshStandardMaterial({map:this.tunnelServiceMaps.map,normalMap:this.tunnelServiceMaps.normalMap,roughnessMap:this.tunnelServiceMaps.roughnessMap,metalnessMap:this.tunnelServiceMaps.metalnessMap,color:0x65727b,roughness:.8,metalness:.25});
  private box=new T.BoxGeometry(1,1,1);private pierGeometry=taperedPierGeometry();
  private rubber=new T.MeshStandardMaterial({color:0x25282b,roughness:.96,transparent:true,opacity:.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});private bearingRubber=new T.MeshStandardMaterial({color:0x202326,roughness:.98,metalness:0});private expansionJoint=new T.MeshStandardMaterial({color:0x292d30,roughness:.94,metalness:.08});
@@ -192,7 +193,7 @@ export class ExpresswayDetail{
  const params=new URLSearchParams(location.search),newPanels=params.get('noisePanels')!=='0',newBarriers=newPanels||params.get('smoothBarriers')!=='0';
  type Instance={s:number;o:number;y:number;x:number;h:number;z:number;angle?:number};const batches=new Map<T.Material,Instance[]>();
  const batch=(mat:T.Material,items:{s:number;o:number;y:number;x:number;h:number;z:number;angle?:number}[])=>{if(!items.length)return;const list=batches.get(mat)??[];for(const item of items)list.push(item);batches.set(mat,list);};
- const flush=()=>{for(const [mat,items] of batches){const mesh=new T.InstancedMesh(mat===this.underHalo?this.underHaloGeometry:this.box,mat,items.length);items.forEach((v,i)=>{const p=point(v.s,v.o),q=point(v.s+1,v.o);d.position.set(p.x,p.y+v.y,p.z);d.rotation.set(0,Math.atan2(p.x-q.x,p.z-q.z)+(v.angle??0),0);if(mat===this.underHalo)d.rotateX(Math.PI/2);d.scale.set(v.x,v.h,v.z);d.updateMatrix();mesh.setMatrixAt(i,d.matrix);});mesh.computeBoundingSphere();g.add(mesh);}};
+ const flush=()=>{for(const [mat,items] of batches){const mesh=new T.InstancedMesh(mat===this.underHalo?this.underHaloGeometry:this.box,mat,items.length);items.forEach((v,i)=>{const p=point(v.s,v.o),q=point(v.s+1,v.o);d.position.set(p.x,p.y+v.y,p.z);d.rotation.set(0,Math.atan2(p.x-q.x,p.z-q.z)+(v.angle??0),0);if(mat===this.underHalo)d.rotateX(Math.PI/2);d.scale.set(v.x,v.h,v.z);d.updateMatrix();mesh.setMatrixAt(i,d.matrix);});mesh.computeBoundingSphere();if(mat===this.rubber||mat===this.seam||mat===this.bearingRubber||mat===spliceMat)mesh.userData.detailRange={start:a,end:a+CHUNK,limit:150};g.add(mesh);}};
  type Item={s:number;o:number;y:number;x:number;h:number;z:number;angle?:number};const tracks:Item[]=[],seams:Item[]=[],rails:Item[]=[],reflectors:Item[]=[],beams:Item[]=[],markings:Item[]=[],panels:Item[]=[],frames:Item[]=[],amberLights:Item[]=[];
  const zone=((id%12)+12)%12,amber=zone<=2,underpass=isUnderpassChunk(id);
  const urban=zone>=8;const gantry:Item[]=[],leftBoards:Item[]=[],rightBoards:Item[]=[],routeBoards:Item[]=[];
