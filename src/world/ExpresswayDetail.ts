@@ -104,15 +104,18 @@ function cuttingSignGeometry(id:number,modern:boolean){
 function wanganPavementMaterial(profile:string|null){
  const n=asphaltTextureCap(profile),canvas=document.createElement('canvas');canvas.width=canvas.height=n;
  const ctx=canvas.getContext('2d')!;ctx.scale(n/256,n/256);
- // Individual glyph cells: upright characters, independently stretched along travel.
- const glyphs=[...'速度落せ追突注意'];
- ctx.fillStyle='#deded5';ctx.font='900 72px "Noto Sans CJK JP","Yu Gothic","Hiragino Kaku Gothic ProN",Meiryo,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
- for(let i=0;i<8;i++){
-  const x=(i%4)*64+32,y=Math.floor(i/4)*96+48;
-  ctx.save();ctx.translate(x,y);ctx.scale(.76,1);ctx.fillText(glyphs[i],0,0);ctx.restore();
- }
- ctx.fillRect(8,208,48,32);
+ // Keep the existing glyph UV layout; repack the approved transparent master once.
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.userData.textureCategory='asphalt';map.anisotropy=4;
+ const image=new Image();image.onload=()=>{
+  const scale=image.width/627;
+  const cells=[[239,8,56,52],[239,63,56,53],[239,117,56,52],[239,171,56,55],[12,7,59,53],[12,62,59,53],[12,116,59,53],[12,170,59,56]];
+  for(let i=0;i<cells.length;i++){
+   const [x,y,w,h]=cells[i];ctx.drawImage(image,x*scale,y*scale,w*scale,h*scale,(i%4)*64+5,Math.floor(i/4)*96+5,54,86);
+  }
+  ctx.drawImage(image,20*scale,377*scale,70*scale,5*scale,8,208,48,32);
+  map.needsUpdate=true;
+ };
+ image.src=import.meta.env.BASE_URL+'textures/wangan-markings-v4-master.png?v=4';
  return new T.MeshStandardMaterial({map,roughness:.98,metalness:0,alphaTest:.3,polygonOffset:true,polygonOffsetFactor:-2});
 }
 function wanganPavementGeometry(id:number){
