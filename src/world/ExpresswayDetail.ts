@@ -4,7 +4,7 @@ import {roadPaint,hqTexture} from './RoadPaint';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {fixtureHalo} from './FixtureDiffuser';
-import {cuttingChunk,cuttingLampAnchor,cuttingLampStations,cuttingWallHeight,cuttingWallOffsets,cuttingWallEnd,CUTTING,legacyViaductEnabled} from './CuttingProfile';
+import {cuttingChunk,cuttingWallHeight,cuttingWallOffsets,cuttingWallEnd,CUTTING,legacyViaductEnabled} from './CuttingProfile';
 import {cuttingWalls,cuttingBridges,cuttingTerraces} from './CuttingGeometry';
 import {applyCuttingAtlas} from './CuttingAtlas';
 import {createWanganPbrMaps} from './WanganTextureLibrary';
@@ -142,7 +142,7 @@ export class ExpresswayDetail{
  private cuttingConcrete=new T.MeshStandardMaterial({color:0x999b98,roughness:.95,metalness:0});
  private cuttingGround=new T.MeshStandardMaterial({color:0x414647,roughness:1,metalness:0});
  private cuttingMetal=new T.MeshStandardMaterial({color:0x626a6c,roughness:.8,metalness:.15});
- private cuttingEmitter=new T.MeshBasicMaterial({color:0xffdfad,toneMapped:false});
+ private cuttingEmitter=new T.MeshBasicMaterial({color:0xffefd9,toneMapped:false});
  private marking=roadPaint(true);
  private amberPanel=new T.MeshStandardMaterial({color:0x74716a,roughness:.82,emissive:0x5b3210,emissiveIntensity:.24});
  private amberLamp=new T.MeshBasicMaterial({color:0xffb35b,fog:false});
@@ -206,16 +206,23 @@ export class ExpresswayDetail{
   else g.add(new T.Mesh(walls,this.cuttingConcrete),new T.Mesh(bridges,this.cuttingConcrete));
   g.add(new T.Mesh(cuttingTerraces(id,tunnelV2),this.cuttingGround));
   const signs=cuttingSignGeometry(id,tunnelV2);if(signs.getAttribute('position').count){this.cuttingSigns??=cuttingSignMaterial();g.add(new T.Mesh(signs,this.cuttingSigns));}else signs.dispose();
-  // One metal batch and one emitter batch; no extra point lights or halos.
-  for(const s of cuttingLampStations(id))for(const side of [-1,1]){
-   const lamp=cuttingLampAnchor(s,side),post=side*CUTTING.lampPost,head=lamp.height;
-   const postBase=head-CUTTING.lampHeight-.10;
+  // Staggered wall fixtures: 20 m between alternating sides, 40 m per wall.
+  for(let s=a+10;s<a+CHUNK;s+=20){
+   const side=Math.floor(s/20)%2===0?-1:1;
+   const height=cuttingWallHeight(s),head=Math.min(3.9,height-.32);
+   if(head<1.6)continue;
+   const o=cuttingWallOffsets(id,s,tunnelV2),wall=side*(o.inner+(o.topInner-o.inner)*(head+.18)/(height+.18));
    batch(this.cuttingMetal,[
-    {s,o:post,y:(postBase+head+.18)/2,x:.12,h:head+.18-postBase,z:.12},
-    {s,o:(post+lamp.offset)/2,y:head+.12,x:Math.abs(post-lamp.offset)+.13,h:.10,z:.12},
-    {s,o:lamp.offset,y:head+.055,x:.31,h:.15,z:.68}
+    {s,o:wall,y:head+.12,x:.12,h:.28,z:.38},
+    {s,o:wall-side*.23,y:head+.08,x:.48,h:.12,z:.14},
+    {s,o:wall-side*.48,y:head,x:.38,h:.16,z:.76}
    ]);
-   batch(this.cuttingEmitter,[{s,o:lamp.offset,y:head-.025,x:.27,h:.05,z:.62}]);
+   batch(this.cuttingEmitter,[{s,o:wall-side*.48,y:head-.10,x:.34,h:.04,z:.68}]);
+  }
+  // Bridge soffit fixtures, using the same two batches.
+  for(let s=a+40;s<a+CHUNK;s+=80)for(const side of [-1,1]){
+   batch(this.cuttingMetal,[{s,o:side*3.25,y:CUTTING.bridgeBottom-.12,x:.42,h:.18,z:1.15}]);
+   batch(this.cuttingEmitter,[{s,o:side*3.25,y:CUTTING.bridgeBottom-.23,x:.36,h:.04,z:1.05}]);
   }
  }else if(underpass&&!inside){
  const swept=new Map<T.Material,T.BufferGeometry[]>();const sweep=(mat:T.Material,o:number,y:number,x:number,h:number,faces:readonly number[]=[0,1,2,3])=>{const list=swept.get(mat)??[];list.push(viaductSweep(a,a+CHUNK,o,y,x,h,faces));swept.set(mat,list);};
