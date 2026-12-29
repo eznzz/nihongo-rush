@@ -1,1517 +1,3465 @@
 {
-  "cinematic": {
-    "environment": {
-      "size": [
-        1024,
-        768
-      ],
-      "gutter": 4,
-      "regions": {
-        "vendingWhite": {
-          "pixelRect": [
-            4,
-            4,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.00390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.4945054945054945
+  "schema": "wangan-pa-atlas-v3",
+  "version": 3,
+  "sourceCommit": "2e876a72a70619ee5733c820c081ea504463a109",
+  "conventions": {
+    "uvOrigin": "bottom-left",
+    "pixelOrigin": "top-left",
+    "normal": "OpenGL tangent space +Y",
+    "orm": "R=AO, G=roughness, B=metalness",
+    "colorSpace": {
+      "basecolor": "sRGB",
+      "normal": "linear",
+      "orm": "linear",
+      "emissive": "sRGB"
+    },
+    "alpha": "straight; transparent markings only",
+    "sheetSize": "atlas allocation, quality cap is maximum source tile size including gutter",
+    "mip": "Use textureGrad with gradients from unwrapped UV. For profile-specific safe mip clamping use maxMip=floor(log2(gutter/2)) with anisotropy <= 2; no uncontrolled deepest mips. LOD clamping is a loader requirement, not stored in WebP."
+  },
+  "profiles": {
+    "cinematic": {
+      "limits": {
+        "environment": 256,
+        "markings": 256,
+        "asphalt": 256,
+        "cars": 512
+      },
+      "surfaces": {
+        "size": [
+          1024,
+          512
+        ],
+        "tileCap": 256,
+        "gutter": 8,
+        "maxSafeMip": 2,
+        "files": {
+          "basecolor": "cinematic_surfaces_basecolor.webp",
+          "normal": "cinematic_surfaces_normal.webp",
+          "orm": "cinematic_surfaces_orm.webp"
         },
-        "vendingBlue": {
-          "pixelRect": [
-            260,
-            4,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.25390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.45787545787545786
+        "regions": {
+          "paving": {
+            "pixelRect": [
+              8,
+              8,
+              240,
+              240
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.515625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              2,
+              2
+            ],
+            "wrap": "repeat",
+            "note": "four 0.5 m concrete pavers / axis"
+          },
+          "tactile": {
+            "pixelRect": [
+              8,
+              264,
+              240,
+              240
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.015625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              0.6,
+              0.6
+            ],
+            "wrap": "repeat",
+            "note": "yellow raised tactile paving; dedicated sidewalk strip"
+          },
+          "wcWall": {
+            "pixelRect": [
+              264,
+              8,
+              240,
+              240
+            ],
+            "uvOffset": [
+              0.2578125,
+              0.515625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              2,
+              2
+            ],
+            "wrap": "repeat",
+            "note": "16 x 16 small ceramic tiles, all facade planes repeat in metres"
+          },
+          "galvanized": {
+            "pixelRect": [
+              264,
+              264,
+              240,
+              240
+            ],
+            "uvOffset": [
+              0.2578125,
+              0.015625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              1,
+              1
+            ],
+            "wrap": "repeat",
+            "note": "galvanized structural posts"
+          },
+          "roof": {
+            "pixelRect": [
+              520,
+              8,
+              240,
+              240
+            ],
+            "uvOffset": [
+              0.5078125,
+              0.515625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              2,
+              2
+            ],
+            "wrap": "repeat",
+            "note": "dark metal roof, ribs run along V"
+          },
+          "concreteCurb": {
+            "pixelRect": [
+              776,
+              8,
+              240,
+              240
+            ],
+            "uvOffset": [
+              0.7578125,
+              0.515625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              1,
+              1
+            ],
+            "wrap": "repeat",
+            "note": "plain light curb"
+          },
+          "acoustic": {
+            "pixelRect": [
+              520,
+              264,
+              240,
+              240
+            ],
+            "uvOffset": [
+              0.5078125,
+              0.015625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              2,
+              2
+            ],
+            "wrap": "repeat",
+            "note": "perforated grey noise barrier infill; no baked frame"
+          },
+          "wood": {
+            "pixelRect": [
+              776,
+              264,
+              240,
+              120
+            ],
+            "uvOffset": [
+              0.7578125,
+              0.25
+            ],
+            "uvScale": [
+              0.234375,
+              0.234375
+            ],
+            "sourceAspect": 2,
+            "physicalSizeMeters": [
+              1.65,
+              0.825
+            ],
+            "wrap": "repeat",
+            "note": "wood grain along U, set U along long slat"
+          }
+        }
+      },
+      "objects": {
+        "size": [
+          1024,
+          768
+        ],
+        "tileCap": 256,
+        "gutter": 8,
+        "maxSafeMip": 2,
+        "files": {
+          "basecolor": "cinematic_objects_basecolor.webp",
+          "normal": "cinematic_objects_normal.webp",
+          "orm": "cinematic_objects_orm.webp",
+          "emissive": "cinematic_objects_emissive.webp"
         },
-        "vendingSide": {
-          "pixelRect": [
-            516,
-            4,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.50390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.45652173913043476
+        "regions": {
+          "binFront": {
+            "pixelRect": [
+              8,
+              8,
+              164,
+              240
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.16015625,
+              0.3125
+            ],
+            "sourceAspect": 0.6914893617021277,
+            "physicalSizeMeters": [
+              0.65,
+              0.94
+            ],
+            "wrap": "clamp",
+            "note": "+X front; housing metal on other faces"
+          },
+          "cushionFront": {
+            "pixelRect": [
+              8,
+              264,
+              240,
+              152
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.45833333333333337
+            ],
+            "uvScale": [
+              0.234375,
+              0.19791666666666666
+            ],
+            "sourceAspect": 1.5897435897435896,
+            "physicalSizeMeters": [
+              1.24,
+              0.78
+            ],
+            "wrap": "clamp",
+            "note": "narrow nose, stripe orientation correct; opposite end use metric side tile"
+          },
+          "binSide": {
+            "pixelRect": [
+              188,
+              8,
+              140,
+              240
+            ],
+            "uvOffset": [
+              0.18359375,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.13671875,
+              0.3125
+            ],
+            "sourceAspect": 0.5851063829787235,
+            "physicalSizeMeters": [
+              0.55,
+              0.94
+            ],
+            "wrap": "clamp",
+            "note": "plain sides and back"
+          },
+          "vendingWhite": {
+            "pixelRect": [
+              8,
+              432,
+              136,
+              240
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.125
+            ],
+            "uvScale": [
+              0.1328125,
+              0.3125
+            ],
+            "sourceAspect": 0.574468085106383,
+            "physicalSizeMeters": [
+              1.08,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "+X front insert; only glass / control LED emits"
+          },
+          "vendingBlue": {
+            "pixelRect": [
+              160,
+              432,
+              136,
+              240
+            ],
+            "uvOffset": [
+              0.15625,
+              0.125
+            ],
+            "uvScale": [
+              0.1328125,
+              0.3125
+            ],
+            "sourceAspect": 0.574468085106383,
+            "physicalSizeMeters": [
+              1.08,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "+X front insert; neutral original DRINKS branding"
+          },
+          "vendingBackWhite": {
+            "pixelRect": [
+              312,
+              264,
+              136,
+              240
+            ],
+            "uvOffset": [
+              0.3046875,
+              0.34375
+            ],
+            "uvScale": [
+              0.1328125,
+              0.3125
+            ],
+            "sourceAspect": 0.574468085106383,
+            "physicalSizeMeters": [
+              1.08,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "-X housing back"
+          },
+          "vendingBackBlue": {
+            "pixelRect": [
+              344,
+              8,
+              136,
+              240
+            ],
+            "uvOffset": [
+              0.3359375,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.1328125,
+              0.3125
+            ],
+            "sourceAspect": 0.574468085106383,
+            "physicalSizeMeters": [
+              1.08,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "-X housing back"
+          },
+          "wcDoor": {
+            "pixelRect": [
+              312,
+              520,
+              120,
+              240
+            ],
+            "uvOffset": [
+              0.3046875,
+              0.01041666666666663
+            ],
+            "uvScale": [
+              0.1171875,
+              0.3125
+            ],
+            "sourceAspect": 0.5,
+            "physicalSizeMeters": [
+              1.05,
+              2.1
+            ],
+            "wrap": "clamp",
+            "note": "+X front only; side/back use plain painted metal"
+          },
+          "cushionSide": {
+            "pixelRect": [
+              448,
+              520,
+              240,
+              120
+            ],
+            "uvOffset": [
+              0.4375,
+              0.16666666666666663
+            ],
+            "uvScale": [
+              0.234375,
+              0.15625
+            ],
+            "sourceAspect": 2,
+            "physicalSizeMeters": [
+              1.56,
+              0.78
+            ],
+            "wrap": "repeatU",
+            "note": "side vertical ribbon; U=station/1.56, V=y/.78; repeat in U only"
+          },
+          "vendingSideWhite": {
+            "pixelRect": [
+              464,
+              264,
+              92,
+              240
+            ],
+            "uvOffset": [
+              0.453125,
+              0.34375
+            ],
+            "uvScale": [
+              0.08984375,
+              0.3125
+            ],
+            "sourceAspect": 0.3829787234042553,
+            "physicalSizeMeters": [
+              0.72,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "+Z/-Z housing sides"
+          },
+          "vendingSideBlue": {
+            "pixelRect": [
+              496,
+              8,
+              92,
+              240
+            ],
+            "uvOffset": [
+              0.484375,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.08984375,
+              0.3125
+            ],
+            "sourceAspect": 0.3829787234042553,
+            "physicalSizeMeters": [
+              0.72,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "+Z/-Z housing sides"
+          },
+          "cushionRear": {
+            "pixelRect": [
+              8,
+              688,
+              240,
+              68
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.015625
+            ],
+            "uvScale": [
+              0.234375,
+              0.08854166666666667
+            ],
+            "sourceAspect": 3.435897435897436,
+            "physicalSizeMeters": [
+              2.68,
+              0.78
+            ],
+            "wrap": "clamp",
+            "note": "wide end cap, metric 45-degree diagonal stripes"
+          },
+          "bollardSide": {
+            "pixelRect": [
+              572,
+              264,
+              24,
+              240
+            ],
+            "uvOffset": [
+              0.55859375,
+              0.34375
+            ],
+            "uvScale": [
+              0.0234375,
+              0.3125
+            ],
+            "sourceAspect": 0.10416666666666667,
+            "physicalSizeMeters": [
+              0.1,
+              0.96
+            ],
+            "wrap": "clamp",
+            "note": "four sides of current box post; chrome + white reflector band"
+          },
+          "brushedSteel": {
+            "pixelRect": [
+              604,
+              8,
+              120,
+              120
+            ],
+            "uvOffset": [
+              0.58984375,
+              0.8333333333333334
+            ],
+            "uvScale": [
+              0.1171875,
+              0.15625
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              0.25,
+              0.25
+            ],
+            "wrap": "clamp",
+            "note": "cap, post or bin shell"
+          },
+          "reflector": {
+            "pixelRect": [
+              740,
+              8,
+              120,
+              120
+            ],
+            "uvOffset": [
+              0.72265625,
+              0.8333333333333334
+            ],
+            "uvScale": [
+              0.1171875,
+              0.15625
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              0.1,
+              0.1
+            ],
+            "wrap": "clamp",
+            "note": "physical reflector material, non-emissive"
+          },
+          "parkingSign": {
+            "pixelRect": [
+              876,
+              8,
+              120,
+              120
+            ],
+            "uvOffset": [
+              0.85546875,
+              0.8333333333333334
+            ],
+            "uvScale": [
+              0.1171875,
+              0.15625
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              1.25,
+              1.25
+            ],
+            "wrap": "clamp",
+            "note": "green sign + left arrow toward the left-side PA"
+          },
+          "wcAccessible": {
+            "pixelRect": [
+              704,
+              144,
+              120,
+              120
+            ],
+            "uvOffset": [
+              0.6875,
+              0.65625
+            ],
+            "uvScale": [
+              0.1171875,
+              0.15625
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              0.32,
+              0.32
+            ],
+            "wrap": "clamp",
+            "note": "accessible wall plaque"
+          },
+          "vendingTopWhite": {
+            "pixelRect": [
+              840,
+              144,
+              80,
+              120
+            ],
+            "uvOffset": [
+              0.8203125,
+              0.65625
+            ],
+            "uvScale": [
+              0.078125,
+              0.15625
+            ],
+            "sourceAspect": 0.6666666666666666,
+            "physicalSizeMeters": [
+              0.72,
+              1.08
+            ],
+            "wrap": "clamp",
+            "note": "+Y/-Y shell; U along X and V along Z"
+          },
+          "vendingTopBlue": {
+            "pixelRect": [
+              936,
+              144,
+              80,
+              120
+            ],
+            "uvOffset": [
+              0.9140625,
+              0.65625
+            ],
+            "uvScale": [
+              0.078125,
+              0.15625
+            ],
+            "sourceAspect": 0.6666666666666666,
+            "physicalSizeMeters": [
+              0.72,
+              1.08
+            ],
+            "wrap": "clamp",
+            "note": "+Y/-Y shell; U along X and V along Z"
+          },
+          "wcIcons": {
+            "pixelRect": [
+              448,
+              656,
+              120,
+              80
+            ],
+            "uvOffset": [
+              0.4375,
+              0.04166666666666663
+            ],
+            "uvScale": [
+              0.1171875,
+              0.10416666666666667
+            ],
+            "sourceAspect": 1.5,
+            "physicalSizeMeters": [
+              0.6,
+              0.4
+            ],
+            "wrap": "clamp",
+            "note": "WC male/female wall plaque"
+          },
+          "exitSign": {
+            "pixelRect": [
+              584,
+              656,
+              120,
+              76
+            ],
+            "uvOffset": [
+              0.5703125,
+              0.046875
+            ],
+            "uvScale": [
+              0.1171875,
+              0.09895833333333333
+            ],
+            "sourceAspect": 1.6,
+            "physicalSizeMeters": [
+              1.6,
+              1
+            ],
+            "wrap": "clamp",
+            "note": "sign toward mainline; verify placement"
+          },
+          "roofFascia": {
+            "pixelRect": [
+              612,
+              280,
+              120,
+              60
+            ],
+            "uvOffset": [
+              0.59765625,
+              0.5572916666666667
+            ],
+            "uvScale": [
+              0.1171875,
+              0.078125
+            ],
+            "sourceAspect": 2,
+            "physicalSizeMeters": [
+              0.28,
+              0.14
+            ],
+            "wrap": "clamp",
+            "note": "dark painted steel sides/underside; repeat as required"
+          },
+          "facilities": {
+            "pixelRect": [
+              612,
+              356,
+              120,
+              56
+            ],
+            "uvOffset": [
+              0.59765625,
+              0.46354166666666663
+            ],
+            "uvScale": [
+              0.1171875,
+              0.07291666666666667
+            ],
+            "sourceAspect": 2.2,
+            "physicalSizeMeters": [
+              2.2,
+              1
+            ],
+            "wrap": "clamp",
+            "note": "WC, accessible, vending pictograms"
+          }
+        }
+      },
+      "markings": {
+        "size": [
+          1024,
+          768
+        ],
+        "tileCap": 256,
+        "gutter": 8,
+        "maxSafeMip": 2,
+        "files": {
+          "basecolor": "cinematic_markings_basecolor.webp"
         },
-        "wcWall": {
-          "pixelRect": [
-            772,
-            4,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.75390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 1.043956043956044
-        },
-        "wcDoor": {
-          "pixelRect": [
-            4,
-            260,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.00390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.4083769633507853
-        },
-        "paving": {
-          "pixelRect": [
-            260,
-            260,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.25390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 1.1412429378531073
-        },
-        "wood": {
-          "pixelRect": [
-            516,
-            260,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.50390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 13.866666666666667
-        },
-        "galvanized": {
-          "pixelRect": [
-            772,
-            260,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.75390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.13793103448275862
-        },
-        "roof": {
-          "pixelRect": [
-            4,
-            516,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.00390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 1.7173913043478262
-        },
-        "binFront": {
-          "pixelRect": [
-            260,
-            516,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.25390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 1.3716814159292035
-        },
-        "cushion": {
-          "pixelRect": [
-            516,
-            516,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.50390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 2.672727272727273
-        },
-        "reflector": {
-          "pixelRect": [
-            772,
-            516,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.75390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 1.7857142857142858
+        "regions": {
+          "mergeLeft": {
+            "pixelRect": [
+              8,
+              8,
+              156,
+              240
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.15234375,
+              0.3125
+            ],
+            "sourceAspect": 0.65,
+            "physicalSizeMeters": [
+              1.56,
+              2.4
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "mergeRight": {
+            "pixelRect": [
+              8,
+              264,
+              156,
+              240
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.34375
+            ],
+            "uvScale": [
+              0.15234375,
+              0.3125
+            ],
+            "sourceAspect": 0.65,
+            "physicalSizeMeters": [
+              1.56,
+              2.4
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "paEntry": {
+            "pixelRect": [
+              8,
+              520,
+              152,
+              240
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.01041666666666663
+            ],
+            "uvScale": [
+              0.1484375,
+              0.3125
+            ],
+            "sourceAspect": 0.63,
+            "physicalSizeMeters": [
+              1.7,
+              2.7
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "paExit": {
+            "pixelRect": [
+              176,
+              520,
+              152,
+              240
+            ],
+            "uvOffset": [
+              0.171875,
+              0.01041666666666663
+            ],
+            "uvScale": [
+              0.1484375,
+              0.3125
+            ],
+            "sourceAspect": 0.63,
+            "physicalSizeMeters": [
+              1.7,
+              2.7
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "left": {
+            "pixelRect": [
+              180,
+              8,
+              144,
+              240
+            ],
+            "uvOffset": [
+              0.17578125,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.140625,
+              0.3125
+            ],
+            "sourceAspect": 0.6,
+            "physicalSizeMeters": [
+              1.5,
+              2.5
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "right": {
+            "pixelRect": [
+              180,
+              264,
+              144,
+              240
+            ],
+            "uvOffset": [
+              0.17578125,
+              0.34375
+            ],
+            "uvScale": [
+              0.140625,
+              0.3125
+            ],
+            "sourceAspect": 0.6,
+            "physicalSizeMeters": [
+              1.5,
+              2.5
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "large": {
+            "pixelRect": [
+              340,
+              8,
+              124,
+              240
+            ],
+            "uvOffset": [
+              0.33203125,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.12109375,
+              0.3125
+            ],
+            "sourceAspect": 0.52,
+            "physicalSizeMeters": [
+              1.3,
+              2.5
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "straight": {
+            "pixelRect": [
+              340,
+              264,
+              96,
+              240
+            ],
+            "uvOffset": [
+              0.33203125,
+              0.34375
+            ],
+            "uvScale": [
+              0.09375,
+              0.3125
+            ],
+            "sourceAspect": 0.40740740740740744,
+            "physicalSizeMeters": [
+              1.1,
+              2.7
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "parking": {
+            "pixelRect": [
+              344,
+              520,
+              160,
+              160
+            ],
+            "uvOffset": [
+              0.3359375,
+              0.11458333333333337
+            ],
+            "uvScale": [
+              0.15625,
+              0.20833333333333334
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              1.25,
+              1.25
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "accessible": {
+            "pixelRect": [
+              452,
+              264,
+              160,
+              160
+            ],
+            "uvOffset": [
+              0.44140625,
+              0.44791666666666663
+            ],
+            "uvScale": [
+              0.15625,
+              0.20833333333333334
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              1.25,
+              1.25
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "car": {
+            "pixelRect": [
+              480,
+              8,
+              112,
+              160
+            ],
+            "uvOffset": [
+              0.46875,
+              0.78125
+            ],
+            "uvScale": [
+              0.109375,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.69,
+            "physicalSizeMeters": [
+              1.38,
+              2
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "forkLeft": {
+            "pixelRect": [
+              608,
+              8,
+              104,
+              160
+            ],
+            "uvOffset": [
+              0.59375,
+              0.78125
+            ],
+            "uvScale": [
+              0.1015625,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.65,
+            "physicalSizeMeters": [
+              1.56,
+              2.4
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "forkRight": {
+            "pixelRect": [
+              520,
+              440,
+              104,
+              160
+            ],
+            "uvOffset": [
+              0.5078125,
+              0.21875
+            ],
+            "uvScale": [
+              0.1015625,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.65,
+            "physicalSizeMeters": [
+              1.56,
+              2.4
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "truck": {
+            "pixelRect": [
+              628,
+              184,
+              88,
+              160
+            ],
+            "uvOffset": [
+              0.61328125,
+              0.5520833333333333
+            ],
+            "uvScale": [
+              0.0859375,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.54,
+            "physicalSizeMeters": [
+              1.08,
+              2
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "slow": {
+            "pixelRect": [
+              728,
+              8,
+              84,
+              160
+            ],
+            "uvOffset": [
+              0.7109375,
+              0.78125
+            ],
+            "uvScale": [
+              0.08203125,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.52,
+            "physicalSizeMeters": [
+              1.3,
+              2.5
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "stop": {
+            "pixelRect": [
+              828,
+              8,
+              64,
+              160
+            ],
+            "uvOffset": [
+              0.80859375,
+              0.78125
+            ],
+            "uvScale": [
+              0.0625,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.4,
+            "physicalSizeMeters": [
+              1.2,
+              3
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          }
         }
       }
     },
-    "markings": {
-      "size": [
-        1024,
-        768
-      ],
-      "gutter": 4,
-      "regions": {
-        "straight": {
-          "pixelRect": [
-            4,
-            4,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.00390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5887445887445888
+    "eco": {
+      "limits": {
+        "environment": 128,
+        "markings": 256,
+        "asphalt": 256,
+        "cars": 512
+      },
+      "surfaces": {
+        "size": [
+          512,
+          256
+        ],
+        "tileCap": 128,
+        "gutter": 4,
+        "maxSafeMip": 1,
+        "files": {
+          "basecolor": "eco_surfaces_basecolor.webp",
+          "normal": "eco_surfaces_normal.webp",
+          "orm": "eco_surfaces_orm.webp"
         },
-        "right": {
-          "pixelRect": [
-            260,
-            4,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.25390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.6277056277056277
+        "regions": {
+          "paving": {
+            "pixelRect": [
+              4,
+              4,
+              120,
+              120
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.515625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              2,
+              2
+            ],
+            "wrap": "repeat",
+            "note": "four 0.5 m concrete pavers / axis"
+          },
+          "tactile": {
+            "pixelRect": [
+              4,
+              132,
+              120,
+              120
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.015625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              0.6,
+              0.6
+            ],
+            "wrap": "repeat",
+            "note": "yellow raised tactile paving; dedicated sidewalk strip"
+          },
+          "wcWall": {
+            "pixelRect": [
+              132,
+              4,
+              120,
+              120
+            ],
+            "uvOffset": [
+              0.2578125,
+              0.515625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              2,
+              2
+            ],
+            "wrap": "repeat",
+            "note": "16 x 16 small ceramic tiles, all facade planes repeat in metres"
+          },
+          "galvanized": {
+            "pixelRect": [
+              132,
+              132,
+              120,
+              120
+            ],
+            "uvOffset": [
+              0.2578125,
+              0.015625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              1,
+              1
+            ],
+            "wrap": "repeat",
+            "note": "galvanized structural posts"
+          },
+          "roof": {
+            "pixelRect": [
+              260,
+              4,
+              120,
+              120
+            ],
+            "uvOffset": [
+              0.5078125,
+              0.515625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              2,
+              2
+            ],
+            "wrap": "repeat",
+            "note": "dark metal roof, ribs run along V"
+          },
+          "concreteCurb": {
+            "pixelRect": [
+              388,
+              4,
+              120,
+              120
+            ],
+            "uvOffset": [
+              0.7578125,
+              0.515625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              1,
+              1
+            ],
+            "wrap": "repeat",
+            "note": "plain light curb"
+          },
+          "acoustic": {
+            "pixelRect": [
+              260,
+              132,
+              120,
+              120
+            ],
+            "uvOffset": [
+              0.5078125,
+              0.015625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              2,
+              2
+            ],
+            "wrap": "repeat",
+            "note": "perforated grey noise barrier infill; no baked frame"
+          },
+          "wood": {
+            "pixelRect": [
+              388,
+              132,
+              120,
+              60
+            ],
+            "uvOffset": [
+              0.7578125,
+              0.25
+            ],
+            "uvScale": [
+              0.234375,
+              0.234375
+            ],
+            "sourceAspect": 2,
+            "physicalSizeMeters": [
+              1.65,
+              0.825
+            ],
+            "wrap": "repeat",
+            "note": "wood grain along U, set U along long slat"
+          }
+        }
+      },
+      "objects": {
+        "size": [
+          512,
+          384
+        ],
+        "tileCap": 128,
+        "gutter": 4,
+        "maxSafeMip": 1,
+        "files": {
+          "basecolor": "eco_objects_basecolor.webp",
+          "normal": "eco_objects_normal.webp",
+          "orm": "eco_objects_orm.webp",
+          "emissive": "eco_objects_emissive.webp"
         },
-        "mergeRight": {
-          "pixelRect": [
-            516,
-            4,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.50390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.6060606060606061
+        "regions": {
+          "binFront": {
+            "pixelRect": [
+              4,
+              4,
+              82,
+              120
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.16015625,
+              0.3125
+            ],
+            "sourceAspect": 0.6914893617021277,
+            "physicalSizeMeters": [
+              0.65,
+              0.94
+            ],
+            "wrap": "clamp",
+            "note": "+X front; housing metal on other faces"
+          },
+          "cushionFront": {
+            "pixelRect": [
+              4,
+              132,
+              120,
+              76
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.45833333333333337
+            ],
+            "uvScale": [
+              0.234375,
+              0.19791666666666666
+            ],
+            "sourceAspect": 1.5897435897435896,
+            "physicalSizeMeters": [
+              1.24,
+              0.78
+            ],
+            "wrap": "clamp",
+            "note": "narrow nose, stripe orientation correct; opposite end use metric side tile"
+          },
+          "binSide": {
+            "pixelRect": [
+              94,
+              4,
+              70,
+              120
+            ],
+            "uvOffset": [
+              0.18359375,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.13671875,
+              0.3125
+            ],
+            "sourceAspect": 0.5851063829787235,
+            "physicalSizeMeters": [
+              0.55,
+              0.94
+            ],
+            "wrap": "clamp",
+            "note": "plain sides and back"
+          },
+          "vendingWhite": {
+            "pixelRect": [
+              4,
+              216,
+              68,
+              120
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.125
+            ],
+            "uvScale": [
+              0.1328125,
+              0.3125
+            ],
+            "sourceAspect": 0.574468085106383,
+            "physicalSizeMeters": [
+              1.08,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "+X front insert; only glass / control LED emits"
+          },
+          "vendingBlue": {
+            "pixelRect": [
+              80,
+              216,
+              68,
+              120
+            ],
+            "uvOffset": [
+              0.15625,
+              0.125
+            ],
+            "uvScale": [
+              0.1328125,
+              0.3125
+            ],
+            "sourceAspect": 0.574468085106383,
+            "physicalSizeMeters": [
+              1.08,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "+X front insert; neutral original DRINKS branding"
+          },
+          "vendingBackWhite": {
+            "pixelRect": [
+              156,
+              132,
+              68,
+              120
+            ],
+            "uvOffset": [
+              0.3046875,
+              0.34375
+            ],
+            "uvScale": [
+              0.1328125,
+              0.3125
+            ],
+            "sourceAspect": 0.574468085106383,
+            "physicalSizeMeters": [
+              1.08,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "-X housing back"
+          },
+          "vendingBackBlue": {
+            "pixelRect": [
+              172,
+              4,
+              68,
+              120
+            ],
+            "uvOffset": [
+              0.3359375,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.1328125,
+              0.3125
+            ],
+            "sourceAspect": 0.574468085106383,
+            "physicalSizeMeters": [
+              1.08,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "-X housing back"
+          },
+          "wcDoor": {
+            "pixelRect": [
+              156,
+              260,
+              60,
+              120
+            ],
+            "uvOffset": [
+              0.3046875,
+              0.01041666666666663
+            ],
+            "uvScale": [
+              0.1171875,
+              0.3125
+            ],
+            "sourceAspect": 0.5,
+            "physicalSizeMeters": [
+              1.05,
+              2.1
+            ],
+            "wrap": "clamp",
+            "note": "+X front only; side/back use plain painted metal"
+          },
+          "cushionSide": {
+            "pixelRect": [
+              224,
+              260,
+              120,
+              60
+            ],
+            "uvOffset": [
+              0.4375,
+              0.16666666666666663
+            ],
+            "uvScale": [
+              0.234375,
+              0.15625
+            ],
+            "sourceAspect": 2,
+            "physicalSizeMeters": [
+              1.56,
+              0.78
+            ],
+            "wrap": "repeatU",
+            "note": "side vertical ribbon; U=station/1.56, V=y/.78; repeat in U only"
+          },
+          "vendingSideWhite": {
+            "pixelRect": [
+              232,
+              132,
+              46,
+              120
+            ],
+            "uvOffset": [
+              0.453125,
+              0.34375
+            ],
+            "uvScale": [
+              0.08984375,
+              0.3125
+            ],
+            "sourceAspect": 0.3829787234042553,
+            "physicalSizeMeters": [
+              0.72,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "+Z/-Z housing sides"
+          },
+          "vendingSideBlue": {
+            "pixelRect": [
+              248,
+              4,
+              46,
+              120
+            ],
+            "uvOffset": [
+              0.484375,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.08984375,
+              0.3125
+            ],
+            "sourceAspect": 0.3829787234042553,
+            "physicalSizeMeters": [
+              0.72,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "+Z/-Z housing sides"
+          },
+          "cushionRear": {
+            "pixelRect": [
+              4,
+              344,
+              120,
+              34
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.015625
+            ],
+            "uvScale": [
+              0.234375,
+              0.08854166666666667
+            ],
+            "sourceAspect": 3.435897435897436,
+            "physicalSizeMeters": [
+              2.68,
+              0.78
+            ],
+            "wrap": "clamp",
+            "note": "wide end cap, metric 45-degree diagonal stripes"
+          },
+          "bollardSide": {
+            "pixelRect": [
+              286,
+              132,
+              12,
+              120
+            ],
+            "uvOffset": [
+              0.55859375,
+              0.34375
+            ],
+            "uvScale": [
+              0.0234375,
+              0.3125
+            ],
+            "sourceAspect": 0.10416666666666667,
+            "physicalSizeMeters": [
+              0.1,
+              0.96
+            ],
+            "wrap": "clamp",
+            "note": "four sides of current box post; chrome + white reflector band"
+          },
+          "brushedSteel": {
+            "pixelRect": [
+              302,
+              4,
+              60,
+              60
+            ],
+            "uvOffset": [
+              0.58984375,
+              0.8333333333333334
+            ],
+            "uvScale": [
+              0.1171875,
+              0.15625
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              0.25,
+              0.25
+            ],
+            "wrap": "clamp",
+            "note": "cap, post or bin shell"
+          },
+          "reflector": {
+            "pixelRect": [
+              370,
+              4,
+              60,
+              60
+            ],
+            "uvOffset": [
+              0.72265625,
+              0.8333333333333334
+            ],
+            "uvScale": [
+              0.1171875,
+              0.15625
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              0.1,
+              0.1
+            ],
+            "wrap": "clamp",
+            "note": "physical reflector material, non-emissive"
+          },
+          "parkingSign": {
+            "pixelRect": [
+              438,
+              4,
+              60,
+              60
+            ],
+            "uvOffset": [
+              0.85546875,
+              0.8333333333333334
+            ],
+            "uvScale": [
+              0.1171875,
+              0.15625
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              1.25,
+              1.25
+            ],
+            "wrap": "clamp",
+            "note": "green sign + left arrow toward the left-side PA"
+          },
+          "wcAccessible": {
+            "pixelRect": [
+              352,
+              72,
+              60,
+              60
+            ],
+            "uvOffset": [
+              0.6875,
+              0.65625
+            ],
+            "uvScale": [
+              0.1171875,
+              0.15625
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              0.32,
+              0.32
+            ],
+            "wrap": "clamp",
+            "note": "accessible wall plaque"
+          },
+          "vendingTopWhite": {
+            "pixelRect": [
+              420,
+              72,
+              40,
+              60
+            ],
+            "uvOffset": [
+              0.8203125,
+              0.65625
+            ],
+            "uvScale": [
+              0.078125,
+              0.15625
+            ],
+            "sourceAspect": 0.6666666666666666,
+            "physicalSizeMeters": [
+              0.72,
+              1.08
+            ],
+            "wrap": "clamp",
+            "note": "+Y/-Y shell; U along X and V along Z"
+          },
+          "vendingTopBlue": {
+            "pixelRect": [
+              468,
+              72,
+              40,
+              60
+            ],
+            "uvOffset": [
+              0.9140625,
+              0.65625
+            ],
+            "uvScale": [
+              0.078125,
+              0.15625
+            ],
+            "sourceAspect": 0.6666666666666666,
+            "physicalSizeMeters": [
+              0.72,
+              1.08
+            ],
+            "wrap": "clamp",
+            "note": "+Y/-Y shell; U along X and V along Z"
+          },
+          "wcIcons": {
+            "pixelRect": [
+              224,
+              328,
+              60,
+              40
+            ],
+            "uvOffset": [
+              0.4375,
+              0.04166666666666663
+            ],
+            "uvScale": [
+              0.1171875,
+              0.10416666666666667
+            ],
+            "sourceAspect": 1.5,
+            "physicalSizeMeters": [
+              0.6,
+              0.4
+            ],
+            "wrap": "clamp",
+            "note": "WC male/female wall plaque"
+          },
+          "exitSign": {
+            "pixelRect": [
+              292,
+              328,
+              60,
+              38
+            ],
+            "uvOffset": [
+              0.5703125,
+              0.046875
+            ],
+            "uvScale": [
+              0.1171875,
+              0.09895833333333333
+            ],
+            "sourceAspect": 1.6,
+            "physicalSizeMeters": [
+              1.6,
+              1
+            ],
+            "wrap": "clamp",
+            "note": "sign toward mainline; verify placement"
+          },
+          "roofFascia": {
+            "pixelRect": [
+              306,
+              140,
+              60,
+              30
+            ],
+            "uvOffset": [
+              0.59765625,
+              0.5572916666666667
+            ],
+            "uvScale": [
+              0.1171875,
+              0.078125
+            ],
+            "sourceAspect": 2,
+            "physicalSizeMeters": [
+              0.28,
+              0.14
+            ],
+            "wrap": "clamp",
+            "note": "dark painted steel sides/underside; repeat as required"
+          },
+          "facilities": {
+            "pixelRect": [
+              306,
+              178,
+              60,
+              28
+            ],
+            "uvOffset": [
+              0.59765625,
+              0.46354166666666663
+            ],
+            "uvScale": [
+              0.1171875,
+              0.07291666666666667
+            ],
+            "sourceAspect": 2.2,
+            "physicalSizeMeters": [
+              2.2,
+              1
+            ],
+            "wrap": "clamp",
+            "note": "WC, accessible, vending pictograms"
+          }
+        }
+      },
+      "markings": {
+        "size": [
+          1024,
+          768
+        ],
+        "tileCap": 256,
+        "gutter": 8,
+        "maxSafeMip": 2,
+        "files": {
+          "basecolor": "eco_markings_basecolor.webp"
         },
-        "forkRight": {
-          "pixelRect": [
-            772,
-            4,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.75390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.6406926406926406
-        },
-        "slow": {
-          "pixelRect": [
-            4,
-            260,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.00390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5194805194805194
-        },
-        "large": {
-          "pixelRect": [
-            260,
-            260,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.25390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5151515151515151
-        },
-        "truck": {
-          "pixelRect": [
-            516,
-            260,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.50390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5974025974025974
-        },
-        "car": {
-          "pixelRect": [
-            772,
-            260,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.75390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5454545454545454
-        },
-        "parking": {
-          "pixelRect": [
-            4,
-            516,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.00390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5324675324675324
-        },
-        "accessible": {
-          "pixelRect": [
-            260,
-            516,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.25390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.8642857142857143
-        },
-        "line": {
-          "pixelRect": [
-            516,
-            516,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.50390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 3.9183673469387754
-        },
-        "hatch": {
-          "pixelRect": [
-            772,
-            516,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.75390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 2.2989690721649483
+        "regions": {
+          "mergeLeft": {
+            "pixelRect": [
+              8,
+              8,
+              156,
+              240
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.15234375,
+              0.3125
+            ],
+            "sourceAspect": 0.65,
+            "physicalSizeMeters": [
+              1.56,
+              2.4
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "mergeRight": {
+            "pixelRect": [
+              8,
+              264,
+              156,
+              240
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.34375
+            ],
+            "uvScale": [
+              0.15234375,
+              0.3125
+            ],
+            "sourceAspect": 0.65,
+            "physicalSizeMeters": [
+              1.56,
+              2.4
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "paEntry": {
+            "pixelRect": [
+              8,
+              520,
+              152,
+              240
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.01041666666666663
+            ],
+            "uvScale": [
+              0.1484375,
+              0.3125
+            ],
+            "sourceAspect": 0.63,
+            "physicalSizeMeters": [
+              1.7,
+              2.7
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "paExit": {
+            "pixelRect": [
+              176,
+              520,
+              152,
+              240
+            ],
+            "uvOffset": [
+              0.171875,
+              0.01041666666666663
+            ],
+            "uvScale": [
+              0.1484375,
+              0.3125
+            ],
+            "sourceAspect": 0.63,
+            "physicalSizeMeters": [
+              1.7,
+              2.7
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "left": {
+            "pixelRect": [
+              180,
+              8,
+              144,
+              240
+            ],
+            "uvOffset": [
+              0.17578125,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.140625,
+              0.3125
+            ],
+            "sourceAspect": 0.6,
+            "physicalSizeMeters": [
+              1.5,
+              2.5
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "right": {
+            "pixelRect": [
+              180,
+              264,
+              144,
+              240
+            ],
+            "uvOffset": [
+              0.17578125,
+              0.34375
+            ],
+            "uvScale": [
+              0.140625,
+              0.3125
+            ],
+            "sourceAspect": 0.6,
+            "physicalSizeMeters": [
+              1.5,
+              2.5
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "large": {
+            "pixelRect": [
+              340,
+              8,
+              124,
+              240
+            ],
+            "uvOffset": [
+              0.33203125,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.12109375,
+              0.3125
+            ],
+            "sourceAspect": 0.52,
+            "physicalSizeMeters": [
+              1.3,
+              2.5
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "straight": {
+            "pixelRect": [
+              340,
+              264,
+              96,
+              240
+            ],
+            "uvOffset": [
+              0.33203125,
+              0.34375
+            ],
+            "uvScale": [
+              0.09375,
+              0.3125
+            ],
+            "sourceAspect": 0.40740740740740744,
+            "physicalSizeMeters": [
+              1.1,
+              2.7
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "parking": {
+            "pixelRect": [
+              344,
+              520,
+              160,
+              160
+            ],
+            "uvOffset": [
+              0.3359375,
+              0.11458333333333337
+            ],
+            "uvScale": [
+              0.15625,
+              0.20833333333333334
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              1.25,
+              1.25
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "accessible": {
+            "pixelRect": [
+              452,
+              264,
+              160,
+              160
+            ],
+            "uvOffset": [
+              0.44140625,
+              0.44791666666666663
+            ],
+            "uvScale": [
+              0.15625,
+              0.20833333333333334
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              1.25,
+              1.25
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "car": {
+            "pixelRect": [
+              480,
+              8,
+              112,
+              160
+            ],
+            "uvOffset": [
+              0.46875,
+              0.78125
+            ],
+            "uvScale": [
+              0.109375,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.69,
+            "physicalSizeMeters": [
+              1.38,
+              2
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "forkLeft": {
+            "pixelRect": [
+              608,
+              8,
+              104,
+              160
+            ],
+            "uvOffset": [
+              0.59375,
+              0.78125
+            ],
+            "uvScale": [
+              0.1015625,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.65,
+            "physicalSizeMeters": [
+              1.56,
+              2.4
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "forkRight": {
+            "pixelRect": [
+              520,
+              440,
+              104,
+              160
+            ],
+            "uvOffset": [
+              0.5078125,
+              0.21875
+            ],
+            "uvScale": [
+              0.1015625,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.65,
+            "physicalSizeMeters": [
+              1.56,
+              2.4
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "truck": {
+            "pixelRect": [
+              628,
+              184,
+              88,
+              160
+            ],
+            "uvOffset": [
+              0.61328125,
+              0.5520833333333333
+            ],
+            "uvScale": [
+              0.0859375,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.54,
+            "physicalSizeMeters": [
+              1.08,
+              2
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "slow": {
+            "pixelRect": [
+              728,
+              8,
+              84,
+              160
+            ],
+            "uvOffset": [
+              0.7109375,
+              0.78125
+            ],
+            "uvScale": [
+              0.08203125,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.52,
+            "physicalSizeMeters": [
+              1.3,
+              2.5
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "stop": {
+            "pixelRect": [
+              828,
+              8,
+              64,
+              160
+            ],
+            "uvOffset": [
+              0.80859375,
+              0.78125
+            ],
+            "uvScale": [
+              0.0625,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.4,
+            "physicalSizeMeters": [
+              1.2,
+              3
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          }
         }
       }
     },
-    "signage": {
-      "size": [
-        512,
-        512
-      ],
-      "gutter": 4,
-      "regions": {
-        "parkingSign": {
-          "pixelRect": [
-            4,
-            4,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.0078125,
-            0.5078125
-          ],
-          "uvScale": [
-            0.484375,
-            0.484375
-          ],
-          "sourceAspect": 1.0
+    "low": {
+      "limits": {
+        "environment": 64,
+        "markings": 128,
+        "asphalt": 128,
+        "cars": 256
+      },
+      "surfaces": {
+        "size": [
+          256,
+          128
+        ],
+        "tileCap": 64,
+        "gutter": 2,
+        "maxSafeMip": 0,
+        "files": {
+          "basecolor": "low_surfaces_basecolor.webp",
+          "normal": "low_surfaces_normal.webp",
+          "orm": "low_surfaces_orm.webp"
         },
-        "mainlineSign": {
-          "pixelRect": [
-            260,
-            4,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.5078125,
-            0.5078125
-          ],
-          "uvScale": [
-            0.484375,
-            0.484375
-          ],
-          "sourceAspect": 1.2241379310344827
+        "regions": {
+          "paving": {
+            "pixelRect": [
+              2,
+              2,
+              60,
+              60
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.515625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              2,
+              2
+            ],
+            "wrap": "repeat",
+            "note": "four 0.5 m concrete pavers / axis"
+          },
+          "tactile": {
+            "pixelRect": [
+              2,
+              66,
+              60,
+              60
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.015625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              0.6,
+              0.6
+            ],
+            "wrap": "repeat",
+            "note": "yellow raised tactile paving; dedicated sidewalk strip"
+          },
+          "wcWall": {
+            "pixelRect": [
+              66,
+              2,
+              60,
+              60
+            ],
+            "uvOffset": [
+              0.2578125,
+              0.515625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              2,
+              2
+            ],
+            "wrap": "repeat",
+            "note": "16 x 16 small ceramic tiles, all facade planes repeat in metres"
+          },
+          "galvanized": {
+            "pixelRect": [
+              66,
+              66,
+              60,
+              60
+            ],
+            "uvOffset": [
+              0.2578125,
+              0.015625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              1,
+              1
+            ],
+            "wrap": "repeat",
+            "note": "galvanized structural posts"
+          },
+          "roof": {
+            "pixelRect": [
+              130,
+              2,
+              60,
+              60
+            ],
+            "uvOffset": [
+              0.5078125,
+              0.515625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              2,
+              2
+            ],
+            "wrap": "repeat",
+            "note": "dark metal roof, ribs run along V"
+          },
+          "concreteCurb": {
+            "pixelRect": [
+              194,
+              2,
+              60,
+              60
+            ],
+            "uvOffset": [
+              0.7578125,
+              0.515625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              1,
+              1
+            ],
+            "wrap": "repeat",
+            "note": "plain light curb"
+          },
+          "acoustic": {
+            "pixelRect": [
+              130,
+              66,
+              60,
+              60
+            ],
+            "uvOffset": [
+              0.5078125,
+              0.015625
+            ],
+            "uvScale": [
+              0.234375,
+              0.46875
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              2,
+              2
+            ],
+            "wrap": "repeat",
+            "note": "perforated grey noise barrier infill; no baked frame"
+          },
+          "wood": {
+            "pixelRect": [
+              194,
+              66,
+              60,
+              30
+            ],
+            "uvOffset": [
+              0.7578125,
+              0.25
+            ],
+            "uvScale": [
+              0.234375,
+              0.234375
+            ],
+            "sourceAspect": 2,
+            "physicalSizeMeters": [
+              1.65,
+              0.825
+            ],
+            "wrap": "repeat",
+            "note": "wood grain along U, set U along long slat"
+          }
+        }
+      },
+      "objects": {
+        "size": [
+          256,
+          192
+        ],
+        "tileCap": 64,
+        "gutter": 2,
+        "maxSafeMip": 0,
+        "files": {
+          "basecolor": "low_objects_basecolor.webp",
+          "normal": "low_objects_normal.webp",
+          "orm": "low_objects_orm.webp",
+          "emissive": "low_objects_emissive.webp"
         },
-        "facilities": {
-          "pixelRect": [
-            4,
-            260,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.0078125,
-            0.0078125
-          ],
-          "uvScale": [
-            0.484375,
-            0.484375
-          ],
-          "sourceAspect": 2.4434782608695653
+        "regions": {
+          "binFront": {
+            "pixelRect": [
+              2,
+              2,
+              41,
+              60
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.16015625,
+              0.3125
+            ],
+            "sourceAspect": 0.6914893617021277,
+            "physicalSizeMeters": [
+              0.65,
+              0.94
+            ],
+            "wrap": "clamp",
+            "note": "+X front; housing metal on other faces"
+          },
+          "cushionFront": {
+            "pixelRect": [
+              2,
+              66,
+              60,
+              38
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.45833333333333337
+            ],
+            "uvScale": [
+              0.234375,
+              0.19791666666666666
+            ],
+            "sourceAspect": 1.5897435897435896,
+            "physicalSizeMeters": [
+              1.24,
+              0.78
+            ],
+            "wrap": "clamp",
+            "note": "narrow nose, stripe orientation correct; opposite end use metric side tile"
+          },
+          "binSide": {
+            "pixelRect": [
+              47,
+              2,
+              35,
+              60
+            ],
+            "uvOffset": [
+              0.18359375,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.13671875,
+              0.3125
+            ],
+            "sourceAspect": 0.5851063829787235,
+            "physicalSizeMeters": [
+              0.55,
+              0.94
+            ],
+            "wrap": "clamp",
+            "note": "plain sides and back"
+          },
+          "vendingWhite": {
+            "pixelRect": [
+              2,
+              108,
+              34,
+              60
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.125
+            ],
+            "uvScale": [
+              0.1328125,
+              0.3125
+            ],
+            "sourceAspect": 0.574468085106383,
+            "physicalSizeMeters": [
+              1.08,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "+X front insert; only glass / control LED emits"
+          },
+          "vendingBlue": {
+            "pixelRect": [
+              40,
+              108,
+              34,
+              60
+            ],
+            "uvOffset": [
+              0.15625,
+              0.125
+            ],
+            "uvScale": [
+              0.1328125,
+              0.3125
+            ],
+            "sourceAspect": 0.574468085106383,
+            "physicalSizeMeters": [
+              1.08,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "+X front insert; neutral original DRINKS branding"
+          },
+          "vendingBackWhite": {
+            "pixelRect": [
+              78,
+              66,
+              34,
+              60
+            ],
+            "uvOffset": [
+              0.3046875,
+              0.34375
+            ],
+            "uvScale": [
+              0.1328125,
+              0.3125
+            ],
+            "sourceAspect": 0.574468085106383,
+            "physicalSizeMeters": [
+              1.08,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "-X housing back"
+          },
+          "vendingBackBlue": {
+            "pixelRect": [
+              86,
+              2,
+              34,
+              60
+            ],
+            "uvOffset": [
+              0.3359375,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.1328125,
+              0.3125
+            ],
+            "sourceAspect": 0.574468085106383,
+            "physicalSizeMeters": [
+              1.08,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "-X housing back"
+          },
+          "wcDoor": {
+            "pixelRect": [
+              78,
+              130,
+              30,
+              60
+            ],
+            "uvOffset": [
+              0.3046875,
+              0.01041666666666663
+            ],
+            "uvScale": [
+              0.1171875,
+              0.3125
+            ],
+            "sourceAspect": 0.5,
+            "physicalSizeMeters": [
+              1.05,
+              2.1
+            ],
+            "wrap": "clamp",
+            "note": "+X front only; side/back use plain painted metal"
+          },
+          "cushionSide": {
+            "pixelRect": [
+              112,
+              130,
+              60,
+              30
+            ],
+            "uvOffset": [
+              0.4375,
+              0.16666666666666663
+            ],
+            "uvScale": [
+              0.234375,
+              0.15625
+            ],
+            "sourceAspect": 2,
+            "physicalSizeMeters": [
+              1.56,
+              0.78
+            ],
+            "wrap": "repeatU",
+            "note": "side vertical ribbon; U=station/1.56, V=y/.78; repeat in U only"
+          },
+          "vendingSideWhite": {
+            "pixelRect": [
+              116,
+              66,
+              23,
+              60
+            ],
+            "uvOffset": [
+              0.453125,
+              0.34375
+            ],
+            "uvScale": [
+              0.08984375,
+              0.3125
+            ],
+            "sourceAspect": 0.3829787234042553,
+            "physicalSizeMeters": [
+              0.72,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "+Z/-Z housing sides"
+          },
+          "vendingSideBlue": {
+            "pixelRect": [
+              124,
+              2,
+              23,
+              60
+            ],
+            "uvOffset": [
+              0.484375,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.08984375,
+              0.3125
+            ],
+            "sourceAspect": 0.3829787234042553,
+            "physicalSizeMeters": [
+              0.72,
+              1.88
+            ],
+            "wrap": "clamp",
+            "note": "+Z/-Z housing sides"
+          },
+          "cushionRear": {
+            "pixelRect": [
+              2,
+              172,
+              60,
+              17
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.015625
+            ],
+            "uvScale": [
+              0.234375,
+              0.08854166666666667
+            ],
+            "sourceAspect": 3.435897435897436,
+            "physicalSizeMeters": [
+              2.68,
+              0.78
+            ],
+            "wrap": "clamp",
+            "note": "wide end cap, metric 45-degree diagonal stripes"
+          },
+          "bollardSide": {
+            "pixelRect": [
+              143,
+              66,
+              6,
+              60
+            ],
+            "uvOffset": [
+              0.55859375,
+              0.34375
+            ],
+            "uvScale": [
+              0.0234375,
+              0.3125
+            ],
+            "sourceAspect": 0.10416666666666667,
+            "physicalSizeMeters": [
+              0.1,
+              0.96
+            ],
+            "wrap": "clamp",
+            "note": "four sides of current box post; chrome + white reflector band"
+          },
+          "brushedSteel": {
+            "pixelRect": [
+              151,
+              2,
+              30,
+              30
+            ],
+            "uvOffset": [
+              0.58984375,
+              0.8333333333333334
+            ],
+            "uvScale": [
+              0.1171875,
+              0.15625
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              0.25,
+              0.25
+            ],
+            "wrap": "clamp",
+            "note": "cap, post or bin shell"
+          },
+          "reflector": {
+            "pixelRect": [
+              185,
+              2,
+              30,
+              30
+            ],
+            "uvOffset": [
+              0.72265625,
+              0.8333333333333334
+            ],
+            "uvScale": [
+              0.1171875,
+              0.15625
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              0.1,
+              0.1
+            ],
+            "wrap": "clamp",
+            "note": "physical reflector material, non-emissive"
+          },
+          "parkingSign": {
+            "pixelRect": [
+              219,
+              2,
+              30,
+              30
+            ],
+            "uvOffset": [
+              0.85546875,
+              0.8333333333333334
+            ],
+            "uvScale": [
+              0.1171875,
+              0.15625
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              1.25,
+              1.25
+            ],
+            "wrap": "clamp",
+            "note": "green sign + left arrow toward the left-side PA"
+          },
+          "wcAccessible": {
+            "pixelRect": [
+              176,
+              36,
+              30,
+              30
+            ],
+            "uvOffset": [
+              0.6875,
+              0.65625
+            ],
+            "uvScale": [
+              0.1171875,
+              0.15625
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              0.32,
+              0.32
+            ],
+            "wrap": "clamp",
+            "note": "accessible wall plaque"
+          },
+          "vendingTopWhite": {
+            "pixelRect": [
+              210,
+              36,
+              20,
+              30
+            ],
+            "uvOffset": [
+              0.8203125,
+              0.65625
+            ],
+            "uvScale": [
+              0.078125,
+              0.15625
+            ],
+            "sourceAspect": 0.6666666666666666,
+            "physicalSizeMeters": [
+              0.72,
+              1.08
+            ],
+            "wrap": "clamp",
+            "note": "+Y/-Y shell; U along X and V along Z"
+          },
+          "vendingTopBlue": {
+            "pixelRect": [
+              234,
+              36,
+              20,
+              30
+            ],
+            "uvOffset": [
+              0.9140625,
+              0.65625
+            ],
+            "uvScale": [
+              0.078125,
+              0.15625
+            ],
+            "sourceAspect": 0.6666666666666666,
+            "physicalSizeMeters": [
+              0.72,
+              1.08
+            ],
+            "wrap": "clamp",
+            "note": "+Y/-Y shell; U along X and V along Z"
+          },
+          "wcIcons": {
+            "pixelRect": [
+              112,
+              164,
+              30,
+              20
+            ],
+            "uvOffset": [
+              0.4375,
+              0.04166666666666663
+            ],
+            "uvScale": [
+              0.1171875,
+              0.10416666666666667
+            ],
+            "sourceAspect": 1.5,
+            "physicalSizeMeters": [
+              0.6,
+              0.4
+            ],
+            "wrap": "clamp",
+            "note": "WC male/female wall plaque"
+          },
+          "exitSign": {
+            "pixelRect": [
+              146,
+              164,
+              30,
+              19
+            ],
+            "uvOffset": [
+              0.5703125,
+              0.046875
+            ],
+            "uvScale": [
+              0.1171875,
+              0.09895833333333333
+            ],
+            "sourceAspect": 1.6,
+            "physicalSizeMeters": [
+              1.6,
+              1
+            ],
+            "wrap": "clamp",
+            "note": "sign toward mainline; verify placement"
+          },
+          "roofFascia": {
+            "pixelRect": [
+              153,
+              70,
+              30,
+              15
+            ],
+            "uvOffset": [
+              0.59765625,
+              0.5572916666666667
+            ],
+            "uvScale": [
+              0.1171875,
+              0.078125
+            ],
+            "sourceAspect": 2,
+            "physicalSizeMeters": [
+              0.28,
+              0.14
+            ],
+            "wrap": "clamp",
+            "note": "dark painted steel sides/underside; repeat as required"
+          },
+          "facilities": {
+            "pixelRect": [
+              153,
+              89,
+              30,
+              14
+            ],
+            "uvOffset": [
+              0.59765625,
+              0.46354166666666663
+            ],
+            "uvScale": [
+              0.1171875,
+              0.07291666666666667
+            ],
+            "sourceAspect": 2.2,
+            "physicalSizeMeters": [
+              2.2,
+              1
+            ],
+            "wrap": "clamp",
+            "note": "WC, accessible, vending pictograms"
+          }
+        }
+      },
+      "markings": {
+        "size": [
+          512,
+          384
+        ],
+        "tileCap": 128,
+        "gutter": 4,
+        "maxSafeMip": 1,
+        "files": {
+          "basecolor": "low_markings_basecolor.webp"
         },
-        "wcIcons": {
-          "pixelRect": [
-            260,
-            260,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.5078125,
-            0.0078125
-          ],
-          "uvScale": [
-            0.484375,
-            0.484375
-          ],
-          "sourceAspect": 1.2289156626506024
+        "regions": {
+          "mergeLeft": {
+            "pixelRect": [
+              4,
+              4,
+              78,
+              120
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.15234375,
+              0.3125
+            ],
+            "sourceAspect": 0.65,
+            "physicalSizeMeters": [
+              1.56,
+              2.4
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "mergeRight": {
+            "pixelRect": [
+              4,
+              132,
+              78,
+              120
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.34375
+            ],
+            "uvScale": [
+              0.15234375,
+              0.3125
+            ],
+            "sourceAspect": 0.65,
+            "physicalSizeMeters": [
+              1.56,
+              2.4
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "paEntry": {
+            "pixelRect": [
+              4,
+              260,
+              76,
+              120
+            ],
+            "uvOffset": [
+              0.0078125,
+              0.01041666666666663
+            ],
+            "uvScale": [
+              0.1484375,
+              0.3125
+            ],
+            "sourceAspect": 0.63,
+            "physicalSizeMeters": [
+              1.7,
+              2.7
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "paExit": {
+            "pixelRect": [
+              88,
+              260,
+              76,
+              120
+            ],
+            "uvOffset": [
+              0.171875,
+              0.01041666666666663
+            ],
+            "uvScale": [
+              0.1484375,
+              0.3125
+            ],
+            "sourceAspect": 0.63,
+            "physicalSizeMeters": [
+              1.7,
+              2.7
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "left": {
+            "pixelRect": [
+              90,
+              4,
+              72,
+              120
+            ],
+            "uvOffset": [
+              0.17578125,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.140625,
+              0.3125
+            ],
+            "sourceAspect": 0.6,
+            "physicalSizeMeters": [
+              1.5,
+              2.5
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "right": {
+            "pixelRect": [
+              90,
+              132,
+              72,
+              120
+            ],
+            "uvOffset": [
+              0.17578125,
+              0.34375
+            ],
+            "uvScale": [
+              0.140625,
+              0.3125
+            ],
+            "sourceAspect": 0.6,
+            "physicalSizeMeters": [
+              1.5,
+              2.5
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "large": {
+            "pixelRect": [
+              170,
+              4,
+              62,
+              120
+            ],
+            "uvOffset": [
+              0.33203125,
+              0.6770833333333333
+            ],
+            "uvScale": [
+              0.12109375,
+              0.3125
+            ],
+            "sourceAspect": 0.52,
+            "physicalSizeMeters": [
+              1.3,
+              2.5
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "straight": {
+            "pixelRect": [
+              170,
+              132,
+              48,
+              120
+            ],
+            "uvOffset": [
+              0.33203125,
+              0.34375
+            ],
+            "uvScale": [
+              0.09375,
+              0.3125
+            ],
+            "sourceAspect": 0.40740740740740744,
+            "physicalSizeMeters": [
+              1.1,
+              2.7
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "parking": {
+            "pixelRect": [
+              172,
+              260,
+              80,
+              80
+            ],
+            "uvOffset": [
+              0.3359375,
+              0.11458333333333337
+            ],
+            "uvScale": [
+              0.15625,
+              0.20833333333333334
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              1.25,
+              1.25
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "accessible": {
+            "pixelRect": [
+              226,
+              132,
+              80,
+              80
+            ],
+            "uvOffset": [
+              0.44140625,
+              0.44791666666666663
+            ],
+            "uvScale": [
+              0.15625,
+              0.20833333333333334
+            ],
+            "sourceAspect": 1,
+            "physicalSizeMeters": [
+              1.25,
+              1.25
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "car": {
+            "pixelRect": [
+              240,
+              4,
+              56,
+              80
+            ],
+            "uvOffset": [
+              0.46875,
+              0.78125
+            ],
+            "uvScale": [
+              0.109375,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.69,
+            "physicalSizeMeters": [
+              1.38,
+              2
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "forkLeft": {
+            "pixelRect": [
+              304,
+              4,
+              52,
+              80
+            ],
+            "uvOffset": [
+              0.59375,
+              0.78125
+            ],
+            "uvScale": [
+              0.1015625,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.65,
+            "physicalSizeMeters": [
+              1.56,
+              2.4
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "forkRight": {
+            "pixelRect": [
+              260,
+              220,
+              52,
+              80
+            ],
+            "uvOffset": [
+              0.5078125,
+              0.21875
+            ],
+            "uvScale": [
+              0.1015625,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.65,
+            "physicalSizeMeters": [
+              1.56,
+              2.4
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "truck": {
+            "pixelRect": [
+              314,
+              92,
+              44,
+              80
+            ],
+            "uvOffset": [
+              0.61328125,
+              0.5520833333333333
+            ],
+            "uvScale": [
+              0.0859375,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.54,
+            "physicalSizeMeters": [
+              1.08,
+              2
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "slow": {
+            "pixelRect": [
+              364,
+              4,
+              42,
+              80
+            ],
+            "uvOffset": [
+              0.7109375,
+              0.78125
+            ],
+            "uvScale": [
+              0.08203125,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.52,
+            "physicalSizeMeters": [
+              1.3,
+              2.5
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          },
+          "stop": {
+            "pixelRect": [
+              414,
+              4,
+              32,
+              80
+            ],
+            "uvOffset": [
+              0.80859375,
+              0.78125
+            ],
+            "uvScale": [
+              0.0625,
+              0.20833333333333334
+            ],
+            "sourceAspect": 0.4,
+            "physicalSizeMeters": [
+              1.2,
+              3
+            ],
+            "wrap": "clamp",
+            "note": "transparent paint; top of image points to +station"
+          }
         }
       }
     }
   },
-  "eco": {
-    "environment": {
-      "size": [
-        512,
-        384
-      ],
-      "gutter": 2,
-      "regions": {
-        "vendingWhite": {
-          "pixelRect": [
-            2,
-            2,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.00390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.4945054945054945
-        },
-        "vendingBlue": {
-          "pixelRect": [
-            130,
-            2,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.25390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.45787545787545786
-        },
-        "vendingSide": {
-          "pixelRect": [
-            258,
-            2,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.50390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.45652173913043476
-        },
-        "wcWall": {
-          "pixelRect": [
-            386,
-            2,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.75390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 1.043956043956044
-        },
-        "wcDoor": {
-          "pixelRect": [
-            2,
-            130,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.00390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.4083769633507853
-        },
-        "paving": {
-          "pixelRect": [
-            130,
-            130,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.25390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 1.1412429378531073
-        },
-        "wood": {
-          "pixelRect": [
-            258,
-            130,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.50390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 13.866666666666667
-        },
-        "galvanized": {
-          "pixelRect": [
-            386,
-            130,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.75390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.13793103448275862
-        },
-        "roof": {
-          "pixelRect": [
-            2,
-            258,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.00390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 1.7173913043478262
-        },
-        "binFront": {
-          "pixelRect": [
-            130,
-            258,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.25390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 1.3716814159292035
-        },
-        "cushion": {
-          "pixelRect": [
-            258,
-            258,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.50390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 2.672727272727273
-        },
-        "reflector": {
-          "pixelRect": [
-            386,
-            258,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.75390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 1.7857142857142858
-        }
-      }
-    },
-    "markings": {
-      "size": [
-        1024,
-        768
-      ],
-      "gutter": 4,
-      "regions": {
-        "straight": {
-          "pixelRect": [
-            4,
-            4,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.00390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5887445887445888
-        },
-        "right": {
-          "pixelRect": [
-            260,
-            4,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.25390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.6277056277056277
-        },
-        "mergeRight": {
-          "pixelRect": [
-            516,
-            4,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.50390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.6060606060606061
-        },
-        "forkRight": {
-          "pixelRect": [
-            772,
-            4,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.75390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.6406926406926406
-        },
-        "slow": {
-          "pixelRect": [
-            4,
-            260,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.00390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5194805194805194
-        },
-        "large": {
-          "pixelRect": [
-            260,
-            260,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.25390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5151515151515151
-        },
-        "truck": {
-          "pixelRect": [
-            516,
-            260,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.50390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5974025974025974
-        },
-        "car": {
-          "pixelRect": [
-            772,
-            260,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.75390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5454545454545454
-        },
-        "parking": {
-          "pixelRect": [
-            4,
-            516,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.00390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5324675324675324
-        },
-        "accessible": {
-          "pixelRect": [
-            260,
-            516,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.25390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.8642857142857143
-        },
-        "line": {
-          "pixelRect": [
-            516,
-            516,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.50390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 3.9183673469387754
-        },
-        "hatch": {
-          "pixelRect": [
-            772,
-            516,
-            248,
-            248
-          ],
-          "uvOffset": [
-            0.75390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 2.2989690721649483
-        }
-      }
-    },
-    "signage": {
-      "size": [
-        256,
-        256
-      ],
-      "gutter": 2,
-      "regions": {
-        "parkingSign": {
-          "pixelRect": [
-            2,
-            2,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.0078125,
-            0.5078125
-          ],
-          "uvScale": [
-            0.484375,
-            0.484375
-          ],
-          "sourceAspect": 1.0
-        },
-        "mainlineSign": {
-          "pixelRect": [
-            130,
-            2,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.5078125,
-            0.5078125
-          ],
-          "uvScale": [
-            0.484375,
-            0.484375
-          ],
-          "sourceAspect": 1.2241379310344827
-        },
-        "facilities": {
-          "pixelRect": [
-            2,
-            130,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.0078125,
-            0.0078125
-          ],
-          "uvScale": [
-            0.484375,
-            0.484375
-          ],
-          "sourceAspect": 2.4434782608695653
-        },
-        "wcIcons": {
-          "pixelRect": [
-            130,
-            130,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.5078125,
-            0.0078125
-          ],
-          "uvScale": [
-            0.484375,
-            0.484375
-          ],
-          "sourceAspect": 1.2289156626506024
-        }
-      }
-    }
-  },
-  "low": {
-    "environment": {
-      "size": [
-        256,
-        192
-      ],
-      "gutter": 2,
-      "regions": {
-        "vendingWhite": {
-          "pixelRect": [
-            2,
-            2,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.0078125,
-            0.6770833333333333
-          ],
-          "uvScale": [
-            0.234375,
-            0.3125
-          ],
-          "sourceAspect": 0.4945054945054945
-        },
-        "vendingBlue": {
-          "pixelRect": [
-            66,
-            2,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.2578125,
-            0.6770833333333333
-          ],
-          "uvScale": [
-            0.234375,
-            0.3125
-          ],
-          "sourceAspect": 0.45787545787545786
-        },
-        "vendingSide": {
-          "pixelRect": [
-            130,
-            2,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.5078125,
-            0.6770833333333333
-          ],
-          "uvScale": [
-            0.234375,
-            0.3125
-          ],
-          "sourceAspect": 0.45652173913043476
-        },
-        "wcWall": {
-          "pixelRect": [
-            194,
-            2,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.7578125,
-            0.6770833333333333
-          ],
-          "uvScale": [
-            0.234375,
-            0.3125
-          ],
-          "sourceAspect": 1.043956043956044
-        },
-        "wcDoor": {
-          "pixelRect": [
-            2,
-            66,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.0078125,
-            0.34375
-          ],
-          "uvScale": [
-            0.234375,
-            0.3125
-          ],
-          "sourceAspect": 0.4083769633507853
-        },
-        "paving": {
-          "pixelRect": [
-            66,
-            66,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.2578125,
-            0.34375
-          ],
-          "uvScale": [
-            0.234375,
-            0.3125
-          ],
-          "sourceAspect": 1.1412429378531073
-        },
-        "wood": {
-          "pixelRect": [
-            130,
-            66,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.5078125,
-            0.34375
-          ],
-          "uvScale": [
-            0.234375,
-            0.3125
-          ],
-          "sourceAspect": 13.866666666666667
-        },
-        "galvanized": {
-          "pixelRect": [
-            194,
-            66,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.7578125,
-            0.34375
-          ],
-          "uvScale": [
-            0.234375,
-            0.3125
-          ],
-          "sourceAspect": 0.13793103448275862
-        },
-        "roof": {
-          "pixelRect": [
-            2,
-            130,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.0078125,
-            0.01041666666666663
-          ],
-          "uvScale": [
-            0.234375,
-            0.3125
-          ],
-          "sourceAspect": 1.7173913043478262
-        },
-        "binFront": {
-          "pixelRect": [
-            66,
-            130,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.2578125,
-            0.01041666666666663
-          ],
-          "uvScale": [
-            0.234375,
-            0.3125
-          ],
-          "sourceAspect": 1.3716814159292035
-        },
-        "cushion": {
-          "pixelRect": [
-            130,
-            130,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.5078125,
-            0.01041666666666663
-          ],
-          "uvScale": [
-            0.234375,
-            0.3125
-          ],
-          "sourceAspect": 2.672727272727273
-        },
-        "reflector": {
-          "pixelRect": [
-            194,
-            130,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.7578125,
-            0.01041666666666663
-          ],
-          "uvScale": [
-            0.234375,
-            0.3125
-          ],
-          "sourceAspect": 1.7857142857142858
-        }
-      }
-    },
-    "markings": {
-      "size": [
-        512,
-        384
-      ],
-      "gutter": 2,
-      "regions": {
-        "straight": {
-          "pixelRect": [
-            2,
-            2,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.00390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5887445887445888
-        },
-        "right": {
-          "pixelRect": [
-            130,
-            2,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.25390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.6277056277056277
-        },
-        "mergeRight": {
-          "pixelRect": [
-            258,
-            2,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.50390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.6060606060606061
-        },
-        "forkRight": {
-          "pixelRect": [
-            386,
-            2,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.75390625,
-            0.671875
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.6406926406926406
-        },
-        "slow": {
-          "pixelRect": [
-            2,
-            130,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.00390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5194805194805194
-        },
-        "large": {
-          "pixelRect": [
-            130,
-            130,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.25390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5151515151515151
-        },
-        "truck": {
-          "pixelRect": [
-            258,
-            130,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.50390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5974025974025974
-        },
-        "car": {
-          "pixelRect": [
-            386,
-            130,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.75390625,
-            0.33854166666666663
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5454545454545454
-        },
-        "parking": {
-          "pixelRect": [
-            2,
-            258,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.00390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.5324675324675324
-        },
-        "accessible": {
-          "pixelRect": [
-            130,
-            258,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.25390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 0.8642857142857143
-        },
-        "line": {
-          "pixelRect": [
-            258,
-            258,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.50390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 3.9183673469387754
-        },
-        "hatch": {
-          "pixelRect": [
-            386,
-            258,
-            124,
-            124
-          ],
-          "uvOffset": [
-            0.75390625,
-            0.00520833333333337
-          ],
-          "uvScale": [
-            0.2421875,
-            0.3229166666666667
-          ],
-          "sourceAspect": 2.2989690721649483
-        }
-      }
-    },
-    "signage": {
-      "size": [
-        128,
-        128
-      ],
-      "gutter": 2,
-      "regions": {
-        "parkingSign": {
-          "pixelRect": [
-            2,
-            2,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.015625,
-            0.515625
-          ],
-          "uvScale": [
-            0.46875,
-            0.46875
-          ],
-          "sourceAspect": 1.0
-        },
-        "mainlineSign": {
-          "pixelRect": [
-            66,
-            2,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.515625,
-            0.515625
-          ],
-          "uvScale": [
-            0.46875,
-            0.46875
-          ],
-          "sourceAspect": 1.2241379310344827
-        },
-        "facilities": {
-          "pixelRect": [
-            2,
-            66,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.015625,
-            0.015625
-          ],
-          "uvScale": [
-            0.46875,
-            0.46875
-          ],
-          "sourceAspect": 2.4434782608695653
-        },
-        "wcIcons": {
-          "pixelRect": [
-            66,
-            66,
-            60,
-            60
-          ],
-          "uvOffset": [
-            0.515625,
-            0.015625
-          ],
-          "uvScale": [
-            0.46875,
-            0.46875
-          ],
-          "sourceAspect": 1.2289156626506024
-        }
-      }
-    }
+  "geometryBindings": {
+    "boxFaceOrder": [
+      "+X",
+      "-X",
+      "+Y",
+      "-Y",
+      "+Z",
+      "-Z"
+    ],
+    "vendingWhiteHousing": [
+      "objects/vendingTopWhite",
+      "objects/vendingBackWhite",
+      "objects/vendingTopWhite",
+      "objects/vendingTopWhite",
+      "objects/vendingSideWhite",
+      "objects/vendingSideWhite"
+    ],
+    "vendingBlueHousing": [
+      "objects/vendingTopBlue",
+      "objects/vendingBackBlue",
+      "objects/vendingTopBlue",
+      "objects/vendingTopBlue",
+      "objects/vendingSideBlue",
+      "objects/vendingSideBlue"
+    ],
+    "vendingFrontInsert": "+X only: objects/vendingWhite or vendingBlue. Other five thin faces use shell material.",
+    "wcDoor": "+X only: objects/wcDoor. Top sign separate plane; other sides painted metal.",
+    "wcWall": "surfaces/wcWall; repeat in physical metres, U along face width, V along height. No baked doors.",
+    "bin": "+X objects/binFront; other faces objects/binSide or brushedSteel; preserve separate holes if geometry contains them.",
+    "bollard": "objects/bollardSide on only vertical faces; brushedSteel caps. Use its own instance batch rather than props steel.",
+    "damper": "objects/cushionFront on 1.24m nose; objects/cushionSide on long sides with metric U and vertical V; use plain dark metal top, use objects/cushionRear on 2.68m broad end. Do not use ribbon UV o/2,s/2 on vertical faces.",
+    "roadMarkings": "Transparent decal images, UV V up along increasing station; use actual region physical dimensions. Edge lines, hatch, bays and islands must be geometry clipped in road coordinates. No line/hatch sprite.",
+    "surfaceUV": "U,V according to physicalSizeMeters; use repeat only for surface family, except explicit one-axis damper side tiling.",
+    "asphalt": "Reuse main asphalt textures; never add asphalt to decal atlas."
   }
 }
