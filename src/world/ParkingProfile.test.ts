@@ -29,7 +29,7 @@ it('removes only the entrance/exit side barriers and poles, with one shared park
  const fixtures=Array.from({length:12},(_,id)=>parkingFixtures(id,true)).flat();
  expect(fixtures).toHaveLength(11);
  for(let i=1;i<fixtures.length;i++)expect(fixtures[i].s-fixtures[i-1].s).toBe(40);
- for(const f of fixtures){expect(f.post).toBeLessThan(parkingOuter(f.s));expect(f.sourceY).toBeCloseTo(f.y-.08);}
+ for(const f of fixtures){expect(f.post).toBeLessThan(parkingOuter(f.s));expect(f.sourceY).toBeCloseTo(f.y-.01);}
  for(let id=8;id<12;id++)for(const f of streetFixtureStations(id,true))expect(f.side===-1&&parkingOpening(f.s)).toBe(false);
  expect(parkingFixtures(9,false)).toEqual([]);
 });

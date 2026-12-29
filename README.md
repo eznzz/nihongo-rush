@@ -47,3 +47,6 @@ V2.5 layout accepted by user except cushion visibility and lamp model. Cushion s
 
 ### PA V2.7
 Three empty parallel truck bays (13 x 3.5 m) along the right median barrier, 0.8 m painted safety buffer with access gaps and 40 m width transitions. Existing six-metre travel lane retained nominally by widening the outer footprint by up to 4.3 m. Paint batched per chunk. Truck spawning not added. Visual acceptance pending; future marking atlas may include 大型.
+
+### PA V2.7.1
+Nominal parking travel lane narrowed from 6 m to 3.8 m; truck bay dimensions, safety buffer and station lengths retained. Fixture regression expectation aligned with the calibrated 0.01 m emitter offset. Visual clearance pending acceptance.
