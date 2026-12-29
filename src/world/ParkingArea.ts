@@ -65,10 +65,10 @@ export class ParkingArea{
   this.preparePaint();this.prepareAtlas();
   // The preceding tunnel ends only 40 m before the widening. Place advance
   // guidance after its portal, 150 m before the separated branch.
-  const signStation=PARKING.split-150;
+  const signStation=PARKING.split-136;
   if(signStation>=id*CHUNK&&signStation<(id+1)*CHUNK){
-   const s=signStation,o=-HALF_WIDTH-1.15,p=point(s,o),q=point(s+1,o),yaw=Math.atan2(p.x-q.x,p.z-q.z);
-   const sign=new T.Mesh(new T.PlaneGeometry(1.8,1.8),this.signs.get('parkingSign')!);sign.position.set(p.x,p.y+6.3,p.z);sign.rotation.y=yaw;g.add(sign);
+   const s=signStation,o=-HALF_WIDTH-.85,p=point(s,o),q=point(s+1,o),yaw=Math.atan2(p.x-q.x,p.z-q.z);
+   const sign=new T.Mesh(new T.PlaneGeometry(1.8,1.8),this.signs.get('parkingSign')!);const face=point(s-.22,o+.55);sign.position.set(face.x,p.y+6.3,face.z);sign.rotation.y=yaw;g.add(sign);
    const post=new T.Mesh(new T.BoxGeometry(.16,6.3,.16),steel);post.position.set(p.x,p.y+3.15,p.z);post.rotation.y=yaw;g.add(post);
   }
   const lane=-3.25;

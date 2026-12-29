@@ -141,7 +141,7 @@ export function parkingVehicleSlots(siteOffset=0):ParkingVehicleSlot[]{
  const lane=-HALF_WIDTH-PARKING.gap-PARKING.lane-PARKING.truckWidth-PARKING.truckBuffer;
  const slots:ParkingVehicleSlot[]=bays.filter(i=>!boss||i!==PARKING.bays-1).slice(0,count).map(i=>({kind:'car',s:siteOffset+PARKING.bayStart+(i+.5)*pitch+PARKING.bayDepth/2/Math.tan(angle),o:lane-PARKING.bayDepth/2+.65,angle:angle,seed:Math.floor(random()*4294967296)}));
  if(truck){const s=PARKING.truckStart+Math.floor(random()*PARKING.truckBays)*PARKING.truckPitch+PARKING.truckLength/2,b=parkingTruckBounds(s);slots.push({kind:'truck',s:s+siteOffset,o:b.right-PARKING.truckWidth/2,angle:0,seed:Math.floor(random()*4294967296)});}
- if(boss){const s=PARKING.bayStart+(PARKING.bays-.5)*pitch+PARKING.bayDepth/2/Math.tan(angle);slots.push({kind:'boss',s:s+siteOffset,o:lane-PARKING.bayDepth/2,angle:8*Math.PI/180,seed:Math.floor(random()*4294967296)});}
+ if(boss){const s=PARKING.bayStart+PARKING.bays*pitch+PARKING.bayDepth/Math.tan(angle)+5;slots.push({kind:'boss',s:s+siteOffset,o:parkingOuter(s+siteOffset)+1.55,angle:8*Math.PI/180,seed:Math.floor(random()*4294967296)});}
  return slots;
 }
 
