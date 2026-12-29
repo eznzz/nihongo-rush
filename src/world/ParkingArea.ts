@@ -1,4 +1,4 @@
-import {addWanganAcoustic} from './WanganAcoustic';
+import {addWanganAcoustic,barrierEnd} from './WanganAcoustic';
 import * as T from 'three';
 import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
 import {PARKING,parkingOuter,parkingFixtures,parkingEnabled,parkingBoundary,parkingSidewalkWidth,parkingGore,parkingPaintClamp,parkingHatches,parkingTruckBounds,parkingTruckZones,parkingBayDivider,clipPaint,paintPolygonArea,parkingAmenityFixtures,PARKING_SHELTER,type PaintPoint} from './ParkingProfile';
@@ -95,6 +95,7 @@ export class ParkingArea{
   const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
   for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];add(a,b,s=>parkingBoundary(s)-x,s=>parkingBoundary(s)-u,y,v,barrier);}
   acoustic(a,b,s=>parkingBoundary(s)-.34,-1);
+  for(const s of [PARKING.start,PARKING.end])if(s>=a&&s<=b)g.add(barrierEnd(s,parkingBoundary(s),-1,barrier));
   const c=Math.max(a,PARKING.split),d=Math.min(b,PARKING.join);
   if(d>c){
    // Continuous median apron and acoustic screen; no gaps across chunk seams.
@@ -104,11 +105,12 @@ export class ParkingArea{
    add(c,d,parkingBoundary,s=>parkingOuter(s)-parkingSidewalkWidth(s),.16,.16,this.paving);
    for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];add(c,d,s=>inner(s)+u,s=>inner(s)+x,v,y,barrier);}
 
+   for(const s of [PARKING.split,PARKING.join])if(s>=c&&s<=d)g.add(barrierEnd(s,inner(s),1,barrier));
    // Right-hand truck bays and no-parking area cover the entire variable-width strip.
    const left=(s:number)=>parkingTruckBounds(s).left,right=(s:number)=>parkingTruckBounds(s).right;
    line(c,d,s=>Math.max(left(s),right(s)-MARK_WIDTH),right);
    const decal=(s:number,o:number,w:number,len:number,mat:T.Material)=>{const lo=Math.max(c,s),hi=Math.min(d,s+len);if(hi<=lo)return;const geo=ribbon(lo,hi,flat(o-w/2),flat(o+w/2),.050,.050);const uv=geo.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(lo+(hi-lo)*Math.floor(i/2)/(uv.count/2-1)-s)/len);g.add(new T.Mesh(geo,mat));};
-   for(const s of [1480,1580,1620])decal(s,left(s)-PARKING.lane/2,1.1,2.7,this.arrow!);
+   for(const s of [1480,1580,1620])decal(s,(parkingOuter(s)+parkingSidewalkWidth(s)+left(s))/2,1.1,2.7,this.arrow!);
    for(const zone of parkingTruckZones()){
     const lo=Math.max(c,zone.from),hi=Math.min(d,zone.to);if(hi<=lo)continue;
     if(zone.kind==='hatch'){
@@ -200,9 +202,10 @@ export class ParkingArea{
    const connectorLo=Math.max(a,Math.min(nose,tip)),connectorHi=Math.min(b,Math.max(nose,tip));
    line(connectorLo,connectorHi,flat(-MAIN_SECTION.edge-MARK_WIDTH/2),flat(-MAIN_SECTION.edge+MARK_WIDTH/2));
    // Direction and PA text on the branch approach / departure, never in the gore.
+   if(dir<0){const s=tip-25,lo=Math.max(a,s),hi=Math.min(b,s+3);if(hi>lo){const center=(t:number)=>(parkingOuter(t)+.35+parkingGore(tip,dir,t).left)/2,geo=ribbon(lo,hi,t=>center(t)-.55,t=>center(t)+.55,.05,.05);const uv=geo.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(lo+(hi-lo)*Math.floor(i/2)/(uv.count/2-1)-s)/3);g.add(new T.Mesh(geo,this.arrow!));}}
    const station=tip+dir*16,len=2.7;
    const near=Math.max(a,station),far=Math.min(b,station+len);
-   if(far>near){const center=(s:number)=>(parkingOuter(s)-HALF_WIDTH-PARKING.gap)/2,geo=ribbon(near,far,s=>center(s)-.85,s=>center(s)+.85,.035,.035),uv=geo.getAttribute('uv');
+   if(far>near){const center=(s:number)=>(parkingOuter(s)+.35+parkingGore(tip,dir,s).left)/2,geo=ribbon(near,far,s=>center(s)-.85,s=>center(s)+.85,.035,.035),uv=geo.getAttribute('uv');
     for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(near+(far-near)*Math.floor(i/2)/(uv.count/2-1)-station)/len);g.add(new T.Mesh(geo,this.signs.get(dir<0?'paEntry':'paExit')!));}
 
   }
@@ -229,7 +232,7 @@ export class ParkingArea{
    }
   }
   place(bins,shelter-.1,3.8,.47,.55,.94,.65);
-  for(const f of parkingAmenityFixtures(id))lights.push(f);
+  for(const f of parkingAmenityFixtures(id))lights.push(f.kind==='shelter'?{...f,y:f.y-.12}:f);
   // Compact WC facade, no interior. Front faces the pedestrian apron.
   const wc=1551;
   place(walls,wc,3.25,1.35,2.7,2.7,5.4);

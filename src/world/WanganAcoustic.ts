@@ -21,6 +21,16 @@ export function* addWanganAcoustic(g:T.Group,start:number,end:number,center:Acou
   for(let i=0;i<=rows;i++){const s=start+length*i/rows,q=point(s,center(s)-side*(modern?.045:.085));for(const y of [h-(modern?.018:.035),h+(modern?.018:.035)]){p.push(q.x,q.y+y,q.z);u.push(s/4,y/2);}if(i){const k=i*2;idx.push(k-2,k-1,k,k,k-1,k+1);}}
   const r=new T.BufferGeometry();r.setAttribute('position',new T.Float32BufferAttribute(p,3));r.setAttribute('uv',new T.Float32BufferAttribute(u,2));r.setIndex(idx);r.computeVertexNormals();g.add(new T.Mesh(r,steel));
  }
+ // Close exposed screen edges with the same steel as the posts.
+ const caps=new T.InstancedMesh(box,steel,2),cap=new T.Object3D();
+ [start,end].forEach((s,i)=>{const p=point(s,center(s)),q=point(s+.1,center(s+.1));cap.position.set(p.x,p.y+2.05,p.z);cap.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);cap.scale.set(.18,2.1,.10);cap.updateMatrix();caps.setMatrixAt(i,cap.matrix);});caps.computeBoundingSphere();g.add(caps);
  const stations:number[]=[];for(let s=Math.ceil(start/WANGAN_SCREEN.postPitch)*WANGAN_SCREEN.postPitch;s<end;s+=WANGAN_SCREEN.postPitch)stations.push(s);
  if(stations.length){const posts=new T.InstancedMesh(box,steel,stations.length),d=new T.Object3D();stations.forEach((s,i)=>{const p=point(s,center(s)),q=point(s+1,center(s+1));d.position.set(p.x,p.y+WANGAN_SCREEN.postCenter,p.z);d.rotation.set(0,Math.atan2(q.x-p.x,q.z-p.z),0);d.scale.set(.16,WANGAN_SCREEN.postHeight,.16);d.updateMatrix();posts.setMatrixAt(i,d.matrix);});posts.computeBoundingSphere();g.add(posts);}
+}
+
+export function barrierEnd(s:number,center:number,side:number,material:T.Material){
+ const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]],positions:number[]=[],uv:number[]=[],indices:number[]=[];
+ for(const [x,y] of profile){const p=point(s,center+side*x);positions.push(p.x,p.y+y,p.z);uv.push(x/2,y/2);}
+ for(let i=1;i<profile.length-1;i++)indices.push(0,i,i+1);
+ const n=positions.length/3;positions.push(...positions);uv.push(...uv);const reverse=indices.slice().reverse().map(i=>i+n);indices.push(...reverse);const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();return new T.Mesh(geo,material);
 }
