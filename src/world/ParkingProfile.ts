@@ -143,3 +143,20 @@ export function parkingVehicleSlots(siteOffset=0):ParkingVehicleSlot[]{
  if(boss){const s=PARKING.bayStart+(PARKING.bays-.5)*pitch+PARKING.bayDepth/2/Math.tan(angle);slots.push({kind:'boss',s:s+siteOffset,o:lane-PARKING.bayDepth/2,angle:-angle,seed:Math.floor(random()*4294967296)});}
  return slots;
 }
+
+// PA sites repeat only in the open section after a tunnel. Each pair of
+// gaps contains three and four road cycles in a deterministic shuffled order.
+const PA_CYCLE=12*CHUNK,PA_PAIR=7*PA_CYCLE;
+export function parkingSiteOffset(s:number):number{
+ const pair=Math.floor((s-PARKING.start)/PA_PAIR);
+ const base=pair*PA_PAIR;
+ const hash=(Math.imul(pair^0x5041,2654435761)>>>0);
+ const middle=base+((hash>>>31)?3:4)*PA_CYCLE;
+ return s>=PARKING.start+middle?middle:base;
+}
+export function parkingSiteForRange(a:number,b:number):number|undefined{
+ const offset=parkingSiteOffset(b);
+ if(a<PARKING.end+offset&&b>PARKING.start+offset)return offset;
+ const previous=parkingSiteOffset(a);
+ return a<PARKING.end+previous&&b>PARKING.start+previous?previous:undefined;
+}
