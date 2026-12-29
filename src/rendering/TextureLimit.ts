@@ -2,7 +2,7 @@ import * as T from 'three';
 export type TextureCategory='player'|'npc'|'environment';
 const limits:Record<'eco'|'low'|'cinematic',Record<TextureCategory,number>>={
  eco:{player:256,npc:256,environment:256},
- low:{player:256,npc:256,environment:256},
+ low:{player:256,npc:256,environment:128},
  cinematic:{player:512,npc:512,environment:512}
 };
 export function textureLimit(profile:string|null,category:TextureCategory){return limits[profile==='eco'||profile==='low'?profile:'cinematic'][category];}
@@ -44,3 +44,6 @@ export function limitModelTextures(root:T.Object3D,limit:number){
  }
  });
 }
+
+export function capLoadedTexture(texture:T.Texture,limit:number){const image=texture.image;if(!image?.width||!image?.height)return;const [w,h]=limitedDimensions(image.width,image.height,limit);if(w===image.width&&h===image.height)return;const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');if(!ctx)return;ctx.drawImage(image,0,0,w,h);texture.source=new T.Source(canvas);texture.needsUpdate=true;}
+export function roadTextureCap(max=256){return typeof location!=='undefined'&&new URLSearchParams(location.search).get('quality')==='low'?Math.min(max,128):max;}

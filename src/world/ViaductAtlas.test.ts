@@ -11,7 +11,7 @@ it('keeps named regions disjoint, in bounds and within the full/compact cap',()=
  }
 });
 it('maps gutter inset consistently at full and compact resolution',()=>{expect(viaductRegionTransform('pierConcrete')).toEqual({offset:[8/1536,1-504/1024],scale:[496/1536,496/1024]});});
-it('keeps procedural baseline by default',()=>{expect(viaductAtlasMode(null)).toBeNull();expect(viaductAtlasMode('1')).toBe('compact');expect(viaductAtlasMode('full')).toBe('full');});
+it('keeps procedural baseline by default',()=>{expect(viaductAtlasMode(null)).toBeNull();expect(viaductAtlasMode('1')).toBe('compact');expect(viaductAtlasMode('full')).toBe('compact');});
 it('patches all PBR sampler chunks with gradient sampling of local repeated UVs',()=>{
  for(const key of ['map_fragment','normal_fragment_maps','roughnessmap_fragment','metalnessmap_fragment','aomap_fragment'] as const){
   const patched=viaductAtlasChunk(T.ShaderChunk[key],'girderSteel');

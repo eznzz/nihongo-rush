@@ -12,9 +12,10 @@ export function viaductRegionTransform(region:ViaductRegion){
  const [x0,y0,x1,y1]=viaductRegions[region],g=VIADUCT_ATLAS_GUTTER;
  return {offset:[(x0+g)/VIADUCT_ATLAS_WIDTH,1-(y1-g)/VIADUCT_ATLAS_HEIGHT],scale:[(x1-x0-2*g)/VIADUCT_ATLAS_WIDTH,(y1-y0-2*g)/VIADUCT_ATLAS_HEIGHT]};
 }
-export function viaductAtlasMode(value:string|null){return value==='full'?'full':value==='1'||value==='compact'?'compact':null;}
+export function viaductAtlasMode(value:string|null){return value==='full'||value==='1'||value==='compact'?'compact':null;}
 type Maps={map:T.Texture;normalMap:T.Texture;orm:T.Texture};
 export function loadViaductAtlas(compact:boolean,ready:(maps:Maps)=>void){
+ compact=true;
  const loader=new T.TextureLoader(),loaded:T.Texture[]=[];let cancelled=false;
  const discard=()=>{for(const t of loaded)t.dispose();loaded.length=0;};
  const load=(channel:string)=>new Promise<T.Texture>((resolve,reject)=>{
