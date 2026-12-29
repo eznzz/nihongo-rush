@@ -50,3 +50,6 @@ Three empty parallel truck bays (13 x 3.5 m) along the right median barrier, 0.8
 
 ### PA V2.7.1
 Nominal parking travel lane narrowed from 6 m to 3.8 m; truck bay dimensions, safety buffer and station lengths retained. Fixture regression expectation aligned with the calibrated 0.01 m emitter offset. Visual clearance pending acceptance.
+
+### PA V2.8 — marking and material pass
+Approved road geometry retained. Main-road opening dashes clipped to exact entrance/exit ranges, outer edge connected at endpoints, damper approach markings changed to outlined tapered islands. Initial shared procedural paint microtexture uses the existing profile cap (up to 128 px); asphalt unchanged. Final photographic atlas and visual acceptance pending. Design references: https://www.shutoko.co.jp/-/media/pdf/responsive/corporate/company/press/h24/6/0615ooipa.pdf and https://www.shutoko.jp/news/2024/12/23-kawaguchi/ .

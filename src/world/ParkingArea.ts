@@ -17,6 +17,7 @@ export class ParkingArea{
  private barrierMaterial?:T.Material;
  private asphalt?:T.MeshStandardMaterial;
  private paint=new T.MeshStandardMaterial({color:0xd9d8c8,roughness:.92,side:T.DoubleSide});
+ private paintTexture?:T.CanvasTexture;
  private screen=new T.MeshStandardMaterial({color:0x858f95,roughness:.85,side:T.DoubleSide});
  private hazard=new T.MeshStandardMaterial({color:0xe6b52c,roughness:.7,side:T.DoubleSide});
  private machine=new T.MeshStandardMaterial({color:0xd9dce0,roughness:.65});
@@ -26,10 +27,12 @@ export class ParkingArea{
  private glass=new T.MeshBasicMaterial({color:0xd9e4dc,toneMapped:false});
  private emitter=new T.MeshBasicMaterial({color:0xffe6bb,toneMapped:false});
  constructor(private quality:string|null){}
+ private preparePaint(){if(this.paintTexture)return;const n=roadTextureCap(128,this.quality),canvas=document.createElement('canvas');canvas.width=canvas.height=n;const ctx=canvas.getContext('2d')!,im=ctx.createImageData(n,n);let seed=731;for(let i=0;i<im.data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=218+(seed>>>24)%38;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}ctx.putImageData(im,0,0);const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.userData.textureCategory='environment';this.paintTexture=map;this.paint.map=map;this.paint.needsUpdate=true;}
  add(g:T.Group,id:number,asphalt:T.MeshStandardMaterial,concrete:T.Material,steel:T.Material,box:T.BoxGeometry,panel:T.Material){
   if(!parkingEnabled())return;
   const a=Math.max(id*CHUNK,PARKING.start),b=Math.min((id+1)*CHUNK,PARKING.end);
   if(b<=a)return;
+  this.preparePaint();
   if(!this.asphalt){this.asphalt=asphalt.clone();this.asphalt.vertexColors=false;this.asphalt.emissiveMap=null;this.asphalt.emissive.set(0x000000);this.asphalt.emissiveIntensity=0;}
   if(!this.barrierMaterial){this.barrierMaterial=concrete.clone();this.barrierMaterial.side=T.DoubleSide;}
   const barrier=this.barrierMaterial;
@@ -52,6 +55,12 @@ export class ParkingArea{
   add(Math.max(a,PARKING.split),Math.min(b,PARKING.join),s=>parkingOuter(s)-parkingSidewalkWidth(s),parkingOuter,.16,.16,concrete);
   for(const edge of [parkingOuter,(s:number)=>parkingOuter(s)-parkingSidewalkWidth(s)])add(Math.max(a,PARKING.split),Math.min(b,PARKING.join),edge,edge,0,.16,concrete);
   add(Math.max(a,PARKING.start+15),Math.min(b,PARKING.end-15),s=>parkingOuter(s)+.20,s=>parkingOuter(s)+.35,.021,.021,this.paint);
+  // Outer edge connects to the main carriageway edge at both ends.
+  for(const [lo,hi] of [[PARKING.start,PARKING.start+15],[PARKING.end-15,PARKING.end]]){
+   const blend=(s:number)=>Math.min(1,Math.min(s-PARKING.start,PARKING.end-s)/15);
+   const edge=(s:number)=>-HALF_WIDTH+.925+(parkingOuter(s)+.275-(-HALF_WIDTH+.925))*blend(s);
+   add(Math.max(a,lo),Math.min(b,hi),s=>edge(s)-.075,s=>edge(s)+.075,.021,.021,this.paint);
+  }
   // Match the existing Wangan concrete barrier cross-section along the outer perimeter.
   const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
   for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];add(a,b,s=>parkingBoundary(s)-x,s=>parkingBoundary(s)-u,y,v,barrier);}
@@ -72,9 +81,8 @@ export class ParkingArea{
    const mark=(lo:number,hi:number,l:Edge,r:Edge)=>{lo=Math.max(c,lo);hi=Math.min(d,hi);if(hi>lo)paintParts.push(ribbon(lo,hi,l,r,.026,.026,.5));};
    const right=-HALF_WIDTH-PARKING.gap-.15;
    const truckEdge=right-PARKING.truckWidth;
-   const bufferEdge=truckEdge-PARKING.truckBuffer;
    const safety=(s:number)=>right-parkingTruckExtra(s);
-   mark(PARKING.split,PARKING.join,s=>safety(s),s=>safety(s)+.12);
+   mark(PARKING.split+4,PARKING.join-4,s=>safety(s),s=>safety(s)+.12);
    for(let j=0;j<PARKING.truckBays;j++){
     const start=PARKING.truckStart+j*PARKING.truckPitch,end=start+PARKING.truckLength;
     mark(start,end,flat(right-.12),flat(right));
@@ -87,6 +95,7 @@ export class ParkingArea{
     if(access)continue;
     const w=Math.min(PARKING.truckBuffer,parkingTruckExtra(s));if(w<.18)continue;
     mark(s,s+w+.18,at=>safety(at)+Math.min(w,Math.max(0,at-s-.18)),at=>safety(at)+Math.min(w,at-s));
+    mark(s,s+2,at=>safety(at)+w-.10,at=>safety(at)+w);
    }
    if(paintParts.length){
     const pos:number[]=[],uv:number[]=[],indices:number[]=[];
@@ -123,7 +132,13 @@ export class ParkingArea{
    }
    add(lo,hi,l,r,0,0,this.dark,.2);
    if(tip>=a&&tip<b)props.push({s:tip,o,y:2.25,x:.28,h:4.5,z:.32});
-   for(let j=0;j<8;j++){const s=tip+dir*(5+j*1.6);const lo=Math.max(a,s-.12),hi=Math.min(b,s+.12);const w=Math.max(.15,1.05-j*.12);add(lo,hi,flat(o-w),flat(o+w),.026,.026,this.paint);}
+   const length=22,from=Math.min(nose,tip+dir*(4.2+length)),to=Math.max(nose,tip+dir*(4.2+length));
+   const half=(s:number)=>.62*Math.max(0,1-Math.abs(s-nose)/length);
+   for(const side of [-1,1])add(Math.max(a,from),Math.min(b,to),s=>o+side*half(s)-.055,s=>o+side*half(s)+.055,.026,.026,this.paint);
+   for(let j=1;j<10;j++){const s=nose+dir*j*2,lo=Math.max(a,s-.65),hi=Math.min(b,s+.65);
+    const edge=(at:number)=>o+(at-s)*.8;
+    add(lo,hi,at=>Math.max(o-half(at),Math.min(o+half(at),edge(at)-.09)),at=>Math.max(o-half(at),Math.min(o+half(at),edge(at)+.09)),.027,.027,this.paint);
+   }
   }
   // Rest area: all objects stay behind the 1.5 m clear sidewalk.
   // Stable full-width bay section; each component belongs to its station chunk.
@@ -181,5 +196,5 @@ export class ParkingArea{
    instances(steel,[{s,o,y:1.23,x:.10,h:2.46,z:.10}]);
   }
  }
- dispose(){this.barrierMaterial?.dispose();this.asphalt?.dispose();this.paint.dispose();this.screen.dispose();this.hazard.dispose();this.machine.dispose();this.blue.dispose();this.dark.dispose();this.wood.dispose();this.glass.dispose();this.emitter.dispose();}
+ dispose(){this.barrierMaterial?.dispose();this.asphalt?.dispose();this.paintTexture?.dispose();this.paint.dispose();this.screen.dispose();this.hazard.dispose();this.machine.dispose();this.blue.dispose();this.dark.dispose();this.wood.dispose();this.glass.dispose();this.emitter.dispose();}
 }
