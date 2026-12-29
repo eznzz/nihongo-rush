@@ -1,3 +1,4 @@
+import {resolveTrafficContact,type ContactState} from './TrafficContact';
 import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
 import {MAIN_SECTION,MARK_WIDTH} from './RoadCrossSection';
 // One reversible pilot site in the first open Wangan section (chunks 8–11).
@@ -162,4 +163,17 @@ export function parkingSiteForRange(a:number,b:number):number|undefined{
  if(a<PARKING.end+offset&&b>PARKING.start+offset)return offset;
  const previous=parkingSiteOffset(a);
  return a<PARKING.end+previous&&b>PARKING.start+previous?previous:undefined;
+}
+
+// Static tapered crash cushions at both ends of each parking median.
+export function collideParkingCushions(q:ContactState,s:number,length:number,width:number,mass:number){
+ const offset=parkingSiteForRange(s-12,s+12);if(offset===undefined)return 0;
+ let hit=0;const o=-HALF_WIDTH-PARKING.gap/2;
+ for(const [tip,dir] of [[PARKING.split+offset,-1],[PARKING.join+offset,1]]){
+  if(Math.abs(s-tip)>12)continue;
+  for(let i=3;i>=0;i--){const t=(i+.5)/4,station=tip+dir*4.2*t,p=point(station,o),next=point(station+1,o),yaw=Math.atan2(p.x-next.x,p.z-next.z),w=2*(1.34-.72*t*t);
+   hit=Math.max(hit,resolveTrafficContact(q,length,width,{x:p.x,z:p.z,yaw},1.05,w,0,undefined,mass));
+  }
+ }
+ return hit;
 }
