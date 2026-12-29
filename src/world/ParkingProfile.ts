@@ -1,5 +1,5 @@
 import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
-import {MAIN_SECTION} from './RoadCrossSection';
+import {MAIN_SECTION,MARK_WIDTH} from './RoadCrossSection';
 // One reversible pilot site in the first open Wangan section (chunks 8–11).
 export const PARKING={start:1320,split:1450,join:1650,end:1800,gap:2.75,lane:3.8,bayDepth:2.868,bayWidth:3.0,bays:12,bayStart:1510,bayAngle:35,restWidth:5,truckWidth:3.5,truckLength:13,truckBuffer:.8,truckStart:1500,truckPitch:17,truckBays:3} as const;
 const enabledByUrl=typeof location!=='undefined'&&new URLSearchParams(location.search).get('parkingArea')==='1';
@@ -60,8 +60,70 @@ export function parkingBoundary(s:number){return parkingOuter(s)-parkingSidewalk
 export function parkingGore(tip:number,dir:number,s:number){
  const nose=tip+dir*4.2,length=32;
  const t=Math.max(0,Math.min(1,1-Math.abs(s-nose)/length));
- const main=-MAIN_SECTION.edge-.08;
+ const main=-MAIN_SECTION.edge+MARK_WIDTH/2;
  const branch=-HALF_WIDTH-PARKING.gap+.08;
  return {left:main+(branch-main)*t,right:main,nose,from:Math.min(nose,nose+dir*length),to:Math.max(nose,nose+dir*length)};
 }
 export function parkingPaintClamp(s:number,o:number){return Math.max(parkingOuter(s)+.12,Math.min(-HALF_WIDTH-.10,o));}
+
+
+// Amenity diffusers and actual light anchors share exactly one layout.
+export const PARKING_SHELTER=1540;
+export type ParkingAmenity={s:number;o:number;y:number;sourceY:number;x:number;h:number;z:number;kind:'shelter'|'bollard'};
+export function parkingAmenityFixtures(id:number,enabled=parkingEnabled()):ParkingAmenity[]{
+ if(!enabled)return [];
+ const all:ParkingAmenity[]=[];
+ const add=(s:number,depth:number,y:number,x:number,h:number,z:number,kind:ParkingAmenity['kind'])=>{
+  if(s<id*CHUNK||s>=(id+1)*CHUNK)return;
+  all.push({s,o:parkingOuter(s)-1.5-depth,y,sourceY:kind==='shelter'?y-h/2-.01:y,x,h,z,kind});
+ };
+ for(const s of [PARKING_SHELTER-1.8,PARKING_SHELTER+1.8])add(s,2.7,2.76,.22,.07,1.05,'shelter');
+ for(let s=1535;s<=1555;s+=2.5)add(s,.28,1.10,.108,.045,.108,'bollard');
+ return all;
+}
+export function parkingMainEdgeOpenings(){
+ const entry=parkingGore(PARKING.split,-1,PARKING.split-4.2),exit=parkingGore(PARKING.join,1,PARKING.join+4.2);
+ return [[PARKING.start,entry.from],[exit.to,PARKING.end]] as const;
+}
+export function parkingTruckBounds(s:number){
+ const inner=-HALF_WIDTH-PARKING.gap,left=inner-parkingTruckExtra(s);
+ return {left,right:Math.max(left,inner-.12)};
+}
+export function parkingTruckZones(){
+ const zones:{from:number;to:number;kind:'hatch'|'bay'}[]=[];let cursor:number=PARKING.split;
+ for(let j=0;j<PARKING.truckBays;j++){const from=PARKING.truckStart+j*PARKING.truckPitch,to=from+PARKING.truckLength;zones.push({from:cursor,to:from,kind:'hatch'},{from,to,kind:'bay'});cursor=to;}
+ zones.push({from:cursor,to:PARKING.join,kind:'hatch'});return zones;
+}
+// Convex clipping in road coordinates: [station, lateral offset]. No degenerating ribbon ends.
+export type PaintPoint=[number,number];
+export function clipPaint(poly:PaintPoint[],value:(p:PaintPoint)=>number):PaintPoint[]{
+ const out:PaintPoint[]=[];if(!poly.length)return out;
+ let prev=poly[poly.length-1],v=value(prev);
+ for(const cur of poly){const w=value(cur);if((v>=0)!==(w>=0)){const t=v/(v-w);out.push([prev[0]+(cur[0]-prev[0])*t,prev[1]+(cur[1]-prev[1])*t]);}if(w>=0)out.push(cur);prev=cur;v=w;}return out;
+}
+export function paintPolygonArea(p:PaintPoint[]){let area=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];area+=a[0]*b[1]-b[0]*a[1];}return Math.abs(area)/2;}
+export function parkingHatches(start:number,end:number,left:(s:number)=>number,right:(s:number)=>number,slope:number,spacing=2,width=.25){
+ const polygons:PaintPoint[][]=[];if(end<=start)return polygons;
+ // Global station grid keeps every strip in phase across chunk seams / zones.
+ for(let a=start;a<end-1e-8;){const b=Math.min(end,(Math.floor((a+1e-7)*2)+1)/2);
+  const p:PaintPoint[]=[[a,left(a)],[b,left(b)],[b,Math.max(left(b),right(b))],[a,Math.max(left(a),right(a))]];
+  const phase=([s,o]:PaintPoint)=>s+slope*o,values=p.map(phase);
+  for(let n=Math.floor(Math.min(...values)/spacing);n<=Math.floor(Math.max(...values)/spacing);n++){
+   const lo=n*spacing,q=clipPaint(clipPaint(p,v=>phase(v)-lo),v=>lo+width-phase(v));
+   if(q.length>=3&&paintPolygonArea(q)>1e-6)polygons.push(q);
+  }a=b;
+ }return polygons;
+}
+// Double U-divider, with a round cap facing the travel lane. 35-degree entry is unchanged.
+export function parkingBayDivider(index:number):PaintPoint[]{
+ const angle=PARKING.bayAngle*Math.PI/180,ds=-Math.cos(angle),doff=Math.sin(angle),ns=-doff,no=ds;
+ const pitch=PARKING.bayWidth/Math.sin(angle),lane=-HALF_WIDTH-PARKING.gap-PARKING.lane-PARKING.truckWidth-PARKING.truckBuffer;
+ const s0=PARKING.bayStart+index*pitch,r=.22;
+ const capS=s0-ds*(r+.10),capO=lane-doff*(r+.10),length=(PARKING.bayDepth-.32-doff*(r+.10))/doff;
+ const curbS=capS-ds*length,curbO=capO-doff*length;
+ const curbLine=lane-PARKING.bayDepth+.275;
+ const foot=(side:number):PaintPoint=>{const s=curbS+side*ns*r,o=curbO+side*no*r;return [s+(curbLine-o)*ds/doff,curbLine];};
+ const path:PaintPoint[]=[foot(1)];
+ for(let i=0;i<=12;i++){const t=Math.PI*i/12;path.push([capS+ns*r*Math.cos(t)+ds*r*Math.sin(t),capO+no*r*Math.cos(t)+doff*r*Math.sin(t)]);}
+ path.push(foot(-1));return path;
+}

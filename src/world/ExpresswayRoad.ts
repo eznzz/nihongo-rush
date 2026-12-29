@@ -1,3 +1,4 @@
+import {addWanganAcoustic} from './WanganAcoustic';
 import {limitModelTextures,textureLimit,capLoadedTexture,roadTextureCap,asphaltTextureCap} from '../rendering/TextureLimit';
 import {roadPaint,hqSurface,hqTexture} from './RoadPaint';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -9,7 +10,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {CHUNK,HALF_WIDTH,point,tunnel,isUnderpassChunk,wanganRedAmount,streetLightAnchor,STREET_EMITTER_INSET,STREET_EMITTER_HEIGHT,STREET_POLE_OFFSET} from './ExpresswayProfile';
 import {CUTTING,cuttingChunk,cuttingWallHeight} from './CuttingProfile';
 import {ParkingArea} from './ParkingArea';
-import {parkingBarrierRanges,parkingEnabled,parkingOpening,streetFixtureStations,parkingFixtures,PARKING} from './ParkingProfile';
+import {parkingBarrierRanges,parkingEnabled,parkingOpening,streetFixtureStations,parkingFixtures,PARKING,parkingMainEdgeOpenings} from './ParkingProfile';
 import {cuttingBarriers} from './CuttingGeometry';
 import {stripData} from './ExpresswayStripData';
 import {ExpresswayDetail,roadDetailTextures} from './ExpresswayDetail';
@@ -115,32 +116,12 @@ export class ExpresswayRoad{
  private *make(id:number){this.generatorStage='asphaltVertices';const g=new T.Group(),a=id*CHUNK,b=a+CHUNK,inside=tunnel(a+1),cutting=cuttingChunk(id,this.detailed),w=HALF_WIDTH;g.add(yield* this.asphaltStrip(a,b,-w,w,0,inside&&this.tunnelV2&&this.tunnelAsphalt?this.tunnelAsphalt:cutting?this.cuttingLightMaterial():parkingEnabled()&&a<PARKING.end&&b>PARKING.start?this.parkingRoadMaterial():this.asphalt,g));yield g;this.generatorStage='barriersAndMarkings';if(cutting){g.add(new T.Mesh(cuttingBarriers(id,!!this.tunnelV2),this.concrete));yield g;}for(const side of [-1,1]){const o=side*w,ranges=side===-1&&!inside?parkingBarrierRanges(a,b):[[a,b]];if(!inside&&(cutting||this.smoothBarriers||this.noisePanels)){
  const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
  if(!cutting)for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];for(const [start,end] of ranges)g.add(this.strip(start,end,o+side*x,o+side*u,y,v,this.concrete));yield g;}
- if(!cutting&&this.noisePanels&&!(side===-1&&parkingEnabled()&&a<PARKING.end&&b>PARKING.start)&&(((id%12)+12)%12<4||(side===1&&parkingEnabled()&&a<PARKING.end+CHUNK&&b>PARKING.start-CHUNK))){
-  const center=o+side*.34;
-  if(this.acousticV2){
-   const positions:number[]=[],uvs:number[]=[],indices:number[]=[];
-   const steps=Math.ceil(CHUNK/.5),levels=[0,.5,1,1.5,2];
-   for(let i=0;i<=steps;i++){const station=a+CHUNK*i/steps;for(let j=0;j<levels.length;j++){const h=levels[j],offset=center-side*Math.max(0,h-1.5)*Math.tan(Math.PI/15),p=point(station,offset);positions.push(p.x,p.y+1.05+h,p.z);uvs.push(station/4,h/2);if(i&&j){const k=i*5+j;indices.push(k-6,k-5,k-1,k-1,k-5,k);}}if(i%64===63)yield g;}
-   const panel=new T.BufferGeometry();panel.setAttribute('position',new T.Float32BufferAttribute(positions,3));panel.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));panel.setIndex(indices);panel.computeVertexNormals();g.add(new T.Mesh(panel,this.panelMaterial));
-   for(const h of [1.08,1.55,2.05,2.55])g.add(this.strip(a,b,center-side*.045,center-side*.045,h-.018,h+.018,this.steel));
-  }else{
-  // Physical corrugation: 16 cm pitch, 4 cm peak-to-valley.
-  const pitch=.16,steps=Math.round(CHUNK/pitch)*4;
-  const positions=new Float32Array((steps+1)*6),uvs=new Float32Array((steps+1)*4),indices=new Uint32Array(steps*6);
-  for(let i=0;i<=steps;i++){
-   const s=a+(b-a)*i/steps,phase=i%4,offset=center+side*(phase===1||phase===2?.02:-.02);
-   const p=point(s,offset);
-   positions.set([p.x,p.y+1.05,p.z,p.x,p.y+3.05,p.z],i*6);
-   uvs.set([(s-a)/4,0,(s-a)/4,1],i*4);
-   if(i<steps){const k=i*2;indices.set([k,k+1,k+2,k+1,k+3,k+2],i*6);}if(i%256===255)yield g;
-  }
-  const panel=new T.BufferGeometry();panel.setAttribute('position',new T.BufferAttribute(positions,3));panel.setAttribute('uv',new T.BufferAttribute(uvs,2));panel.setIndex(new T.BufferAttribute(indices,1));panel.computeVertexNormals();panel.computeBoundingSphere();g.add(new T.Mesh(panel,this.panelMaterial));
-  for(const h of [1.08,2.08,3.02])g.add(this.strip(a,b,center-side*.085,center-side*.085,h-.035,h+.035,this.steel));
-  }
-  const posts=new T.InstancedMesh(this.box,this.steel,Math.ceil(CHUNK/4)),d=new T.Object3D();
-  for(let i=0;i<posts.count;i++){const s=a+i*4,p=point(s,center),q=point(s+1,center);d.position.set(p.x,p.y+2.05,p.z);d.rotation.set(0,Math.atan2(q.x-p.x,q.z-p.z),0);d.scale.set(.16,2.08,.16);d.updateMatrix();posts.setMatrixAt(i,d.matrix);}g.add(posts);
+ if(!cutting&&this.noisePanels&&(((id%12)+12)%12<4||(parkingEnabled()&&a<PARKING.end+CHUNK&&b>PARKING.start-CHUNK))){
+  // PA owns its outer/median screens only inside the site; mainline keeps the exact same module elsewhere.
+  const segments=side===-1&&parkingEnabled()?[[a,Math.min(b,PARKING.start)],[Math.max(a,PARKING.end),b]]:[[a,b]];
+  for(const [start,end] of segments)if(end>start)yield* addWanganAcoustic(g,start,end,()=>o+side*.34,side,this.acousticV2,this.box,this.panelMaterial,this.steel);
  }
- for(const [start,end] of ranges)g.add(this.strip(start,end,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));if(side===-1&&parkingEnabled())for(const [lo,hi] of [[PARKING.start,PARKING.split],[PARKING.join,PARKING.end]])for(let s=Math.ceil(lo/8)*8;s<hi;s+=8){const from=Math.max(a,s),to=Math.min(b,hi,s+3);if(to>from)g.add(this.strip(from,to,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));}
+ for(const [start,end] of ranges)g.add(this.strip(start,end,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));if(side===-1&&parkingEnabled())for(const [lo,hi] of parkingMainEdgeOpenings())for(let s=Math.ceil(lo/8)*8;s<hi;s+=8){const from=Math.max(a,s),to=Math.min(b,hi,s+3);if(to>from)g.add(this.strip(from,to,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));}
  }else if(inside&&this.tunnelV2)g.add(this.strip(a,b,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));else for(const [start,end] of ranges)g.add(this.strip(start,end,inside?o+side*.7:o,inside?o+side*.7:o,inside?.48:0,inside?5.8:1.05,inside?this.tunnelWall:this.concrete),this.strip(start,end,inside?o+side*.7:o,inside?o+side*1.05:o+side*.35,inside?5.8:1.05,inside?5.8:1.05,this.concrete),this.strip(start,end,side*MAIN_SECTION.edge-MARK_WIDTH/2,side*MAIN_SECTION.edge+MARK_WIDTH/2,.02,.02,this.paint));}if(inside&&!this.tunnelV2)g.add(this.strip(a,b,-w-.7,w+.7,5.8,5.8,this.tunnelRoof));for(let s=Math.floor(a/24)*24;s<b;s+=24)if(s+7>a)for(const o of MAIN_SECTION.dividers)g.add(this.strip(Math.max(a,s),Math.min(b,s+7),o-MARK_WIDTH/2,o+MARK_WIDTH/2,.02,.02,this.paint));
  this.generatorStage='drainage';yield g;
  if(this.wearEnabled){
@@ -208,7 +189,7 @@ export class ExpresswayRoad{
  this.generatorStage='detail';if(this.detailed)this.detail.add(g,id,inside,this.pavementFx,!!this.tunnelV2,this.quality);
  if(!inside&&this.detailed&&isUnderpassChunk(id)&&!cutting)this.fixturePools?.add(g,id,false,this.quality);
  yield g;
- if(parkingEnabled()){this.parking??=new ParkingArea(this.quality);this.parking.add(g,id,this.asphalt,this.concrete,this.steel,this.box,this.panelMaterial);this.replaceStreetLights(id,g);yield g;}
+ if(parkingEnabled()){this.parking??=new ParkingArea(this.quality);this.parking.add(g,id,this.asphalt,this.concrete,this.steel,this.box,this.panelMaterial,this.acousticV2,this.noisePanels);this.replaceStreetLights(id,g);yield g;}
   this.generatorStage='merge';const batches=new Map<T.Material,T.Mesh[]>();for(const obj of g.children){if(!(obj instanceof T.Mesh)||obj instanceof T.InstancedMesh||obj.userData.pendingAtlasSurface||obj.geometry===this.box||Array.isArray(obj.material)||obj.material===this.signMaterial)continue;const list=batches.get(obj.material)??[];list.push(obj);batches.set(obj.material,list);}for(const [mat,list] of batches){if(list.length<2)continue;const merged=mergeGeometries(list.map(m=>m.geometry));if(!merged)continue;for(const m of list){g.remove(m);m.geometry.dispose();}merged.computeBoundingSphere();g.add(new T.Mesh(merged,mat));yield g;}
  limitModelTextures(g,textureLimit(this.quality,'environment'),this.quality);return g;}
  private releaseChunk(g:T.Group){g.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();else if(o instanceof T.Mesh&&o.geometry!==this.box)o.geometry.dispose();});}
@@ -247,3 +228,4 @@ export class ExpresswayRoad{
  this.drainDisposal(performance.now()+.5);
  }
 }
+
