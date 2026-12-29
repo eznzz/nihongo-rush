@@ -1,6 +1,6 @@
 import {parkingEnabled,parkingFixtures,streetFixtureStations} from './ParkingProfile';
 import * as T from 'three';
-import {CHUNK,point,TUNNEL_FIXTURE_SPACING,TUNNEL_FIXTURE_OFFSET,TUNNEL_FIXTURE_HEIGHT,TUNNEL_LIGHT_COLOR,UNDERPASS_FIXTURE_SPACING,UNDERPASS_FIXTURE_OFFSET,UNDERPASS_FIXTURE_HEIGHT,isUnderpassChunk} from './ExpresswayProfile';
+import {CHUNK,point,TUNNEL_FIXTURE_SPACING,TUNNEL_FIXTURE_OFFSET,TUNNEL_FIXTURE_HEIGHT,TUNNEL_LIGHT_COLOR,UNDERPASS_FIXTURE_SPACING,UNDERPASS_FIXTURE_OFFSET,UNDERPASS_FIXTURE_HEIGHT,isUnderpassChunk,streetLightAnchor,STREET_POLE_OFFSET,STREET_EMITTER_INSET} from './ExpresswayProfile';
 import {cuttingChunk,cuttingDetailEnabled,cuttingFixtures,legacyViaductEnabled} from './CuttingProfile';
 const profiles=[
  {color:0xffb35b,ambient:0xb68b60,intensity:330,height:4.1,spacing:8,offset:5.35,fill:.34},
@@ -21,11 +21,11 @@ export class ExpresswayLighting{
  private readonly detailEnabled=cuttingDetailEnabled();private readonly legacy=legacyViaductEnabled();private readonly cuttingEnabled=this.detailEnabled&&!this.legacy;
  private readonly modernPortal=typeof location==='undefined'||new URLSearchParams(location.search).get('tunnelV2')!=='0';
  private readonly tunnelLightTrial=typeof location!=='undefined'&&new URLSearchParams(location.search).get('tunnelLightTrial')==='1';
- update(s:number,lights:T.PointLight[],hemisphere:T.HemisphereLight,cinematic=false,v14=false,forward=0,continuous=true,playerOffset=0){
+ update(s:number,lights:T.PointLight[],hemisphere:T.HemisphereLight,cinematic=false,v14=false,forward=0,continuous=true,playerOffset=0,zonedAmbient=true){
  const boundary=Math.round(s/CHUNK)*CHUNK,a=profiles[zone(boundary-1,this.cuttingEnabled)],b=profiles[zone(boundary+1,this.cuttingEnabled)],t=T.MathUtils.smoothstep(s,boundary-60,boundary+60);
  const mix=(x:number,y:number)=>T.MathUtils.lerp(x,y,t);
  this.color.copy(a.lightColor).lerp(b.lightColor,t);this.ambient.copy(a.ambientColor).lerp(b.ambientColor,t);
- hemisphere.color.copy(this.ambient);hemisphere.intensity=mix(a.fill,b.fill);
+ if(zonedAmbient){hemisphere.color.copy(this.ambient);hemisphere.intensity=mix(a.fill,b.fill);}
  const spacing=mix(a.spacing,b.spacing),offset=mix(a.offset,b.offset),height=mix(a.height,b.height);
  // Match the physical lamp positions in ExpresswayRoad.make. Reassign only
  // outside the useful pool radius, fading by distance before switching.
@@ -41,7 +41,7 @@ export class ExpresswayLighting{
  }
  if(!inside&&!underpass){for(const f of parkingFixtures(id))candidates.push({s:f.s,side:-1,inside:false,offset:Math.abs(f.o),height:f.sourceY,distance:0,key:f.s+':parking',rank:0,position:point(f.s,f.o)});}
  const stations=inside||underpass?Array.from({length:count*2},(_,i)=>({s:id*CHUNK+(Math.floor(i/2)+.5)*CHUNK/count,side:i%2?1:-1})):streetFixtureStations(id);
- for(const {s:at,side} of stations){const offset=modern?TUNNEL_FIXTURE_OFFSET:inside?4.7:underpass?UNDERPASS_FIXTURE_OFFSET:6.25;candidates.push({s:at,side,inside,offset,height:modern?TUNNEL_FIXTURE_HEIGHT-.05:inside?5.5:underpass?UNDERPASS_FIXTURE_HEIGHT-.07:8,distance:0,key:at+':'+side,rank:0,position:point(at,side*offset)});}
+ for(const {s:at,side} of stations){const offset=modern?TUNNEL_FIXTURE_OFFSET:inside?4.7:underpass?UNDERPASS_FIXTURE_OFFSET:STREET_POLE_OFFSET-STREET_EMITTER_INSET;candidates.push({s:at,side,inside,offset,height:modern?TUNNEL_FIXTURE_HEIGHT-.05:inside?5.5:underpass?UNDERPASS_FIXTURE_HEIGHT-.07:0,distance:0,key:at+':'+side,rank:0,position:inside||underpass?point(at,side*offset):streetLightAnchor(at,side)});}
  }}
  for(const c of candidates){c.distance=Math.hypot(c.s-s,c.side*c.offset-(parkingEnabled()?playerOffset:0));c.rank=c.distance-(continuous?direction*(c.s-s)*.48:0);}
  candidates.sort((a,b)=>a.rank-b.rank);

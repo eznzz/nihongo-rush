@@ -18,7 +18,7 @@ Baseline: 2026-12-23, V16.4.4 (9966d99). Current sprint supersedes historical en
 ## Wangan parking pilot and fixture alignment
 
 - GFX-PARKING-01 VERIFY: opt-in `parkingArea=1` introduces one left parallel 480 m PA on open chunks 8–11, 3.5 m bypass, 16 marked bays, 100/120 m tapers, acoustic median, entrance sign, road-conforming geometry and camera/vehicle collision envelopes. Street poles and curve boards excluded from openings. Parking emitters reuse the fixed-size real-light bank. NPC parking routing/parked props, visual acceptance and FPS comparison remain pending. [Spec](docs/wangan-parking-area.md).
-- GFX-FIXTURE-02 VERIFY: baseline c9bb1f3 CI #1406 and Alpha #1093 passed; diagnosed sunken wall/soffit geometry using different anchors from the real-light bank. Shared diffuser layout now drives both geometry and PointLight positioning; remove misregistered periodic cutting pools, retain low uniform fill, use 30 m local range and unchanged pool count. Regression tests added; browser evaluation and GLB street-head alignment remain pending.
+- GFX-FIXTURE-02 VERIFY: baseline c9bb1f3 CI #1406 and Alpha #1093 passed; diagnosed sunken wall/soffit geometry using different anchors from the real-light bank. Shared diffuser layout now drives both geometry and PointLight positioning; remove misregistered periodic cutting pools, retain low uniform fill, use 30 m local range and unchanged pool count. Regression tests added; GLB emitter audit: `Cube_Material_0` sits 3.30637 m inward and 7.33578 m above the pole base at 8 m model scale. Align procedural fallback, real sources and baked open-road pool centers to that calibration. Browser evaluation remains pending.
 
 ## Wangan urban cutting replacement
 

@@ -25,3 +25,12 @@ export const FIXTURE_SOURCE_GAP=.01,FIXTURE_HALO_GAP=.015;
 // Global curvature-based warning zones, independent of chunk boundaries.
 export function wanganCurveWarning(s:number){return Math.max(Math.abs(ddx(s))/Math.pow(1+dx(s)**2,1.5),Math.abs(ddx(s+35))/Math.pow(1+dx(s+35)**2,1.5))>.0029;}
 export function wanganRedAmount(s:number){if(tunnel(s))return 0;let count=0;for(let i=-8;i<=8;i+=4)if(wanganCurveWarning(s+i))count++;return count/5;}
+
+// Calibrated against models/street_light.glb: emitter mesh Cube_Material_0,
+// normalized to the exact 8 m model height and placed at the pole transform.
+export const STREET_POLE_OFFSET=6.25,STREET_EMITTER_INSET=3.30637,STREET_EMITTER_HEIGHT=7.33578;
+export function streetLightAnchor(s:number,side:number){
+ const pole=point(s,side*STREET_POLE_OFFSET),inward=point(s,side*(STREET_POLE_OFFSET-1));
+ const dx=inward.x-pole.x,dz=inward.z-pole.z,n=Math.hypot(dx,dz);
+ return {x:pole.x+dx/n*STREET_EMITTER_INSET,y:pole.y+STREET_EMITTER_HEIGHT-.01,z:pole.z+dz/n*STREET_EMITTER_INSET};
+}
