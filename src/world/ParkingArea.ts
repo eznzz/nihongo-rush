@@ -204,9 +204,16 @@ export class ParkingArea{
    line(connectorLo,connectorHi,flat(-MAIN_SECTION.edge-MARK_WIDTH/2),flat(-MAIN_SECTION.edge+MARK_WIDTH/2));
    // Direction and PA text on the branch approach / departure, never in the gore.
    if(dir<0){const s=tip-25,lo=Math.max(a,s),hi=Math.min(b,s+3);if(hi>lo){const center=(t:number)=>(parkingOuter(t)+.35+parkingGore(tip,dir,t).left)/2,geo=ribbon(lo,hi,t=>center(t)-.55,t=>center(t)+.55,.05,.05);const uv=geo.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(lo+(hi-lo)*Math.floor(i/2)/(uv.count/2-1)-s)/3);g.add(new T.Mesh(geo,this.arrow!));}}
+   if(dir>0){
+    const s=tip+24,len=2.7,lo=Math.max(a,s),hi=Math.min(b,s+len);
+    const center=(t:number)=>(edge(t)+MARK_WIDTH/2+parkingGore(tip,dir,t).left)/2;
+    if(hi>lo){const geo=ribbon(lo,hi,t=>center(t)-.55,t=>center(t)+.55,.05,.05),uv=geo.getAttribute('uv');
+     for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(lo+(hi-lo)*Math.floor(i/2)/(uv.count/2-1)-s)/len);
+     g.add(new T.Mesh(geo,this.arrow!));}
+   }
    const station=tip+dir*16,len=2.7;
    const near=Math.max(a,station),far=Math.min(b,station+len);
-   if(far>near){const center=(s:number)=>(parkingOuter(s)+.35+parkingGore(tip,dir,s).left)/2,geo=ribbon(near,far,s=>center(s)-.85,s=>center(s)+.85,.035,.035),uv=geo.getAttribute('uv');
+   if(far>near){const center=(s:number)=>(edge(s)+MARK_WIDTH/2+parkingGore(tip,dir,s).left)/2,geo=ribbon(near,far,s=>center(s)-.85,s=>center(s)+.85,.035,.035),uv=geo.getAttribute('uv');
     for(let i=0;i<uv.count;i++)uv.setXY(i,i%2,(near+(far-near)*Math.floor(i/2)/(uv.count/2-1)-station)/len);g.add(new T.Mesh(geo,this.signs.get(dir<0?'paEntry':'paExit')!));}
 
   }
