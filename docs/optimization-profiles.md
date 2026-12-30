@@ -64,3 +64,5 @@ Run `npm ci`, `npm test`, `npx tsc --noEmit`, and `npm run build` on the develop
 The Arcade validation workflow runs TypeScript, unit tests and production build without deployment. A successful CI run is required before visual acceptance; it does not replace GPU measurements.
 
 See [Arcade performance acceptance](arcade-acceptance.md) for the repeatable measurement protocol.
+
+Arcade material safety: diffuse NPC conversion preserves baked light maps and excludes stencil, clipping, wireframe and nonstandard blending. Both vehicle paths exclude all morph channels and protected ancestor assemblies. Player rubber simplification clones eligible materials per vehicle instead of mutating shared source assets; materials shared with protected meshes are excluded. This is a static safety pass, pending runtime validation.
