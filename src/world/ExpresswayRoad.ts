@@ -207,7 +207,7 @@ export class ExpresswayRoad{
  }
  if(inside&&!this.tunnelV2){for(const side of [-1,1]){const o=side*w,edge=side*(w+.7),base=side*(w+.12);g.add(this.strip(a,b,o,base,0,.12,this.concrete),this.strip(a,b,base,base,.12,.48,this.concrete),this.strip(a,b,base,edge,.48,.48,this.concrete),this.strip(a,b,side*(w+.18),side*(w+.18),.48,.57,this.steel));}}
  yield g;
- this.generatorStage='detail';if(this.detailed)this.detail.add(g,id,inside,this.pavementFx,!!this.tunnelV2,this.quality);
+ this.generatorStage='detail';if(this.detailed)yield* this.detail.add(g,id,inside,this.pavementFx,!!this.tunnelV2,this.quality);
  if(!inside&&this.detailed&&isUnderpassChunk(id)&&!cutting)this.fixturePools?.add(g,id,false,this.quality);
  yield g;
  if(parkingEnabled()){this.parking??=new ParkingArea(this.quality);this.parking.add(g,id,this.asphalt,this.concrete,this.steel,this.box,this.panelMaterial,this.acousticV2,this.noisePanels);this.replaceStreetLights(id,g);yield g;}
