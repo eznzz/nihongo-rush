@@ -24,7 +24,7 @@ export class PeripheralBlur {
  private composite=new T.ShaderMaterial({vertexShader:this.vertex,depthTest:false,depthWrite:false,uniforms:{source:{value:this.full.texture},soft:{value:this.half.texture},bokehMap:{value:this.bokehTarget.texture},depthMap:{value:this.depth},nearPlane:{value:.1},farPlane:{value:650},time:{value:0},amount:{value:0},cinema:{value:0},tunnel:{value:0},v14:{value:0},grainEnabled:{value:1},noiseMap:{value:this.grainTexture},noiseOffset:{value:new T.Vector2()}},fragmentShader:`varying vec2 vUv;uniform sampler2D source;uniform sampler2D soft;uniform sampler2D bokehMap;uniform sampler2D depthMap;uniform float nearPlane;uniform float farPlane;uniform float time;uniform float amount;uniform float cinema;uniform float tunnel;uniform float v14;uniform float grainEnabled;uniform sampler2D noiseMap;uniform vec2 noiseOffset;
  void main(){vec2 p=(vUv-vec2(.5,.48))*vec2(2.5,1.7);float mask=smoothstep(.14,.38,abs(vUv.x-.5))*amount;
  float z=texture2D(depthMap,vUv).r;float dist=nearPlane*farPlane/(farPlane-z*(farPlane-nearPlane));
- float distant=smoothstep(100.,210.,dist)*.34;
+ float distant=smoothstep(50.,210.,dist)*.34;
  float skyline=smoothstep(.53,.73,vUv.y)*smoothstep(12.,38.,dist)*.88*(1.-tunnel);
  float sideBuildings=smoothstep(.19,.36,abs(vUv.x-.5))*smoothstep(8.,28.,dist)*.85*(1.-tunnel);
  float upperCenter=(1.-smoothstep(.14,.32,abs(vUv.x-.5)))*smoothstep(.49,.70,vUv.y);float radialAllowed=1.-(1.-smoothstep(.20,.36,abs(vUv.x-.5)))*smoothstep(.46,.52,vUv.y);mask*=radialAllowed;float focus=smoothstep(12.,55.,dist);float dof=max(distant,max(skyline,sideBuildings));dof=max(dof,(1.-smoothstep(.14,.38,abs(vUv.x-.5)))*amount*focus*.48);
