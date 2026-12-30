@@ -42,3 +42,13 @@ export function stripArcadeSurfaceLayers(material:T.MeshStandardMaterial,profile
  material.normalMap=null;material.bumpMap=null;material.roughnessMap=null;material.metalnessMap=null;material.aoMap=null;
  material.roughness=1;material.metalness=0;material.needsUpdate=true;
 }
+
+export function simplifyArcadePlayerMaterials(root:T.Object3D){
+ const seen=new Set<T.MeshStandardMaterial>();
+ root.traverse(o=>{if(!(o instanceof T.Mesh)||o instanceof T.SkinnedMesh||protectedName.test(o.name))return;
+ for(const m of Array.isArray(o.material)?o.material:[o.material]){
+  if(!(m instanceof T.MeshStandardMaterial)||m instanceof T.MeshPhysicalMaterial||m.transparent||m.alphaTest>0||m.emissiveMap||m.emissive.getHex()!==0||protectedName.test(m.name)||!/(?:tyre|tire|rubber)/i.test(m.name)||seen.has(m))continue;
+  seen.add(m);stripArcadeSurfaceLayers(m,'arcade');
+ }
+ });
+}

@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {describe,it,expect} from 'vitest';
-import {arcadeDiffuseMaterial,simplifyArcadeNpcMaterials,arcadeSurfaceMaterial,stripArcadeSurfaceLayers} from './ArcadeMaterials';
+import {arcadeDiffuseMaterial,simplifyArcadeNpcMaterials,arcadeSurfaceMaterial,stripArcadeSurfaceLayers,simplifyArcadePlayerMaterials} from './ArcadeMaterials';
 
 describe('arcade NPC diffuse materials',()=>{
  it('shares conversions and preserves color and base texture',()=>{
@@ -39,3 +39,5 @@ it('strips tunnel secondary layers without replacing material or albedo',()=>{
  stripArcadeSurfaceLayers(m,'cinematic');expect(m.normalMap).toBe(normalMap);
  stripArcadeSurfaceLayers(m,'arcade');expect(m.map).toBe(map);expect(m.normalMap).toBeNull();expect(m.roughnessMap).toBeNull();expect(m.metalness).toBe(0);expect(m.emissive.getHex()).toBe(0x123456);expect(m).toBeInstanceOf(T.MeshStandardMaterial);
 });
+
+it('simplifies named player rubber but retains body paint and material identity',()=>{const normalMap=new T.Texture(),rubber=new T.MeshStandardMaterial({normalMap}),paint=new T.MeshStandardMaterial({normalMap});rubber.name='tire rubber';paint.name='body paint';const root=new T.Group(),mesh=new T.Mesh(new T.BoxGeometry(),rubber);root.add(mesh,new T.Mesh(new T.BoxGeometry(),paint));simplifyArcadePlayerMaterials(root);expect(mesh.material).toBe(rubber);expect(rubber.normalMap).toBeNull();expect(paint.normalMap).toBe(normalMap);});

@@ -5,6 +5,7 @@ export const ARCADE_PROFILE={
   cityAhead:4,
   shadowProxyPoints:256,
   reflectionSize:32,
+  highwayLights:12,
 } as const;
 
 export function applyArcadeFlags(params:URLSearchParams){
