@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {describe,it,expect} from 'vitest';
-import {arcadeDiffuseMaterial,simplifyArcadeNpcMaterials} from './ArcadeMaterials';
+import {arcadeDiffuseMaterial,simplifyArcadeNpcMaterials,arcadeSurfaceMaterial} from './ArcadeMaterials';
 
 describe('arcade NPC diffuse materials',()=>{
  it('shares conversions and preserves color and base texture',()=>{
@@ -24,4 +24,11 @@ describe('arcade NPC diffuse materials',()=>{
   expect(body.material[0]).toBeInstanceOf(T.MeshLambertMaterial);
   expect(body.material[0]).toBe(body.material[1]);
  });
+});
+
+it('uses diffuse static surfaces only in arcade',()=>{
+ const map=new T.Texture(),params={map,color:0x123456,roughness:.9,side:T.DoubleSide};
+ const arcade=arcadeSurfaceMaterial('arcade',params);
+ expect(arcade).toBeInstanceOf(T.MeshLambertMaterial);expect(arcade.map).toBe(map);expect(arcade.side).toBe(T.DoubleSide);
+ for(const profile of ['cinematic','eco','low',null])expect(arcadeSurfaceMaterial(profile,params)).toBeInstanceOf(T.MeshStandardMaterial);
 });

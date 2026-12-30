@@ -1,3 +1,4 @@
+import {arcadeSurfaceMaterial} from '../rendering/ArcadeMaterials';
 import {worldPerformanceEnabled,detailVisible} from './WorldPerformance';
 import {limitModelTextures,textureLimit,roadTextureCap} from '../rendering/TextureLimit';
 import * as T from 'three';
@@ -10,11 +11,11 @@ import {CHUNK,HALF_WIDTH,point,tunnel} from './ExpresswayProfile';
 type Part={geometry:T.BufferGeometry;material:T.Material;matrix:T.Matrix4};
 type Building={parts:Part[];width:number;depth:number;height:number};
 import {CitySigns,signLayout,signDimensions} from './CitySigns';
-function makeCityProxies(templates:CityShape[]):Building[]{
+function makeCityProxies(templates:CityShape[],profile:string|null):Building[]{
  const canvas=document.createElement('canvas');canvas.width=roadTextureCap();canvas.height=canvas.width;
  const ctx=canvas.getContext('2d');if(!ctx)throw Error('City facade canvas unavailable');
  ctx.scale(canvas.width/512,canvas.height/512);ctx.fillStyle='#101218';ctx.fillRect(0,0,512,512);
- const roughCanvas=document.createElement('canvas');roughCanvas.width=canvas.width;roughCanvas.height=canvas.height;const rough=roughCanvas.getContext('2d');if(!rough)throw Error('City roughness canvas unavailable');rough.scale(roughCanvas.width/512,roughCanvas.height/512);rough.fillStyle='#e6e6e6';rough.fillRect(0,0,512,512);
+ const roughCanvas=profile==='arcade'?null:document.createElement('canvas');const rough=roughCanvas?.getContext('2d');if(roughCanvas){roughCanvas.width=canvas.width;roughCanvas.height=canvas.height;if(!rough)throw Error('City roughness canvas unavailable');rough.scale(roughCanvas.width/512,roughCanvas.height/512);rough.fillStyle='#e6e6e6';rough.fillRect(0,0,512,512);}
  const rows=templates.length, tile=480/rows;
  templates.forEach((t,i)=>{
   const y=16+i*tile, floors=Math.max(2,Math.min(16,Math.round(t.height/3.2)));
@@ -23,14 +24,14 @@ function makeCityProxies(templates:CityShape[]):Building[]{
    for(let r=0;r<floors;r++)for(let c=0;c<cols;c++){
     const hash=(Math.imul(i+1,73856093)^Math.imul(face+1,19349663)^Math.imul(r*cols+c+1,83492791))>>>0;
     ctx.fillStyle=hash%5===0?'#242830':hash%3===0?'#555c66':'#737c88';
-    rough.fillStyle=hash%5===0?'#777777':'#353535';rough.fillRect(x+4+(c+.18)*120/cols,y+2+(r+.18)*(tile-4)/floors,120/cols*.62,(tile-4)/floors*.58);
+    if(rough){rough.fillStyle=hash%5===0?'#777777':'#353535';rough.fillRect(x+4+(c+.18)*120/cols,y+2+(r+.18)*(tile-4)/floors,120/cols*.62,(tile-4)/floors*.58);}
     ctx.fillRect(x+4+(c+.18)*120/cols,y+2+(r+.18)*(tile-4)/floors,120/cols*.62,(tile-4)/floors*.58);
    }
   }
  });
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
- const roughnessMap=new T.CanvasTexture(roughCanvas);roughnessMap.anisotropy=4;
- const material=new T.MeshStandardMaterial({map,roughnessMap,color:0x888888,roughness:1,metalness:0,envMapIntensity:0,emissive:0x000000});
+ const roughnessMap=roughCanvas?new T.CanvasTexture(roughCanvas):null;if(roughnessMap)roughnessMap.anisotropy=4;
+ const material=arcadeSurfaceMaterial(profile,{map,roughnessMap,color:0x888888,roughness:1,metalness:0,envMapIntensity:0,emissive:0x000000});
  return templates.map((t,i)=>{
   const boxes=t.boxes;const pieces=boxes.map(b=>{const g=new T.BoxGeometry(b.width,b.height,b.depth);g.translate(b.x,b.y,b.z);return g;});
   for(const geometry of pieces){
@@ -54,7 +55,7 @@ export class WanganCity{
  private disposed=false;private buildCursor=0;
  private releaseChunk(g:T.Group){this.root.remove(g);g.traverse(o=>{if(o instanceof T.InstancedMesh){if(o.userData.citySignBatch)o.geometry.dispose();o.dispose();}});}
  private clearTemplates(){for(const g of this.chunks.values())this.releaseChunk(g);this.chunks.clear();this.center=NaN;const geometries=new Set<T.BufferGeometry>(),materials=new Set<T.Material>(),textures=new Set<T.Texture>();for(const t of this.templates)for(const p of t.parts){geometries.add(p.geometry);materials.add(p.material);}for(const m of materials)for(const v of Object.values(m))if(v instanceof T.Texture)textures.add(v);for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();this.templates=[];}
- prepareShapes(shapes:unknown){if(this.disposed||!validCityShapes(shapes))return false;const next=makeCityProxies(shapes);this.clearTemplates();this.templates=next;return true;}
+ prepareShapes(shapes:unknown){if(this.disposed||!validCityShapes(shapes))return false;const next=makeCityProxies(shapes,this.profile);this.clearTemplates();this.templates=next;return true;}
  dispose(){if(this.disposed)return;this.disposed=true;this.clearTemplates();this.signs.dispose();this.beaconGeometry.dispose();this.beaconMaterial.dispose();this.haloGeometry.dispose();this.haloMaterial.dispose();this.root.removeFromParent();}
  get stats(){let batches=0,instances=0,triangles=0;for(const g of this.chunks.values())for(const o of g.children)if(o instanceof T.InstancedMesh&&o.visible){batches++;instances+=o.count;triangles+=o.count*(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3;}return {assetSource:'manifest',compactLights:this.compactLights||this.quality.compactLights,quality:this.quality,mode:'proxy',templates:this.templates.length,parts:this.templates.reduce((n,t)=>n+t.parts.length,0),chunks:this.chunks.size,batches,instances,triangles};}
  private updateFarHalos(s:number){if(!this.perfV8)return;for(const [id,g] of this.chunks){const halo=g.userData.cityHalo as T.InstancedMesh|undefined;if(halo)halo.visible=detailVisible(s,id*CHUNK,(id+1)*CHUNK,350,halo.visible);}}

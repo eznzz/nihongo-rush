@@ -25,3 +25,13 @@ export function simplifyArcadeNpcMaterials(root:T.Object3D){
   o.material=Array.isArray(o.material)?o.material.map(arcadeDiffuseMaterial):arcadeDiffuseMaterial(o.material);
  });
 }
+
+// Explicitly selected static surfaces only.
+export function arcadeSurfaceMaterial(profile:string|null,params:T.MeshStandardMaterialParameters):T.MeshStandardMaterial|T.MeshLambertMaterial{
+ if(profile!=='arcade')return new T.MeshStandardMaterial(params);
+ const {color,map,side,vertexColors,fog}=params;
+ const diffuse:T.MeshLambertMaterialParameters={};
+ if(color!==undefined)diffuse.color=color;if(map!==undefined)diffuse.map=map;
+ if(side!==undefined)diffuse.side=side;if(vertexColors!==undefined)diffuse.vertexColors=vertexColors;if(fog!==undefined)diffuse.fog=fog;
+ return new T.MeshLambertMaterial(diffuse);
+}
