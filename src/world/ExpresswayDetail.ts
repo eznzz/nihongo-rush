@@ -186,9 +186,10 @@ export class ExpresswayDetail{
   this.stopAtlas=loadViaductAtlas(mode==='compact',maps=>{for(const [region,mat] of this.atlasVariants)applyViaductAtlas(mat,region,maps);});
  }
  private viaductMaterial(region:ViaductRegion,fallback:T.MeshStandardMaterial){return this.atlasVariants.get(region)??fallback;}
- add(g:T.Group,id:number,inside:boolean,pavementFx=false,tunnelV2=false,profile:string|null='full'){
+ *add(g:T.Group,id:number,inside:boolean,pavementFx=false,tunnelV2=false,profile:string|null='full'){
  const quality=roadDetailQuality(profile);
  const pavement=wanganPavementGeometry(id);if(pavement.getAttribute('position').count){this.pavementSigns??=wanganPavementMaterial(profile);g.add(new T.Mesh(pavement,this.pavementSigns));}else pavement.dispose();
+ yield g;
  const a=id*CHUNK,d=new T.Object3D();
  const params=new URLSearchParams(location.search),newPanels=params.get('noisePanels')!=='0',newBarriers=newPanels||params.get('smoothBarriers')!=='0';
  type Instance={s:number;o:number;y:number;x:number;h:number;z:number;angle?:number};const batches=new Map<T.Material,Instance[]>();
@@ -288,6 +289,7 @@ export class ExpresswayDetail{
  if(inside&&!tunnelV2)for(let s=a+8;s<a+CHUNK;s+=16)beams.push({s,o:0,y:5.55,x:HALF_WIDTH*2,h:.35,z:.42});
  const cable:Item[]=[],vents:Item[]=[],fixtures:Item[]=[],service:Item[]=[],recess:Item[]=[];
  if(inside&&!tunnelV2){for(let s=a+2;s<a+CHUNK;s+=4)for(const side of [-1,1]){cable.push({s,o:side*(HALF_WIDTH-.24),y:4.85,x:.13,h:.18,z:3.94},{s,o:side*(HALF_WIDTH-.24),y:4.53,x:.10,h:.10,z:3.94});}for(let s=a+4;s<a+CHUNK;s+=8)for(const side of [-1,1]){fixtures.push({s,o:side*2.7,y:5.48,x:.23,h:.08,z:2.5});service.push({s,o:side*2.7,y:5.57,x:.32,h:.10,z:2.7});}for(let s=a+12;s<a+CHUNK;s+=32){vents.push({s,o:0,y:5.38,x:2.0,h:.22,z:1.2});for(let j=0;j<7;j+=quality.ventStep)service.push({s:s-.45+j*.15,o:0,y:5.25,x:1.85,h:.045,z:.045});for(const side of [-1,1]){recess.push({s,o:side*(HALF_WIDTH+.48),y:1.35,x:.055,h:2.3,z:1.25});service.push({s,o:side*(HALF_WIDTH+.38),y:1.25,x:.08,h:1.8,z:.85});fixtures.push({s,o:side*(HALF_WIDTH+.30),y:2.65,x:.10,h:.12,z:.75});}}}
+ yield g;
  batch(this.tunnelDark,vents.concat(recess));batch(this.tunnelService,cable.concat(service));batch(this.tunnelWhite,fixtures);
  if(pavementFx){batch(this.rubber,tracks);batch(this.seam,seams);}batch(this.steel,rails);batch(this.reflector,reflectors);batch(this.concrete,beams);flush();
  }
