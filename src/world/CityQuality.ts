@@ -1,1 +1,1 @@
-export function cityQuality(profile:string|null){const low=profile==='low'||profile==='eco';return low?{behind:2,ahead:4,compactLights:true,halos:false}:{behind:3,ahead:5,compactLights:false,halos:true};}
+export function cityQuality(profile:string|null){const low=profile==='low'||profile==='eco';const arcade=profile==='arcade';return low||arcade?{behind:2,ahead:4,compactLights:true,halos:false}:{behind:3,ahead:5,compactLights:false,halos:true};}
