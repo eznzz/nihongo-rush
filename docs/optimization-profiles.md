@@ -98,3 +98,5 @@ Road projection reuses the centerline delta within each Newton iteration, and he
 Contact shadows select the nearest two eligible lights in one stable linear scan using a reusable array, preserving horizontal eligibility and three-dimensional ranking. Geometry shadow uploads reuse the attribute-name list. Shadow source counts, opacity, projection and geometry are unchanged. Verify equal-distance tie order and shadow parity in shared profiles.
 
 Tire effects reuse smoke direction, calibration inverse matrix and existing wheel history vectors; exhaust smoke shares its outlet normalization per frame. Particle counts, random sampling, lifetimes and visual settings are unchanged. Added float HDR channel regression coverage for texture resizing.
+
+Frame diagnostics reuse the existing road projection, avoid a temporary shader-key array and compute the slowest-one-percent mean without slicing. GPU profiler nested measurements no longer close a query owned by an outer measurement. Diagnostic metrics and render passes are retained; validate nested queries and trace parity.
