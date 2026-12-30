@@ -72,3 +72,5 @@ Arcade traffic LOD now uses dedicated 25 m / 70 m thresholds (previously shared 
 Arcade city batches retain building placement, signs and both rooftop beacons. Empty beacon/halo batches are skipped, and static chunk transforms are frozen in Arcade independently of the world performance flag. Preserve rooftop beacon count and placement in future optimizations. Validate skyline visibility and chunk streaming before acceptance.
 
 Texture budget consistency: direct Arcade texture-limit calls resolve to the existing Eco category matrix, including atlas sizing. Model texture traversal deduplicates shared materials per pass while preserving shader uniform handling. No light, sign or building counts are changed. Check atlas readability and texture sharpness before visual acceptance.
+
+Traffic wheel preparation avoids unused axle fits for non-NPR cluster scoring, caches axle fits within one preparation pass, and selects the tallest wheel bounds in a linear scan instead of sorting. This shared loader optimization preserves wheel selection criteria and animation; validate all affected vehicle models before merging.
