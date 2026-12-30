@@ -12,21 +12,22 @@ export class TrafficSkidMarks{
  constructor(){
   this.geometry.setAttribute('position',new T.BufferAttribute(this.positions,3).setUsage(T.DynamicDrawUsage));
   this.geometry.setAttribute('markAlpha',new T.BufferAttribute(this.alpha,1).setUsage(T.DynamicDrawUsage));
-  this.geometry.setDrawRange(0,LIMIT*6);
+  this.geometry.setDrawRange(0,0);
   const material=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,vertexShader:`attribute float markAlpha;varying float vAlpha;void main(){vAlpha=markAlpha;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying float vAlpha;void main(){gl_FragColor=vec4(vec3(.012,.012,.014),vAlpha);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>}`});
   this.mesh=new T.Mesh(this.geometry,material);this.mesh.name='npc-collision-skid-marks';this.mesh.frustumCulled=false;this.root.add(this.mesh);
  }
  add(slot:number,wheels:readonly T.Vector3[],intensity:number){
   if(!(intensity>0)){this.clearSlot(slot);return;}
+  let dirty=false;
   for(let i=0;i<wheels.length;i++){
    const key=slot+':'+i,next=wheels[i],last=this.previous.get(key);
    if(last){const dx=next.x-last.x,dz=next.z-last.z,len=Math.hypot(dx,dz);if(len>.035&&len<1.5){const nx=-dz/len*.095,nz=dx/len*.095,k=this.cursor*18;
     this.positions.set([last.x+nx,last.y+.006,last.z+nz,last.x-nx,last.y+.006,last.z-nz,next.x+nx,next.y+.006,next.z+nz,last.x-nx,last.y+.006,last.z-nz,next.x-nx,next.y+.006,next.z-nz,next.x+nx,next.y+.006,next.z+nz],k);
-    this.alpha.set([intensity,intensity,intensity,intensity,intensity,intensity],this.cursor*6);this.cursor=(this.cursor+1)%LIMIT;this.count=Math.min(LIMIT,this.count+1);
-   }else if(len>=1.5)this.previous.delete(key);}
-   this.previous.set(key,next.clone());
+    this.alpha.fill(intensity,this.cursor*6,this.cursor*6+6);dirty=true;this.cursor=(this.cursor+1)%LIMIT;this.count=Math.min(LIMIT,this.count+1);
+   }}
+   if(last)last.copy(next);else this.previous.set(key,next.clone());
   }
-  this.geometry.getAttribute('position').needsUpdate=true;this.geometry.getAttribute('markAlpha').needsUpdate=true;
+  if(dirty){this.geometry.setDrawRange(0,this.count*6);this.geometry.getAttribute('position').needsUpdate=true;this.geometry.getAttribute('markAlpha').needsUpdate=true;}
  }
  clearSlot(slot:number){for(let i=0;i<4;i++)this.previous.delete(slot+':'+i);}
  get segmentCount(){return this.count;}

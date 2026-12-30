@@ -43,13 +43,13 @@ export class ExpresswayLighting{
  const stations=inside||underpass?Array.from({length:count*2},(_,i)=>({s:id*CHUNK+(Math.floor(i/2)+.5)*CHUNK/count,side:i%2?1:-1})):streetFixtureStations(id);
  for(const {s:at,side} of stations){const offset=modern?TUNNEL_FIXTURE_OFFSET:inside?4.7:underpass?UNDERPASS_FIXTURE_OFFSET:STREET_POLE_OFFSET-STREET_EMITTER_INSET;candidates.push({s:at,side,inside,offset,height:modern?TUNNEL_FIXTURE_HEIGHT-.05:inside?5.5:underpass?UNDERPASS_FIXTURE_HEIGHT-.07:0,distance:0,key:at+':'+side,rank:0,position:inside||underpass?point(at,side*offset):streetLightAnchor(at,side)});}
  }}
- const inParking=parkingEnabled()&&parkingSeparated(s)&&playerOffset<-HALF_WIDTH-PARKING.gap/2;
- for(const c of candidates){c.distance=Math.hypot(c.s-s,c.side*c.offset-(parkingEnabled()?playerOffset:0));c.rank=c.amenity?c.distance-(c.amenity==='shelter'?55:0):c.distance-(continuous?direction*(c.s-s)*.48:0);}
+ const parking=parkingEnabled(),inParking=parking&&parkingSeparated(s)&&playerOffset<-HALF_WIDTH-PARKING.gap/2;
+ for(const c of candidates){c.distance=Math.hypot(c.s-s,c.side*c.offset-(parking?playerOffset:0));c.rank=c.amenity?c.distance-(c.amenity==='shelter'?55:0):c.distance-(continuous?direction*(c.s-s)*.48:0);}
  candidates.sort((a,b)=>a.rank-b.rank);
  const local=candidates.filter(c=>c.amenity&&inParking&&c.distance<(c.amenity==='shelter'?65:12)).slice(0,Math.min(3,Math.max(1,lights.length-2)));
  const eligible=[...local,...candidates.filter(c=>!c.amenity)];
  // Keep local slots and reserve one third of the bank for forward pairs.
- const covered=zone(s,this.cuttingEnabled)===1||zone(s,this.cuttingEnabled)===2||cuttingChunk(Math.floor(s/CHUNK),this.cuttingEnabled,false),step=covered?16:40;
+ const currentZone=zone(s,this.cuttingEnabled),covered=currentZone===1||currentZone===2||cuttingChunk(Math.floor(s/CHUNK),this.cuttingEnabled,false),step=covered?16:40;
  let targets=eligible.slice(0,lights.length);
  if(continuous&&covered&&lights.length>=6){
   const reserve=2*Math.floor(lights.length/6),near=eligible.slice(0,lights.length-reserve),used=new Set(near);
@@ -63,7 +63,7 @@ export class ExpresswayLighting{
  this.lastUpdate=now;this.lastS=s;
  const identity=(c:typeof candidates[number])=>c.key;
  if(reset)for(const l of lights){this.slots.delete(l);l.intensity=0;}
- const remaining=targets.filter(c=>!lights.some(l=>this.slots.get(l)?.key===identity(c)));
+ const occupied=new Set(lights.map(l=>this.slots.get(l)?.key));const remaining=targets.filter(c=>!occupied.has(identity(c)));
  for(const l of lights){
   let slot=this.slots.get(l),c=targets.find(c=>identity(c)===slot?.key);
   if(!c&&slot&&slot.gain>0){const next=advanceLightGain(slot.gain,dt,false);l.intensity*=next/slot.gain;slot.gain=next;if(next>0)continue;}
