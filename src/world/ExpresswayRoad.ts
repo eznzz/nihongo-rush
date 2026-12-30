@@ -234,18 +234,18 @@ export class ExpresswayRoad{
  private startupGeneratorMaxMs=0;private startupDisposalMaxMs=0;private generatorStage='begin';private stageMaxMs:Record<string,number>={};
  enableRollingCache(){this.startupGeneratorMaxMs=this.maxGeneratorStepMs;this.startupDisposalMaxMs=this.maxDisposalStepMs;this.maxGeneratorStepMs=0;this.maxDisposalStepMs=0;this.stageMaxMs={};this.rolling=true;}
  update(s:number){if(this.disposed||!Number.isFinite(s)||Math.abs(s)>1e8)return;const c=Math.floor(s/CHUNK),initial=!Number.isFinite(this.center),jump=Math.abs(c-this.center)>1;this.center=c;
- const wanted=[c,c+1,c-1,c+2];
+ const wanted=[c,c+1,c-1];
  for(const id of wanted){const cached=this.preloaded.get(id)??this.warmChunks.get(id);if(cached){if(this.preloaded.has(id))this.preloadHits++;this.preloaded.delete(id);this.warmChunks.delete(id);this.chunks.set(id,cached);this.root.add(cached);}}
  if(this.building&&(this.building.id<c-3||this.building.id>c+(this.rolling?12:5)||((initial||jump)&&this.building.id!==c)))this.cancelBuild();
  const deadline=performance.now()+2;let completed=0;
  while(completed<(initial||jump?3:1)){
- if(!this.building){const i=wanted.find(i=>!this.chunks.has(i));if(i===undefined){if(!this.rolling)break;const next=Array.from({length:3},(_,j)=>c+3+j).find(id=>!this.chunks.has(id)&&!this.preloaded.has(id)&&!this.warmChunks.has(id));if(next===undefined)break;this.rollingBuilds++;this.building={id:next,job:this.make(next)};}else{this.runtimeBuilds++;this.building={id:i,job:this.make(i)};}}
+ if(!this.building){const i=wanted.find(i=>!this.chunks.has(i));if(i===undefined){if(!this.rolling)break;const next=Array.from({length:2},(_,j)=>c+2+j).find(id=>!this.chunks.has(id)&&!this.preloaded.has(id)&&!this.warmChunks.has(id));if(next===undefined)break;this.rollingBuilds++;this.building={id:next,job:this.make(next)};}else{this.runtimeBuilds++;this.building={id:i,job:this.make(i)};}}
  const build=this.building;const urgent=initial||jump||build.id===c;
- do{const start=performance.now();const result=build.job.next();const elapsed=performance.now()-start;this.maxGeneratorStepMs=Math.max(this.maxGeneratorStepMs,elapsed);this.stageMaxMs[this.generatorStage]=Math.max(this.stageMaxMs[this.generatorStage]??0,elapsed);build.group=result.value;if(result.done){if(build.id>c+2){this.pinnedIds.add(build.id);this.preloaded.set(build.id,result.value);}else{this.chunks.set(build.id,result.value);this.root.add(result.value);}this.building=undefined;completed++;break;}}while(urgent||performance.now()<deadline);
+ do{const start=performance.now();const result=build.job.next();const elapsed=performance.now()-start;this.maxGeneratorStepMs=Math.max(this.maxGeneratorStepMs,elapsed);this.stageMaxMs[this.generatorStage]=Math.max(this.stageMaxMs[this.generatorStage]??0,elapsed);build.group=result.value;if(result.done){if(build.id>c+1){this.pinnedIds.add(build.id);this.preloaded.set(build.id,result.value);}else{this.chunks.set(build.id,result.value);this.root.add(result.value);}this.building=undefined;completed++;break;}}while(urgent||performance.now()<deadline);
  if(this.building||(!initial&&!jump&&performance.now()>=deadline))break;
  }
- for(const [i,g] of this.chunks)if(i<c-1||i>c+2){this.root.remove(g);this.chunks.delete(i);if(this.pinnedIds.has(i))this.preloaded.set(i,g);else this.warmChunks.set(i,g);}
- while(this.pinnedIds.size>12){const id=[...this.pinnedIds].filter(id=>!this.chunks.has(id)).sort((a,b)=>Math.abs(b-c)-Math.abs(a-c))[0];if(id===undefined)break;this.pinnedIds.delete(id);const g=this.preloaded.get(id);if(g){this.preloaded.delete(id);this.deferRelease(g);}}
+ for(const [i,g] of this.chunks)if(i<c-1||i>c+1){this.root.remove(g);this.chunks.delete(i);if(this.pinnedIds.has(i))this.preloaded.set(i,g);else this.warmChunks.set(i,g);}
+ while(this.pinnedIds.size>8){const id=[...this.pinnedIds].filter(id=>!this.chunks.has(id)).sort((a,b)=>Math.abs(b-c)-Math.abs(a-c))[0];if(id===undefined)break;this.pinnedIds.delete(id);const g=this.preloaded.get(id);if(g){this.preloaded.delete(id);this.deferRelease(g);}}
  while(this.warmChunks.size>this.warmLimit){const first=this.warmChunks.keys().next();if(first.done)break;const g=this.warmChunks.get(first.value)!;this.warmChunks.delete(first.value);this.deferRelease(g);}
  this.hiddenDetails=0;if(this.perfV8)for(const g of this.chunks.values())for(const obj of (g.userData.detailObjects??[]) as T.Object3D[]){const {start,end,limit}=obj.userData.detailRange;obj.visible=detailVisible(s,start,end,limit,obj.visible);if(!obj.visible)this.hiddenDetails++;}
  this.drainDisposal(performance.now()+.5);
