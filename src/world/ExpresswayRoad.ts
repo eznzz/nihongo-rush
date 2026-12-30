@@ -248,7 +248,7 @@ export class ExpresswayRoad{
  while(this.pinnedIds.size>8){const id=[...this.pinnedIds].filter(id=>!this.chunks.has(id)).sort((a,b)=>Math.abs(b-c)-Math.abs(a-c))[0];if(id===undefined)break;this.pinnedIds.delete(id);const g=this.preloaded.get(id);if(g){this.preloaded.delete(id);this.deferRelease(g);}}
  while(this.warmChunks.size>this.warmLimit){const first=this.warmChunks.keys().next();if(first.done)break;const g=this.warmChunks.get(first.value)!;this.warmChunks.delete(first.value);this.deferRelease(g);}
  this.hiddenDetails=0;if(this.perfV8)for(const g of this.chunks.values())for(const obj of (g.userData.detailObjects??[]) as T.Object3D[]){const {start,end,limit}=obj.userData.detailRange;obj.visible=detailVisible(s,start,end,limit,obj.visible);if(!obj.visible)this.hiddenDetails++;}
- this.drainDisposal(performance.now()+.5);
+ this.drainDisposal(performance.now()+.25);
  }
 }
 
