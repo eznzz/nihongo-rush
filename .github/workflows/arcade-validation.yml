@@ -1,8 +1,5 @@
 name: Arcade validation
 on:
-  push:
-    branches:
-      - arcade/materials-npc
   pull_request:
     branches:
       - main
@@ -13,10 +10,13 @@ on:
       - 'tsconfig.json'
       - '.github/workflows/arcade-validation.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
-  validate:
+  arcade-validate:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
