@@ -1,7 +1,9 @@
+import {ARCADE_PROFILE} from '../rendering/ArcadeProfile';
 export function trafficLod(profile:string|null,distance:number,current?:number,cinematicLod=profile==='cinematic'){
  const economy=profile==='low'||profile==='eco'||profile==='arcade';
  if(!economy&&!cinematicLod)return 0;
- const near=economy?35:40,far=economy?100:90,hysteresis=10;
+ const arcade=profile==='arcade';
+ const near=arcade?ARCADE_PROFILE.trafficLodNear:economy?35:40,far=arcade?ARCADE_PROFILE.trafficLodFar:economy?100:90,hysteresis=10;
  if(current===0&&distance<near+hysteresis)return 0;
  if(current===2&&distance>far-hysteresis)return 2;
  if(current===1&&distance>=near-hysteresis&&distance<=far+hysteresis)return 1;

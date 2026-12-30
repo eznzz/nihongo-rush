@@ -66,3 +66,5 @@ The Arcade validation workflow runs TypeScript, unit tests and production build 
 See [Arcade performance acceptance](arcade-acceptance.md) for the repeatable measurement protocol.
 
 Arcade material safety: diffuse NPC conversion preserves baked light maps and excludes stencil, clipping, wireframe and nonstandard blending. Both vehicle paths exclude all morph channels and protected ancestor assemblies. Player rubber simplification clones eligible materials per vehicle instead of mutating shared source assets; materials shared with protected meshes are excluded. This is a static safety pass, pending runtime validation.
+
+Arcade traffic LOD now uses dedicated 25 m / 70 m thresholds (previously shared Eco 35 m / 100 m), retaining 10 m hysteresis and existing generated assets. Other profiles are unchanged. Verify transition visibility and traffic geometry cost at fixed scale before acceptance. Material tests now cover clone isolation, baked lighting and protected render state.
