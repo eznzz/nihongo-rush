@@ -7,7 +7,7 @@ function hasSpecialState(m:T.MeshStandardMaterial){
  return m instanceof T.MeshPhysicalMaterial||m.transparent||m.opacity!==1||m.alphaTest>0||!!m.alphaMap||!!m.envMap||!!m.emissiveMap||m.emissive.getHex()!==0||m.onBeforeCompile!==T.Material.prototype.onBeforeCompile||m.customProgramCacheKey!==T.Material.prototype.customProgramCacheKey||m.blending!==T.NormalBlending||m.stencilWrite||!!m.clippingPlanes?.length||m.wireframe||protectedName.test(m.name);
 }
 function protectedMesh(o:T.Mesh){
- if(o instanceof T.SkinnedMesh||Object.values(o.geometry.morphAttributes).some(a=>a.length>0))return true;
+ if(o instanceof T.SkinnedMesh||Object.values(o.geometry.morphAttributes).some(a=>(a?.length??0)>0))return true;
  for(let parent:T.Object3D|null=o;parent;parent=parent.parent)if(protectedName.test(parent.name))return true;
  return false;
 }
