@@ -60,7 +60,7 @@ import { VehicleLod } from './vehicle/VehicleLod';
 import { optimizeBody, setEconomyMaterials } from './vehicle/OptimizeBody';
 import { registerCache } from './core/AssetCache';
 import { cars, selectCar } from './vehicle/CarCatalog';
-const params=new URLSearchParams(location.search);if(!params.has('map')&&(params.has('car')||params.has('cars')))params.set('map','expressway');if(!params.has('parkingArea'))params.set('parkingArea','1');if(!params.has('fixedScale'))params.set('fixedScale','1');const fxTest=params.get('fxTest');const control=fxTest!==null&&['a','b','c','d'].includes(fxTest);const selected=selectCar(params.get('car'));const calibrated=selected.id==='240sx';
+const params=new URLSearchParams(location.search);if(!params.has('map')&&(params.has('car')||params.has('cars')))params.set('map','expressway');if(!params.has('parkingArea'))params.set('parkingArea','1');if(!params.has('fixedScale'))params.set('fixedScale','1');const perfMode=params.get('perfMode')==='1';if(perfMode)for(const key of ['lighting','liveReflection','geometryShadows','contactShadows','speedBlur','filmGrain','speedFx','traffic','npcLights','cityLights','roadDetail','pavementFx','pbrAsphalt','continuousLighting','tireFx','collisionFx','gantryComposite','cameraCollision','trafficModels','cinematic','cinemaV14','preloadWorld'])params.set(key,'0');const fxTest=params.get('fxTest');const control=fxTest!==null&&['a','b','c','d'].includes(fxTest);const selected=selectCar(params.get('car'));const calibrated=selected.id==='240sx';
 const cacheReady=registerCache();
 const qualityParam=new URLSearchParams(location.search).get('quality');
 const requestedProfile=qualityParam==='low'||qualityParam==='eco'?qualityParam:'cinematic';
