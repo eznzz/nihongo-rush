@@ -31,3 +31,20 @@ Road, parking and detail generation yield between major stages. City chunks are 
 ## Validation
 
 Use `npm test` and `npm run build`. For visual checks compare FPS, frame time percentiles, GPU time, shadow timings, shader program count and long-frame spikes at fixed scale.
+
+## Handoff status
+
+Current repository baseline is the optimized cinematic profile with fixed scale enabled by default. The isolated arcade profile is launched with `?quality=arcade&profile=arcade`.
+
+Recent optimization commits:
+
+- `d45863d` — optimized cinematic defaults;
+- `68f066e` — low-resolution live reflection mode;
+- `724468a` — compact tunnel detail spacing for arcade;
+- `0c09922` — economical NPC LOD for arcade;
+- `d2e3492` — compact city LOD for arcade;
+- `ecb4553` — centralized arcade flags at startup;
+- `a1543e0` — centralized city, shadow and reflection budgets;
+- `dd140cf` — arcade profile regression coverage.
+
+Before visual acceptance, run `npm test` and `npm run build`, then compare cinematic and arcade at fixed scale on open expressway, parking and tunnel scenes.
