@@ -60,3 +60,5 @@ Road concrete uses the Arcade diffuse factory. Asphalt remains Standard because 
 ## Arcade validation gate
 
 Run `npm ci`, `npm test`, `npx tsc --noEmit`, and `npm run build` on the development branch before merging. Compare cinematic and arcade at identical fixed scale, vehicle, camera, traffic and route. Record open expressway, parking and tunnel FPS, p95 frame time, GPU time and shader program counts; verify lights, markings, signs, collisions and streaming. No performance gain is accepted without measurements.
+
+The Arcade validation workflow runs TypeScript, unit tests and production build without deployment. A successful CI run is required before visual acceptance; it does not replace GPU measurements.
