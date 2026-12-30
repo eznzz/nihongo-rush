@@ -56,7 +56,7 @@ export class ParkingArea{
   this.large=atlas.decal('large');
  }
  private preparePaint(){if(this.paintTexture)return;const n=roadTextureCap(128,this.quality),canvas=document.createElement('canvas');canvas.width=canvas.height=n;const ctx=canvas.getContext('2d')!,im=ctx.createImageData(n,n);let seed=731;for(let i=0;i<im.data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const v=218+(seed>>>24)%38;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}ctx.putImageData(im,0,0);const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.userData.textureCategory='environment';this.paintTexture=map;this.paint.map=map;this.paint.needsUpdate=true;}
- add(g:T.Group,id:number,asphalt:T.MeshStandardMaterial,concrete:T.Material,steel:T.Material,box:T.BoxGeometry,panel:T.Material,modernScreen=true,screenEnabled=true){
+ *add(g:T.Group,id:number,asphalt:T.MeshStandardMaterial,concrete:T.Material,steel:T.Material,box:T.BoxGeometry,panel:T.Material,modernScreen=true,screenEnabled=true){
   if(!parkingEnabled())return;
   const offset=parkingSiteForRange(id*CHUNK,(id+1)*CHUNK);if(offset===undefined)return;
   const PARKING={...BASE_PARKING,start:BASE_PARKING.start+offset,split:BASE_PARKING.split+offset,join:BASE_PARKING.join+offset,end:BASE_PARKING.end+offset};
@@ -94,6 +94,7 @@ export class ParkingArea{
   const main=flat(-HALF_WIDTH),inner=flat(-HALF_WIDTH-PARKING.gap);
   // Shared station/height basis: widened asphalt is contiguous with the main carriageway.
   add(a,b,parkingOuter,main,0,0,this.asphalt);
+  yield g;
   add(a,b,parkingOuter,parkingOuter,-1.2,0,concrete);
   add(Math.max(a,PARKING.split),Math.min(b,PARKING.join),s=>parkingOuter(s)-parkingSidewalkWidth(s),parkingOuter,.16,.16,this.paving);
   for(const edge of [parkingOuter,(s:number)=>parkingOuter(s)-parkingSidewalkWidth(s)])add(Math.max(a,PARKING.split),Math.min(b,PARKING.join),edge,edge,0,.16,concrete);
@@ -107,6 +108,7 @@ export class ParkingArea{
   const profile=[[0,0],[0,.18],[.16,.52],[.23,1.05],[.45,1.05],[.52,.52],[.68,.18],[.68,0]];
   for(let i=1;i<profile.length;i++){const [x,y]=profile[i-1],[u,v]=profile[i];add(a,b,s=>parkingBoundary(s)-x,s=>parkingBoundary(s)-u,y,v,barrier);}
   acoustic(a,b,s=>parkingBoundary(s)-.34,-1);
+  yield g;
   for(const s of [PARKING.start,PARKING.end])if(s>=a&&s<=b)g.add(barrierEnd(s,parkingBoundary(s),-1,barrier));
   const c=Math.max(a,PARKING.split),d=Math.min(b,PARKING.join);
   if(d>c){
@@ -149,6 +151,7 @@ export class ParkingArea{
    }
 
   }
+  yield g;
   const fixtures=parkingFixtures(id,true),items:{s:number;o:number;y:number;x:number;h:number;z:number}[]=[];
   for(const f of fixtures){const base=point(f.s,f.post),head=point(f.s,f.o);const delta=head.y-base.y;
    items.push({s:f.s,o:f.post,y:(f.y+delta)/2,x:.13,h:f.y+delta,z:.13},{s:f.s,o:(f.o+f.post)/2,y:f.y+.08,x:1.3,h:.12,z:.12});
@@ -265,6 +268,7 @@ export class ParkingArea{
   instances(faces(this.objectMat('bollardSide'),this.objectMat('bollardSide'),metal,this.objectMat('bollardSide')),bollards);
   for(const [ends,mat] of [[yellow,this.objectMat('cushionFront')],[rear,this.objectMat('cushionRear')]] as const)instances(faces(this.dark,this.dark,this.dark,mat),ends);
   instances(steel,props);instances(steel,benchSupports,undefined,120);
+  yield g;
   // Signs facing the sidewalk / approaching driver, independent of the facade UV.
   const wcSign=(s:number,depth:number,y:number,w:number,h:number,key:string)=>{
    if(s<a||s>=b)return;const o=parkingOuter(s)-1.5-depth,p=point(s,o),q=point(s+1,o),mesh=new T.Mesh(new T.PlaneGeometry(w,h),this.signs.get(key)!);
@@ -281,6 +285,7 @@ export class ParkingArea{
   instances(steel,items);instances(this.emitter,fixtures.map(f=>({s:f.s,o:f.o,y:f.y,x:.42,h:.12,z:.65})));
   for(const child of g.children.slice(before))fallback.add(child);
   if(fallback.children.length)g.add(fallback);
+  yield g;
 
  }
  dispose(){this.atlas?.dispose();for(const mat of this.extras.values())mat.dispose();this.frontWhite.dispose();this.frontBlue.dispose();this.roofMat.dispose();this.binMat.dispose();this.paving.dispose();this.wcWall.dispose();this.wcDoor.dispose();this.barrierMaterial?.dispose();this.asphalt?.dispose();this.paintTexture?.dispose();this.paint.dispose();this.screen.dispose();this.hazard.dispose();this.machine.dispose();this.blue.dispose();this.dark.dispose();this.wood.dispose();this.glass.dispose();this.emitter.dispose();}
