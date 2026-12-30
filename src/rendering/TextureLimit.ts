@@ -16,8 +16,8 @@ export function resizeRgba(data:Uint8Array,width:number,height:number,w:number,h
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
  const x0=Math.floor(x*width/w),x1=Math.max(x0+1,Math.floor((x+1)*width/w));
  const y0=Math.floor(y*height/h),y1=Math.max(y0+1,Math.floor((y+1)*height/h));
- const sums=[0,0,0,0];for(let sy=y0;sy<y1;sy++)for(let sx=x0;sx<x1;sx++)for(let c=0;c<4;c++)sums[c]+=data[(sy*width+sx)*4+c];
- for(let c=0;c<4;c++)result[(y*w+x)*4+c]=Math.round(sums[c]/((x1-x0)*(y1-y0)));
+ let r=0,g=0,b=0,a=0;for(let sy=y0;sy<y1;sy++)for(let sx=x0;sx<x1;sx++){const i=(sy*width+sx)*4;r+=data[i];g+=data[i+1];b+=data[i+2];a+=data[i+3];}
+ const count=(x1-x0)*(y1-y0),i=(y*w+x)*4;result[i]=Math.round(r/count);result[i+1]=Math.round(g/count);result[i+2]=Math.round(b/count);result[i+3]=Math.round(a/count);
  }return result;
 }
 // Resize decoded material images without changing geometry, UVs or sampler settings.
@@ -33,10 +33,10 @@ export function capLoadedTexture(texture:T.Texture,limit:number){
  if(texture instanceof T.DataTexture&&texture.format===T.RGBAFormat&&texture.mipmaps.length===0&&(texture.type===T.HalfFloatType||texture.type===T.FloatType)){
   // HDR sources: preserve linear values, including values above one.
   const data=texture.type===T.HalfFloatType?new Uint16Array(w*h*4):new Float32Array(w*h*4);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let c=0;c<4;c++){
-   const ix=Math.floor((x+.5)*image.width/w),iy=Math.floor((y+.5)*image.height/h);
-   data[(y*w+x)*4]=image.data[(iy*image.width+ix)*4+c];
-  }
+  for(let y=0;y<h;y++){const iy=Math.floor((y+.5)*image.height/h);for(let x=0;x<w;x++){
+   const ix=Math.floor((x+.5)*image.width/w),src=(iy*image.width+ix)*4,dst=(y*w+x)*4;
+   for(let c=0;c<4;c++)data[dst+c]=image.data[src+c];
+  }}
   texture.source.data={data,width:w,height:h};texture.needsUpdate=true;return;
  }
  if(texture instanceof T.CompressedTexture||texture instanceof T.DataTexture||texture instanceof T.CubeTexture){console.warn('Unsupported oversized texture',texture.name,limit);return;}

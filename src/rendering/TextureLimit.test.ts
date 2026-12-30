@@ -20,3 +20,8 @@ it('handles shared materials and shader uniforms across meshes',()=>{
  const root=new T.Group();root.add(new T.Mesh(new T.BoxGeometry(),material),new T.Mesh(new T.BoxGeometry(),material));
  limitModelTextures(root,4,'arcade');expect(map.image.width).toBe(4);expect(map.image.height).toBe(4);
 });
+
+it('preserves all RGBA channels when averaging an odd-sized image',()=>{
+ const pixels=new Uint8Array([0,10,20,30, 20,30,40,50, 100,110,120,130, 40,50,60,70, 60,70,80,90, 200,210,220,230]);
+ expect(Array.from(resizeRgba(pixels,3,2,2,1))).toEqual([20,30,40,50,95,105,115,125]);
+});
