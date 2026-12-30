@@ -1,5 +1,3 @@
-import type {URLSearchParams} from 'url';
-
 export const ARCADE_PROFILE={
   textureProfile:'eco',
   secondaryEffectDensity:.4,
