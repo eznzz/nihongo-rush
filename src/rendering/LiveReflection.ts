@@ -1,6 +1,7 @@
+import {ARCADE_PROFILE} from './ArcadeProfile';
 import * as T from 'three';
 import {ReflectionSchedule} from './ReflectionSchedule';
-const target=()=>{const low=typeof location!=='undefined'&&new URLSearchParams(location.search).get('reflectionSimple')==='1';const size=low?32:64;return new T.WebGLCubeRenderTarget(size,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});};
+const target=()=>{const low=typeof location!=='undefined'&&new URLSearchParams(location.search).get('reflectionSimple')==='1';const size=low?ARCADE_PROFILE.reflectionSize:64;return new T.WebGLCubeRenderTarget(size,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});};
 export class LiveReflection {
  private front=target();private back=target();private probe=new T.CubeCamera(.2,100,this.back);
  private schedule=new ReflectionSchedule();private last=new T.Vector3(Infinity,0,0);private materials=new Map<T.MeshStandardMaterial,{map:T.Texture|null,intensity:number}>();private pos=new T.Vector3();private cycleMs=0;
