@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {describe,it,expect} from 'vitest';
-import {arcadeDiffuseMaterial,simplifyArcadeNpcMaterials,arcadeSurfaceMaterial} from './ArcadeMaterials';
+import {arcadeDiffuseMaterial,simplifyArcadeNpcMaterials,arcadeSurfaceMaterial,stripArcadeSurfaceLayers} from './ArcadeMaterials';
 
 describe('arcade NPC diffuse materials',()=>{
  it('shares conversions and preserves color and base texture',()=>{
@@ -31,4 +31,11 @@ it('uses diffuse static surfaces only in arcade',()=>{
  const arcade=arcadeSurfaceMaterial('arcade',params);
  expect(arcade).toBeInstanceOf(T.MeshLambertMaterial);expect(arcade.map).toBe(map);expect(arcade.side).toBe(T.DoubleSide);
  for(const profile of ['cinematic','eco','low',null])expect(arcadeSurfaceMaterial(profile,params)).toBeInstanceOf(T.MeshStandardMaterial);
+});
+
+it('strips tunnel secondary layers without replacing material or albedo',()=>{
+ const map=new T.Texture(),normalMap=new T.Texture(),roughnessMap=new T.Texture();
+ const m=new T.MeshStandardMaterial({map,normalMap,roughnessMap,metalness:.4,emissive:0x123456});
+ stripArcadeSurfaceLayers(m,'cinematic');expect(m.normalMap).toBe(normalMap);
+ stripArcadeSurfaceLayers(m,'arcade');expect(m.map).toBe(map);expect(m.normalMap).toBeNull();expect(m.roughnessMap).toBeNull();expect(m.metalness).toBe(0);expect(m.emissive.getHex()).toBe(0x123456);expect(m).toBeInstanceOf(T.MeshStandardMaterial);
 });

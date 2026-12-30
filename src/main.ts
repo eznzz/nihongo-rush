@@ -162,7 +162,7 @@ async function boot(){
  const assets=[{file:'nissan_180sx.glb',length:4.52},{file:'nissan_s15_drift.glb',length:4.45},{file:'porsche_911_rauh-welt.glb',length:4.3}];
  const parkedAssets=await Promise.allSettled(assets.slice(0,Math.min(3,carCount-1)).map(async a=>{
  const {scene:car}=await loader().loadAsync(import.meta.env.BASE_URL+'models/'+a.file+'?v='+__CAR_VERSION__);
- limitModelTextures(car,textureLimit(requestedProfile,'npc'));return alignParkedVehicle(car,a.length);
+ limitModelTextures(car,textureLimit(requestedProfile,'npc'));if(requestedProfile==='arcade'&&!control)simplifyArcadeNpcMaterials(car);return alignParkedVehicle(car,a.length);
  }));
  const available=parkedAssets.flatMap(a=>a.status==='fulfilled'?[a.value]:[]);
  for(const a of parkedAssets)if(a.status==='rejected')console.warn('Parked vehicle unavailable',a.reason);

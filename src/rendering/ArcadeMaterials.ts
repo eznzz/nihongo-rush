@@ -35,3 +35,10 @@ export function arcadeSurfaceMaterial(profile:string|null,params:T.MeshStandardM
  if(side!==undefined)diffuse.side=side;if(vertexColors!==undefined)diffuse.vertexColors=vertexColors;if(fog!==undefined)diffuse.fog=fog;
  return new T.MeshLambertMaterial(diffuse);
 }
+
+// Preserve Standard material identity and atlas shader compatibility while removing secondary maps.
+export function stripArcadeSurfaceLayers(material:T.MeshStandardMaterial,profile:string|null){
+ if(profile!=='arcade')return;
+ material.normalMap=null;material.bumpMap=null;material.roughnessMap=null;material.metalnessMap=null;material.aoMap=null;
+ material.roughness=1;material.metalness=0;material.needsUpdate=true;
+}

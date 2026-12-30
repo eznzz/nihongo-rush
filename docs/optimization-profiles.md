@@ -48,3 +48,7 @@ Recent optimization commits:
 - `dd140cf` — arcade profile regression coverage.
 
 Before visual acceptance, run `npm test` and `npm run build`, then compare cinematic and arcade at fixed scale on open expressway, parking and tunnel scenes.
+
+## Arcade material development (pending visual acceptance)
+
+Arcade uses cached diffuse conversions for eligible NPC and parked-car surfaces, Lambert city facades without a roughness atlas, and Lambert road joints and drains. Tunnel fallback materials retain Standard identity and atlas compatibility while dropping secondary PBR maps. Shared texture generation is unchanged. Player materials, lighting and final visual acceptance remain pending. Run tests and build before merging the development branch.
