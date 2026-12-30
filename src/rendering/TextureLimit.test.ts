@@ -1,6 +1,6 @@
 import {it,expect} from 'vitest';
 import * as T from 'three';
-import {textureLimit,limitedDimensions,resizeRgba,asphaltTextureCap,atlasTextureBudget,limitModelTextures} from './TextureLimit';
+import {capLoadedTexture,textureLimit,limitedDimensions,resizeRgba,asphaltTextureCap,atlasTextureBudget,limitModelTextures} from './TextureLimit';
 it('uses the approved category matrix',()=>{for(const [profile,asphalt,environment,car] of [['cinematic',256,256,512],['eco',256,128,512],['low',128,64,256]] as const){expect(textureLimit(profile,'asphalt')).toBe(asphalt);expect(textureLimit(profile,'environment')).toBe(environment);expect(textureLimit(profile,'player')).toBe(car);expect(textureLimit(profile,'npc')).toBe(car);}});
 it('preserves aspect ratio without enlargement',()=>{expect(limitedDimensions(1024,512,256)).toEqual([256,128]);expect(limitedDimensions(64,32,512)).toEqual([64,32]);});
 
@@ -24,4 +24,9 @@ it('handles shared materials and shader uniforms across meshes',()=>{
 it('preserves all RGBA channels when averaging an odd-sized image',()=>{
  const pixels=new Uint8Array([0,10,20,30, 20,30,40,50, 100,110,120,130, 40,50,60,70, 60,70,80,90, 200,210,220,230]);
  expect(Array.from(resizeRgba(pixels,3,2,2,1))).toEqual([20,30,40,50,95,105,115,125]);
+});
+
+it('preserves HDR RGBA channels and values above one when resizing float textures',()=>{
+ const texture=new T.DataTexture(new Float32Array([2,3,4,1,5,6,7,1,8,9,10,1,11,12,13,1]),2,2,T.RGBAFormat,T.FloatType);
+ capLoadedTexture(texture,1);expect(texture.image.width).toBe(1);expect(texture.image.height).toBe(1);expect(Array.from(texture.image.data)).toEqual([2,3,4,1]);texture.dispose();
 });
