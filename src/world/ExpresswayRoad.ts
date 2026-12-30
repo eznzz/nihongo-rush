@@ -240,7 +240,7 @@ export class ExpresswayRoad{
  const deadline=performance.now()+2;let completed=0;
  while(completed<(initial||jump?3:1)){
  if(!this.building){const i=wanted.find(i=>!this.chunks.has(i));if(i===undefined){if(!this.rolling)break;const next=Array.from({length:2},(_,j)=>c+2+j).find(id=>!this.chunks.has(id)&&!this.preloaded.has(id)&&!this.warmChunks.has(id));if(next===undefined)break;this.rollingBuilds++;this.building={id:next,job:this.make(next)};}else{this.runtimeBuilds++;this.building={id:i,job:this.make(i)};}}
- const build=this.building;const urgent=initial||jump||build.id===c;
+ const build=this.building;
  do{const start=performance.now();const result=build.job.next();const elapsed=performance.now()-start;this.maxGeneratorStepMs=Math.max(this.maxGeneratorStepMs,elapsed);this.stageMaxMs[this.generatorStage]=Math.max(this.stageMaxMs[this.generatorStage]??0,elapsed);build.group=result.value;if(result.done){if(build.id>c+1){this.pinnedIds.add(build.id);this.preloaded.set(build.id,result.value);}else{this.chunks.set(build.id,result.value);this.root.add(result.value);}this.building=undefined;completed++;break;}}while(performance.now()<deadline);
  if(this.building||(!initial&&!jump&&performance.now()>=deadline))break;
  }
