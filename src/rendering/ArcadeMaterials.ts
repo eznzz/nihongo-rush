@@ -22,7 +22,7 @@ export function arcadeDiffuseMaterial(m:T.Material):T.Material{
 export function simplifyArcadeNpcMaterials(root:T.Object3D){
  root.traverse(o=>{
   if(!(o instanceof T.Mesh)||o instanceof T.SkinnedMesh||o.geometry.morphAttributes.position?.length||protectedName.test(o.name))return;
-  for(let parent=o.parent;parent;parent=parent.parent)if(protectedName.test(parent.name))return;
+  for(let parent:T.Object3D|null=o.parent;parent;parent=parent.parent)if(protectedName.test(parent.name))return;
   o.material=Array.isArray(o.material)?o.material.map(arcadeDiffuseMaterial):arcadeDiffuseMaterial(o.material);
  });
 }

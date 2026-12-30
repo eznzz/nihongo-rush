@@ -56,3 +56,7 @@ Arcade uses cached diffuse conversions for eligible NPC and parked-car surfaces,
 Arcade tunnel textures now use a separate albedo-only cache, and the highway light pool is reduced from 18 to 12. Player optimization is restricted to named opaque rubber materials; body paint and light bindings are retained. These changes require visual acceptance.
 
 Road concrete uses the Arcade diffuse factory. Asphalt remains Standard because parking and cutting variants depend on its material properties; the existing Arcade flags disable its PBR layers. NPC conversion excludes custom shader hooks, alpha maps, morph geometry and nested light assemblies. All development-branch changes remain pending build and visual acceptance.
+
+## Arcade validation gate
+
+Run `npm ci`, `npm test`, `npx tsc --noEmit`, and `npm run build` on the development branch before merging. Compare cinematic and arcade at identical fixed scale, vehicle, camera, traffic and route. Record open expressway, parking and tunnel FPS, p95 frame time, GPU time and shader program counts; verify lights, markings, signs, collisions and streaming. No performance gain is accepted without measurements.

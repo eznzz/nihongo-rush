@@ -27,7 +27,7 @@ describe('arcade NPC diffuse materials',()=>{
 });
 
 it('uses diffuse static surfaces only in arcade',()=>{
- const map=new T.Texture(),params={map,color:0x123456,roughness:.9,side:T.DoubleSide};
+ const map=new T.Texture(),params={map,color:0x123456,roughness:.9,side:T.DoubleSide as T.Side};
  const arcade=arcadeSurfaceMaterial('arcade',params);
  expect(arcade).toBeInstanceOf(T.MeshLambertMaterial);expect(arcade.map).toBe(map);expect(arcade.side).toBe(T.DoubleSide);
  for(const profile of ['cinematic','eco','low',null])expect(arcadeSurfaceMaterial(profile,params)).toBeInstanceOf(T.MeshStandardMaterial);
