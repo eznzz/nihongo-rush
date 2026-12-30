@@ -41,3 +41,6 @@ it('strips tunnel secondary layers without replacing material or albedo',()=>{
 });
 
 it('simplifies named player rubber but retains body paint and material identity',()=>{const normalMap=new T.Texture(),rubber=new T.MeshStandardMaterial({normalMap}),paint=new T.MeshStandardMaterial({normalMap});rubber.name='tire rubber';paint.name='body paint';const root=new T.Group(),mesh=new T.Mesh(new T.BoxGeometry(),rubber);root.add(mesh,new T.Mesh(new T.BoxGeometry(),paint));simplifyArcadePlayerMaterials(root);expect(mesh.material).toBe(rubber);expect(rubber.normalMap).toBeNull();expect(paint.normalMap).toBe(normalMap);});
+
+it('preserves custom shaders and alpha mapped materials',()=>{const custom=new T.MeshStandardMaterial();custom.onBeforeCompile=()=>{};const alpha=new T.MeshStandardMaterial({alphaMap:new T.Texture()});expect(arcadeDiffuseMaterial(custom)).toBe(custom);expect(arcadeDiffuseMaterial(alpha)).toBe(alpha);});
+it('preserves meshes nested in light assemblies',()=>{const root=new T.Group(),lamp=new T.Group(),m=new T.MeshStandardMaterial(),mesh=new T.Mesh(new T.BoxGeometry(),m);lamp.name='headlight assembly';lamp.add(mesh);root.add(lamp);simplifyArcadeNpcMaterials(root);expect(mesh.material).toBe(m);});

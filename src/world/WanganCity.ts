@@ -15,7 +15,7 @@ function makeCityProxies(templates:CityShape[],profile:string|null):Building[]{
  const canvas=document.createElement('canvas');canvas.width=roadTextureCap();canvas.height=canvas.width;
  const ctx=canvas.getContext('2d');if(!ctx)throw Error('City facade canvas unavailable');
  ctx.scale(canvas.width/512,canvas.height/512);ctx.fillStyle='#101218';ctx.fillRect(0,0,512,512);
- const roughCanvas=profile==='arcade'?null:document.createElement('canvas');const rough=roughCanvas?.getContext('2d');if(roughCanvas){roughCanvas.width=canvas.width;roughCanvas.height=canvas.height;if(!rough)throw Error('City roughness canvas unavailable');rough.scale(roughCanvas.width/512,roughCanvas.height/512);rough.fillStyle='#e6e6e6';rough.fillRect(0,0,512,512);}
+ const roughCanvas=profile==='arcade'?null:document.createElement('canvas');if(roughCanvas){roughCanvas.width=canvas.width;roughCanvas.height=canvas.height;}const rough=roughCanvas?.getContext('2d');if(roughCanvas){if(!rough)throw Error('City roughness canvas unavailable');rough.scale(roughCanvas.width/512,roughCanvas.height/512);rough.fillStyle='#e6e6e6';rough.fillRect(0,0,512,512);}
  const rows=templates.length, tile=480/rows;
  templates.forEach((t,i)=>{
   const y=16+i*tile, floors=Math.max(2,Math.min(16,Math.round(t.height/3.2)));

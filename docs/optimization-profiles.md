@@ -54,3 +54,5 @@ Before visual acceptance, run `npm test` and `npm run build`, then compare cinem
 Arcade uses cached diffuse conversions for eligible NPC and parked-car surfaces, Lambert city facades without a roughness atlas, and Lambert road joints and drains. Tunnel fallback materials retain Standard identity and atlas compatibility while dropping secondary PBR maps. Shared texture generation is unchanged. Player materials, lighting and final visual acceptance remain pending. Run tests and build before merging the development branch.
 
 Arcade tunnel textures now use a separate albedo-only cache, and the highway light pool is reduced from 18 to 12. Player optimization is restricted to named opaque rubber materials; body paint and light bindings are retained. These changes require visual acceptance.
+
+Road concrete uses the Arcade diffuse factory. Asphalt remains Standard because parking and cutting variants depend on its material properties; the existing Arcade flags disable its PBR layers. NPC conversion excludes custom shader hooks, alpha maps, morph geometry and nested light assemblies. All development-branch changes remain pending build and visual acceptance.
