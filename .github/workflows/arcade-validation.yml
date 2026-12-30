@@ -18,7 +18,7 @@ permissions:
 jobs:
   arcade-validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,3 +29,11 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm test
       - run: npm run build
+      - name: Verify preview output
+        run: test -s dist/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arcade-visual-preview-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
