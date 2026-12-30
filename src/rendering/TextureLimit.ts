@@ -1,11 +1,12 @@
 import * as T from 'three';
+import {ARCADE_PROFILE} from './ArcadeProfile';
 export type TextureCategory='player'|'npc'|'environment'|'asphalt';
 const limits:Record<'eco'|'low'|'cinematic',Record<TextureCategory,number>>={
  eco:{player:512,npc:512,environment:128,asphalt:256},
  low:{player:256,npc:256,environment:64,asphalt:128},
  cinematic:{player:512,npc:512,environment:256,asphalt:256}
 };
-export function textureLimit(profile:string|null,category:TextureCategory){return limits[profile==='eco'||profile==='low'?profile:'cinematic'][category];}
+export function textureLimit(profile:string|null,category:TextureCategory){return limits[profile==='arcade'?ARCADE_PROFILE.textureProfile:profile==='eco'||profile==='low'?profile:'cinematic'][category];}
 export function limitedDimensions(width:number,height:number,limit:number):[number,number]{
  const scale=Math.min(1,limit/Math.max(width,height));return [Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale))];
 }
@@ -53,11 +54,14 @@ export function atlasTextureBudget(profile=previewProfile()){
 }
 export function limitModelTextures(root:T.Object3D,limit:number,profile=previewProfile()){
  const seen=new Set<T.Texture>();
+ const seenMaterials=new Set<T.Material>();
  const visit=(v:unknown)=>{if(!(v instanceof T.Texture)||seen.has(v))return;seen.add(v);
   capLoadedTexture(v,v.userData.textureCategory==='asphalt'?asphaltTextureCap(profile):limit);
  };
  root.traverse(o=>{if(!(o instanceof T.Mesh||o instanceof T.Sprite||o instanceof T.Points||o instanceof T.Line))return;
   for(const material of Array.isArray(o.material)?o.material:[o.material]){
+   if(seenMaterials.has(material))continue;
+   seenMaterials.add(material);
    for(const v of Object.values(material))visit(v);
    if(material instanceof T.ShaderMaterial)for(const u of Object.values(material.uniforms)){if(Array.isArray(u.value))u.value.forEach(visit);else visit(u.value);}
   }

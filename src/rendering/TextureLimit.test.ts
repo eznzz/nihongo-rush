@@ -10,3 +10,13 @@ it('uses profile-specific asphalt caps',()=>{expect(asphaltTextureCap('cinematic
 
 it('caps shared source clones and preserves independent asphalt budget',()=>{const make=()=>new T.DataTexture(new Uint8Array(512*256*4),512,256);const road=make(),wall=make(),clone=wall.clone();road.userData.textureCategory='asphalt';const root=new T.Group();root.add(new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({map:road,roughnessMap:wall})));limitModelTextures(root,64,'low');expect([road.image.width,road.image.height]).toEqual([128,64]);expect([wall.image.width,wall.image.height]).toEqual([64,32]);expect(clone.image).toBe(wall.image);});
 it('derives shared atlas variants without changing UV proportions',()=>{expect(atlasTextureBudget('cinematic')).toEqual({tile:256,width:768,height:512});expect(atlasTextureBudget('eco')).toEqual({tile:128,width:384,height:256});expect(atlasTextureBudget('low')).toEqual({tile:64,width:192,height:128});});
+
+it('resolves Arcade directly to the approved Eco texture budget',()=>{
+ for(const category of ['player','npc','environment','asphalt'] as const)expect(textureLimit('arcade',category)).toBe(textureLimit('eco',category));
+ expect(atlasTextureBudget('arcade')).toEqual(atlasTextureBudget('eco'));
+});
+it('handles shared materials and shader uniforms across meshes',()=>{
+ const map=new T.DataTexture(new Uint8Array(8*8*4),8,8),material=new T.ShaderMaterial({uniforms:{maps:{value:[map,map]}}});
+ const root=new T.Group();root.add(new T.Mesh(new T.BoxGeometry(),material),new T.Mesh(new T.BoxGeometry(),material));
+ limitModelTextures(root,4,'arcade');expect(map.image.width).toBe(4);expect(map.image.height).toBe(4);
+});

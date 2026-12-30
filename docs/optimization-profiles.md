@@ -70,3 +70,5 @@ Arcade material safety: diffuse NPC conversion preserves baked light maps and ex
 Arcade traffic LOD now uses dedicated 25 m / 70 m thresholds (previously shared Eco 35 m / 100 m), retaining 10 m hysteresis and existing generated assets. Other profiles are unchanged. Verify transition visibility and traffic geometry cost at fixed scale before acceptance. Material tests now cover clone isolation, baked lighting and protected render state.
 
 Arcade city batches retain building placement, signs and both rooftop beacons. Empty beacon/halo batches are skipped, and static chunk transforms are frozen in Arcade independently of the world performance flag. Preserve rooftop beacon count and placement in future optimizations. Validate skyline visibility and chunk streaming before acceptance.
+
+Texture budget consistency: direct Arcade texture-limit calls resolve to the existing Eco category matrix, including atlas sizing. Model texture traversal deduplicates shared materials per pass while preserving shader uniform handling. No light, sign or building counts are changed. Check atlas readability and texture sharpness before visual acceptance.
