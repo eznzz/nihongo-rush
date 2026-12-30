@@ -1,0 +1,27 @@
+import * as T from 'three';
+import {describe,it,expect} from 'vitest';
+import {arcadeDiffuseMaterial,simplifyArcadeNpcMaterials} from './ArcadeMaterials';
+
+describe('arcade NPC diffuse materials',()=>{
+ it('shares conversions and preserves color and base texture',()=>{
+  const map=new T.Texture(),m=new T.MeshStandardMaterial({color:0x345678,map});
+  const n=arcadeDiffuseMaterial(m) as T.MeshLambertMaterial;
+  expect(n).toBeInstanceOf(T.MeshLambertMaterial);
+  expect(n.color.equals(m.color)).toBe(true);
+  expect(n.map).toBe(map);
+  expect(arcadeDiffuseMaterial(m)).toBe(n);
+  expect(m).toBeInstanceOf(T.MeshStandardMaterial);
+ });
+ it('preserves special surfaces',()=>{
+  for(const m of [new T.MeshPhysicalMaterial(),new T.MeshStandardMaterial({transparent:true}),new T.MeshStandardMaterial({metalness:1}),new T.MeshStandardMaterial({emissive:0xff0000}),new T.MeshStandardMaterial({alphaTest:.5})])expect(arcadeDiffuseMaterial(m)).toBe(m);
+ });
+ it('preserves named lights and supports material arrays',()=>{
+  const m=new T.MeshStandardMaterial(),root=new T.Group();
+  const lamp=new T.Mesh(new T.BoxGeometry(),m);lamp.name='tail lamp';
+  const body=new T.Mesh(new T.BoxGeometry(),[m,m]);root.add(lamp,body);
+  simplifyArcadeNpcMaterials(root);
+  expect(lamp.material).toBe(m);
+  expect(body.material[0]).toBeInstanceOf(T.MeshLambertMaterial);
+  expect(body.material[0]).toBe(body.material[1]);
+ });
+});
