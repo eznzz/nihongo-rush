@@ -60,14 +60,14 @@ import { VehicleLod } from './vehicle/VehicleLod';
 import { optimizeBody, setEconomyMaterials } from './vehicle/OptimizeBody';
 import { registerCache } from './core/AssetCache';
 import { cars, selectCar } from './vehicle/CarCatalog';
-const params=new URLSearchParams(location.search);if(!params.has('map')&&(params.has('car')||params.has('cars')))params.set('map','expressway');if(!params.has('parkingArea'))params.set('parkingArea','1');if(!params.has('fixedScale'))params.set('fixedScale','1');const optimizedDefault=true;if(optimizedDefault){params.set('profile','cinematic');if(!params.has('shadowSimple'))params.set('shadowSimple','1');if(!params.has('reflectionSimple'))params.set('reflectionSimple','1');}const perfMode=params.get('perfMode')==='1';if(perfMode)for(const key of ['lighting','liveReflection','geometryShadows','contactShadows','speedBlur','filmGrain','speedFx','traffic','npcLights','cityLights','roadDetail','pavementFx','pbrAsphalt','continuousLighting','tireFx','collisionFx','gantryComposite','cameraCollision','trafficModels','cinematic','cinemaV14'])params.set(key,'0');const fxTest=params.get('fxTest');const control=fxTest!==null&&['a','b','c','d'].includes(fxTest);const selected=selectCar(params.get('car'));const calibrated=selected.id==='240sx';
+const params=new URLSearchParams(location.search);if(!params.has('map')&&(params.has('car')||params.has('cars')))params.set('map','expressway');if(!params.has('parkingArea'))params.set('parkingArea','1');if(!params.has('fixedScale'))params.set('fixedScale','1');const optimizedDefault=true;if(optimizedDefault){if(!params.has('profile'))params.set('profile','cinematic');if(!params.has('shadowSimple'))params.set('shadowSimple','1');if(!params.has('reflectionSimple'))params.set('reflectionSimple','1');}const perfMode=params.get('perfMode')==='1';if(perfMode)for(const key of ['lighting','liveReflection','geometryShadows','contactShadows','speedBlur','filmGrain','speedFx','traffic','npcLights','cityLights','roadDetail','pavementFx','pbrAsphalt','continuousLighting','tireFx','collisionFx','gantryComposite','cameraCollision','trafficModels','cinematic','cinemaV14'])params.set(key,'0');const fxTest=params.get('fxTest');const control=fxTest!==null&&['a','b','c','d'].includes(fxTest);const selected=selectCar(params.get('car'));const calibrated=selected.id==='240sx';
 const cacheReady=registerCache();
 const qualityParam=new URLSearchParams(location.search).get('quality');
-const requestedProfile=qualityParam==='low'||qualityParam==='eco'?qualityParam:'cinematic';
+const requestedProfile=qualityParam==='low'||qualityParam==='eco'||qualityParam==='arcade'?qualityParam:'cinematic';
 const graphics=graphicsProfile(requestedProfile);
 const lighting=lightingQuality(requestedProfile);const noLighting=params.get('lighting')==='0';
 const effects=effectsQuality(requestedProfile);
-const textureProfile=requestedProfile==='low'?'low':requestedProfile==='eco'?'eco':'full';
+const textureProfile=requestedProfile==='low'?'low':requestedProfile==='eco'||requestedProfile==='arcade'?'eco':'full';
 const originalModel=control||requestedProfile==='cinematic'||!calibrated||!import.meta.env.PROD;
 const useKtx2=false; // Profile caps require decoded images until capped KTX2 variants are available.
 const fleetOptimized=!control&&requestedProfile!=='cinematic'&&!calibrated&&import.meta.env.PROD&&new URLSearchParams(location.search).get('model')==='optimized';
