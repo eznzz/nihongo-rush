@@ -3,7 +3,6 @@ export const ARCADE_PROFILE={
   secondaryEffectDensity:.4,
   cityBehind:2,
   cityAhead:4,
-  cityBeaconOffsets:[0] as readonly number[],
   shadowProxyPoints:256,
   reflectionSize:32,
   highwayLights:12,
