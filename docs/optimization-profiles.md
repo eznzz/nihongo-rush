@@ -51,3 +51,7 @@ The parking asphalt prototype samples actual parking and amenity fixture station
 ### City facade material comparison
 
 `hybridBake=1&hybridCity=1` selects an unlit facade material using the existing facade atlas and provisional cool tint. Building geometry, windows, beacon geometry, halo geometry, signs and placement are unchanged. This is a material-cost experiment, not a calibrated facade lightmap. Default facade material remains unchanged. Evaluate brightness and color against the original before enabling by default.
+
+### Fixture alignment and diffuse tunnel materials
+
+Open-road and parking-main asphalt now sample actual street and parking fixture stations rather than a fixed periodic approximation. `hybridBake=1&hybridMaterials=1` additionally compares Lambert materials on atlas-backed tunnel shell surfaces, retaining atlas UV mapping, color, fog and vertex colors. Fallback surfaces and equipment are unchanged. Lambert still receives dynamic lighting; this is not full static/dynamic isolation. All switches remain experimental.

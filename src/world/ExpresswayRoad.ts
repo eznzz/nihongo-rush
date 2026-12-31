@@ -1,4 +1,4 @@
-import {bakedRoadGain} from './StaticLightBake';
+import {bakedLocalGain} from './StaticLightBake';
 import {worldPerformanceEnabled,detailVisible} from './WorldPerformance';
 import {addWanganAcoustic,barrierEnd} from './WanganAcoustic';
 import {limitModelTextures,textureLimit,capLoadedTexture,roadTextureCap,asphaltTextureCap} from '../rendering/TextureLimit';
@@ -12,7 +12,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {CHUNK,HALF_WIDTH,point,tunnel,isUnderpassChunk,wanganRedAmount,streetLightAnchor,STREET_EMITTER_INSET,STREET_EMITTER_HEIGHT,STREET_POLE_OFFSET} from './ExpresswayProfile';
 import {CUTTING,cuttingChunk,cuttingWallHeight} from './CuttingProfile';
 import {ParkingArea} from './ParkingArea';
-import {parkingSiteForRange,parkingBarrierRanges,parkingEnabled,parkingOpening,streetFixtureStations,parkingFixtures,PARKING,parkingMainEdgeOpenings} from './ParkingProfile';
+import {parkingSiteForRange,parkingBarrierRanges,parkingEnabled,parkingOpening,streetFixtureStations,parkingFixtures,parkingAmenityFixtures,PARKING,parkingMainEdgeOpenings} from './ParkingProfile';
 import {cuttingBarriers} from './CuttingGeometry';
 import {stripData} from './ExpresswayStripData';
 import {ExpresswayDetail,roadDetailTextures} from './ExpresswayDetail';
@@ -121,12 +121,13 @@ export class ExpresswayRoad{
  private *incrementalNormals(g:T.BufferGeometry,group:T.Group){const p=g.getAttribute('position'),idx=g.getIndex()!,n=new T.BufferAttribute(new Float32Array(p.count*3),3),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),cb=new T.Vector3(),ab=new T.Vector3(),v=new T.Vector3();g.setAttribute('normal',n);for(let i=0;i<idx.count;i+=3){const ia=idx.getX(i),ib=idx.getX(i+1),ic=idx.getX(i+2);a.fromBufferAttribute(p,ia);b.fromBufferAttribute(p,ib);c.fromBufferAttribute(p,ic);cb.subVectors(c,b);ab.subVectors(a,b);cb.cross(ab);for(const j of [ia,ib,ic]){v.fromBufferAttribute(n,j).add(cb);n.setXYZ(j,v.x,v.y,v.z);}if(i%3072===3069)yield group;}for(let i=0;i<n.count;i++){v.fromBufferAttribute(n,i).normalize();n.setXYZ(i,v.x,v.y,v.z);if(i%2048===2047)yield group;}n.needsUpdate=true;}
  private *asphaltStrip(start:number,end:number,a:number,b:number,ya:number,mat:T.Material,group:T.Group):Generator<T.Group,T.Mesh,unknown>{
  if(this.wearEnabled&&(mat as T.MeshStandardMaterial).vertexColors){
+ const fixtures=this.hybridBake?[Math.floor(start/CHUNK)-1,Math.floor(start/CHUNK),Math.floor(start/CHUNK)+1].flatMap(id=>[...streetFixtureStations(id).map(f=>({s:f.s,o:f.side*(STREET_POLE_OFFSET-STREET_EMITTER_INSET),sourceY:STREET_EMITTER_HEIGHT})),...parkingFixtures(id),...parkingAmenityFixtures(id)]):[];
  const cols=Math.ceil((b-a)/.20),rows=Math.ceil((end-start)/.5),vertices=(cols+1)*(rows+1),positions=new Float32Array(vertices*3),uv=new Float32Array(vertices*2),colors=new Float32Array(vertices*3),indices=vertices>65535?new Uint32Array(cols*rows*6):new Uint16Array(cols*rows*6);let indexOffset=0;
  const hash=(x:number,y:number)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n);};
  for(let j=0;j<=rows;j++){const s=start+(end-start)*j/rows,red=wanganRedAmount(s);for(let i=0;i<=cols;i++){const o=a+(b-a)*i/cols,p=point(s,o),lane=((o+1.625)%3.25+3.25)%3.25-1.625;
  const wear=Math.exp(-Math.pow((Math.abs(lane)-.78)/.24,2)),patch=hash(Math.floor(o/1.6),Math.floor(s/18))>.86?1:0,edge=T.MathUtils.smoothstep(Math.abs(o),4.65,5.75);
  const tone=(.94+.06*hash(Math.floor(o/.8),Math.floor(s/3)))*(1-.08*wear)*(1-.12*patch)*(1-.16*edge);
- const n=j*(cols+1)+i;positions[n*3]=p.x;positions[n*3+1]=p.y+ya;positions[n*3+2]=p.z;uv[n*2]=o/2;uv[n*2+1]=s/2;const tint=red*(1-T.MathUtils.smoothstep(Math.abs(o),MAIN_SECTION.edge-.15,MAIN_SECTION.edge+.15));const bake=this.hybridBake&&mat===this.asphalt&&!tunnel(s)?bakedRoadGain(s,o,40,STREET_POLE_OFFSET-STREET_EMITTER_INSET):0;colors[n*3]=tone*(1+.55*tint)*(1+.12*bake);colors[n*3+1]=tone*(1-.38*tint)*(1+.09*bake);colors[n*3+2]=tone*(1-.48*tint)*(1+.05*bake);
+ const n=j*(cols+1)+i;positions[n*3]=p.x;positions[n*3+1]=p.y+ya;positions[n*3+2]=p.z;uv[n*2]=o/2;uv[n*2+1]=s/2;const tint=red*(1-T.MathUtils.smoothstep(Math.abs(o),MAIN_SECTION.edge-.15,MAIN_SECTION.edge+.15));const bake=this.hybridBake&&(mat===this.asphalt||mat===this.parkingMainAsphalt)&&!tunnel(s)?bakedLocalGain(s,o,fixtures):0;colors[n*3]=tone*(1+.55*tint)*(1+.12*bake);colors[n*3+1]=tone*(1-.38*tint)*(1+.09*bake);colors[n*3+2]=tone*(1-.48*tint)*(1+.05*bake);
  if(i&&j){const k=n-cols-1;indices[indexOffset++]=k-1;indices[indexOffset++]=k;indices[indexOffset++]=n-1;indices[indexOffset++]=n-1;indices[indexOffset++]=k;indices[indexOffset++]=n;}
  }if(j%8===7)yield group;}
  this.generatorStage='asphaltBuffers';const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(positions,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('color',new T.BufferAttribute(colors,3));g.setIndex(new T.BufferAttribute(indices,1));yield group;this.generatorStage='asphaltNormals';yield* this.incrementalNormals(g,group);return new T.Mesh(g,mat);
