@@ -81,3 +81,5 @@ Road and city warmup renders temporarily bypass frustum culling for active world
 Parking atlas shader specialization now uses per-material uniforms for region offset, scale, atlas dimensions and safe gradient limit. Program keys depend on wrap mode rather than region name; Three.js still specializes for material features and lighting. Sampling math and atlas assets are unchanged. Visual comparison of adjacent materials sharing a program is required before merge.
 
 Tunnel and viaduct/cutting atlas region transforms now use per-material uniforms and common custom program keys. Existing sampling and gradients are retained. Added a unit test for identical viaduct sampler source across regions. Browser visual validation remains necessary.
+
+Road preload waits for street-light model and tunnel atlas settlement before generating pinned chunks. Exhaust warmup waits for its atlas load or failure. Texture upload progress includes the final partial batch. These barriers preserve existing fallback behavior on asset errors; they do not yet enforce strict success for all assets.
