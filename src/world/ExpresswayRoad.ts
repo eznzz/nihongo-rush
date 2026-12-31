@@ -223,7 +223,7 @@ export class ExpresswayRoad{
  get preloadIds(){return [...this.preloaded.keys(),...this.chunks.keys(),...this.warmChunks.keys()].sort((a,b)=>a-b);}
  private streetReady:Promise<void>;
  async preload(first:number,last:number,progress:(done:number,total:number)=>void){
-  await Promise.all([this.streetReady,this.tunnelV2?.preload()]);this.cancelBuild();let done=0;const total=last-first+1;this.pinnedLimit=Math.max(this.pinnedLimit,total);
+  await Promise.all([this.streetReady,this.tunnelV2?.preload()]);this.cancelBuild();let done=0;const total=last-first+1;this.pinnedLimit=Math.max(this.pinnedLimit,total+2);
   if(parkingEnabled()){this.parking??=new ParkingArea(this.quality);await this.parking.preload();}
   for(let id=first;id<=last;id++){this.pinnedIds.add(id);this.startupPinned.add(id);
    if(!this.chunks.has(id)&&!this.warmChunks.has(id)&&!this.preloaded.has(id)){
