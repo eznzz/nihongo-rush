@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "source": "assets/vehicles/candidates",
+  "archiveRef": "archive/legacy-vehicle-fleet",
+  "status": "pending audit and visual calibration",
+  "activation": "Never activate based on filename or geometry count alone.",
+  "candidates": [
+    {
+      "file": "1992_nissan_silvia_ks_dia_selection_s13.glb",
+      "bytes": 1926020,
+      "gitBlob": "777975c806101b7919d8a3235cddb83419d6ec02"
+    },
+    {
+      "file": "2006_voltex_cyber_lancer_evolution_ix.glb",
+      "bytes": 13273892,
+      "gitBlob": "d2748ebe19e9dbadc1a0c2509dcb19825070b720"
+    },
+    {
+      "file": "2010_r_magic_fd_armor_mazda_rx-7_fd3s.glb",
+      "bytes": 13612072,
+      "gitBlob": "9f07b7f44fe4476131f4b10a2a7da500a43473b6"
+    },
+    {
+      "file": "2012_rocket_bunny_ver1_brz_aero_full_kit_gt_wing.glb",
+      "bytes": 6121688,
+      "gitBlob": "88fc28e87c2751c2a39e71c1184a97b04bfd7770"
+    },
+    {
+      "file": "2013_rocket_bunny_zn6_aero_ver2_brz_full_kit.glb",
+      "bytes": 6504924,
+      "gitBlob": "7276d410379d605b25f03aa9dcf6f1845bf2345f"
+    },
+    {
+      "file": "2013_top_fuel_voltex_s2000.glb",
+      "bytes": 6618892,
+      "gitBlob": "d3adb4d6cd6a8b80c0c6cdc5383703c8c5ca8f2f"
+    },
+    {
+      "file": "2014_aimgain_lf-sport_brz_body_kit.glb",
+      "bytes": 10388656,
+      "gitBlob": "df7b1ca7c2c87eb4742e429866b8dc08f970ec41"
+    },
+    {
+      "file": "2018_streetfighter_la_evo_x_wide_body_kit.glb",
+      "bytes": 13841768,
+      "gitBlob": "28f31bf3f70e6cd4c4f3135a4c36ec992f0ccfd1"
+    },
+    {
+      "file": "2019_varis_supreme_jza80_toyota_supra_mk_iv.glb",
+      "bytes": 10408448,
+      "gitBlob": "e961abdcc90b9ea4b2bcd8ea6c95f520fa83f0ed"
+    },
+    {
+      "file": "2020_honda_nsx_na1_lbworks.glb",
+      "bytes": 14844688,
+      "gitBlob": "b0b4630bebcc2ae1705a87468818bd369b6a8946"
+    }
+  ]
+}

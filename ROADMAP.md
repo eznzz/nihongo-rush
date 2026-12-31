@@ -864,3 +864,8 @@ Local verification: TypeScript `tsc --noEmit` PASS with recovered source tree; V
 - P0: owner run `цы11.log` failed runtime gates (49.14 FPS, 6 new programs, 9 frames >50 ms); readiness coverage and NPC pool passed. Retain the loading-first architecture.
 - IMPLEMENT/VERIFY: warm all NPC LODs in the real render-target pipeline, dark parked vehicles and parked boss candidates, particle materials/texture tiles. Add resource counts, drawing-buffer resolution and bounded memory-change diagnostics. CI and fresh browser acceptance pending.
 - NEXT: profile GPU passes and visible geometry at unchanged cinematic B settings; select targeted optimizations only after attribution. Compare identical route and viewport; no lowering approved graphics as a substitute for acceptance.
+
+
+### PS2 candidate fleet — transition
+- IMPLEMENT: staged ten immutable owner-supplied candidate GLBs; preserved complete legacy fleet via archive/legacy-vehicle-fleet. Candidate audit computes decode/geometry/material/texture/rig-region evidence in a dedicated CI job.
+- NEXT: use the audit results to calibrate the candidate fleet and disconnect the old player selection and parking bosses without removing required legacy fixtures. Keep NPC traffic, profile B and Loading-first unchanged. No candidate has yet passed visual or performance acceptance.
