@@ -33,18 +33,19 @@ export function loadViaductAtlas(_compact:boolean,ready:(maps:Maps)=>void){
 }
 // Retain continuous local UVs, including the global station phase across chunks.
 // Explicit gradients use the unwrapped UVs, avoiding the discontinuity at fract().
-export function viaductAtlasChunk(source:string,region:ViaductRegion){
+export function viaductAtlasChunk(source:string,region:ViaductRegion,uniform=false){
  const {offset,scale}=viaductRegionTransform(region);
- const o='vec2('+offset.join(',')+')',s='vec2('+scale.join(',')+')';
+ const o=uniform?'viaductAtlasOffset':'vec2('+offset.join(',')+')',s=uniform?'viaductAtlasScale':'vec2('+scale.join(',')+')';
  return source.replace(/texture2D\s*\(\s*(map|normalMap|roughnessMap|metalnessMap|aoMap)\s*,\s*(v\w+Uv)\s*\)/g,(_,map,uv)=>'textureGrad('+map+', '+o+' + fract('+uv+') * '+s+', dFdx('+uv+') * '+s+', dFdy('+uv+') * '+s+')');
 }
 export function applyViaductAtlas(mat:T.MeshStandardMaterial,region:ViaductRegion,maps:Maps){
  mat.map=maps.map;mat.normalMap=maps.normalMap;mat.roughnessMap=mat.metalnessMap=mat.aoMap=maps.orm;
  mat.color.set(0xffffff);mat.roughness=1;mat.metalness=1;mat.normalScale.set(.35,.35);
  mat.onBeforeCompile=shader=>{
+  const {offset,scale}=viaductRegionTransform(region);shader.uniforms.viaductAtlasOffset={value:new T.Vector2(offset[0],offset[1])};shader.uniforms.viaductAtlasScale={value:new T.Vector2(scale[0],scale[1])};shader.fragmentShader='uniform vec2 viaductAtlasOffset; uniform vec2 viaductAtlasScale;\n'+shader.fragmentShader;
   for(const chunk of ['map_fragment','normal_fragment_maps','roughnessmap_fragment','metalnessmap_fragment','aomap_fragment'] as const){
-   shader.fragmentShader=shader.fragmentShader.replace('#include <'+chunk+'>',viaductAtlasChunk(T.ShaderChunk[chunk],region));
+   shader.fragmentShader=shader.fragmentShader.replace('#include <'+chunk+'>',viaductAtlasChunk(T.ShaderChunk[chunk],region,true));
   }
  };
- mat.customProgramCacheKey=()=> 'viaduct-atlas-v1-'+region;mat.needsUpdate=true;
+ mat.customProgramCacheKey=()=> 'viaduct-atlas-uniform-v2';mat.needsUpdate=true;
 }

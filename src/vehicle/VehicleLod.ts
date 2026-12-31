@@ -15,6 +15,14 @@ export class VehicleLod{
   this.original=this.body.children.map(object=>({object,visible:object.visible}));
   this.loader=load;
  }
+ async preload(load:(level:number)=>Promise<T.Group>,warm:(group:T.Group)=>Promise<void>){
+  this.original=this.body.children.map(object=>({object,visible:object.visible}));
+  for(const level of [1,2]){
+   const group=await load(level);this.body.add(group);
+   const states=new Map<T.Object3D,boolean>();group.traverse(o=>{states.set(o,o.frustumCulled);o.frustumCulled=false;});
+   try{await warm(group);this.levels.set(level,group);}finally{group.visible=false;for(const [o,state] of states)o.frustumCulled=state;}
+  }
+ }
  private request(level:number){
   if(!this.loader||level===0||this.levels.has(level)||this.pending.has(level)||this.failed.has(level))return;
   this.pending.add(level);
