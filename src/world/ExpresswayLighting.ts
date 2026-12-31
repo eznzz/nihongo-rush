@@ -43,8 +43,8 @@ export class ExpresswayLighting{
  const stations=inside||underpass?Array.from({length:count*2},(_,i)=>({s:id*CHUNK+(Math.floor(i/2)+.5)*CHUNK/count,side:i%2?1:-1})):streetFixtureStations(id);
  for(const {s:at,side} of stations){const offset=modern?TUNNEL_FIXTURE_OFFSET:inside?4.7:underpass?UNDERPASS_FIXTURE_OFFSET:STREET_POLE_OFFSET-STREET_EMITTER_INSET;candidates.push({s:at,side,inside,offset,height:modern?TUNNEL_FIXTURE_HEIGHT-.05:inside?5.5:underpass?UNDERPASS_FIXTURE_HEIGHT-.07:0,distance:0,key:at+':'+side,rank:0,position:inside||underpass?point(at,side*offset):streetLightAnchor(at,side)});}
  }}
- const inParking=parkingEnabled()&&parkingSeparated(s)&&playerOffset<-HALF_WIDTH-PARKING.gap/2;
- for(const c of candidates){c.distance=Math.hypot(c.s-s,c.side*c.offset-(parkingEnabled()?playerOffset:0));c.rank=c.amenity?c.distance-(c.amenity==='shelter'?55:0):c.distance-(continuous?direction*(c.s-s)*.48:0);}
+ const parking=parkingEnabled(),inParking=parking&&parkingSeparated(s)&&playerOffset<-HALF_WIDTH-PARKING.gap/2;
+ for(const c of candidates){c.distance=Math.hypot(c.s-s,c.side*c.offset-(parking?playerOffset:0));c.rank=c.amenity?c.distance-(c.amenity==='shelter'?55:0):c.distance-(continuous?direction*(c.s-s)*.48:0);}
  candidates.sort((a,b)=>a.rank-b.rank);
  const local=candidates.filter(c=>c.amenity&&inParking&&c.distance<(c.amenity==='shelter'?65:12)).slice(0,Math.min(3,Math.max(1,lights.length-2)));
  const eligible=[...local,...candidates.filter(c=>!c.amenity)];
