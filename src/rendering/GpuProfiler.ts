@@ -16,6 +16,6 @@ export class GpuProfiler{
   const q=gl.createQuery();if(!q)return;gl.beginQuery(e.TIME_ELAPSED_EXT,q);this.active=q;this.label=label;
  }
  end(){if(!this.active||!this.ext)return;this.gl.endQuery(this.ext.TIME_ELAPSED_EXT);this.pending.push({query:this.active,label:this.label});this.active=null;}
- measure(label:string,run:()=>void){this.begin(label);try{run();}finally{this.end();}}
+ measure(label:string,run:()=>void){const previous=this.active;this.begin(label);const owned=this.active!==null&&this.active!==previous;try{run();}finally{if(owned)this.end();}}
  snapshot(){const passes=Object.fromEntries(Object.entries(this.stages).map(([k,s])=>[k,{samples:s.samples,meanMs:s.sum/s.samples,maxMs:s.max}]));this.stages={};const result={passes,supported:!!this.ext,samples:this.samples,meanMs:this.samples?this.sum/this.samples:null,maxMs:this.samples?this.max:null,pending:this.pending.length};this.sum=this.samples=this.max=0;return result;}
 }

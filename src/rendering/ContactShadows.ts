@@ -4,6 +4,7 @@ export class ContactShadows{
  private readonly transform=new T.Object3D();
  private readonly color=new T.Color();
  private readonly lightCenter=new T.Vector3();
+ private readonly nearest:(T.PointLight|T.SpotLight)[]=[];
  constructor(capacity:number,private debug=false){
  const n=128,data=new Uint8Array(n*n*4);
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
@@ -26,7 +27,7 @@ export class ContactShadows{
  }
  cast(i:number,x:number,z:number,yaw:number,width:number,length:number,lights:(T.PointLight|T.SpotLight)[],heightAt?:(x:number,z:number)=>number){
  const y=heightAt?.(x,z)??0;
- const center=this.lightCenter.set(x,y,z);const nearest=lights.filter(l=>l.intensity>0&&l.position.y-y>2&&Math.hypot(l.position.x-x,l.position.z-z)<l.distance).sort((a,b)=>a.position.distanceToSquared(center)-b.position.distanceToSquared(center)).slice(0,2);
+ const center=this.lightCenter.set(x,y,z);const nearest=this.nearest;nearest.length=0;let first=Infinity,second=Infinity;for(const l of lights){if(!(l.intensity>0&&l.position.y-y>2&&Math.hypot(l.position.x-x,l.position.z-z)<l.distance))continue;const d=l.position.distanceToSquared(center);if(d<first){if(nearest.length)nearest[1]=nearest[0];second=first;nearest[0]=l;first=d;}else if(d<second){nearest[1]=l;second=d;}}
  for(const l of nearest){const h=l.position.y-y,k=1.4/Math.max(1,h-1.4),dx=(x-l.position.x)*k,dz=(z-l.position.z)*k;const d=Math.hypot(dx,dz);const strength=T.MathUtils.clamp(l.intensity/350*(1-Math.hypot(x-l.position.x,z-l.position.z)/l.distance),0,.7);if(strength>.03)this.set(i++,x+dx*.5,z+dz*.5,Math.atan2(dx,dz),width*.65,(Math.max(width,length*.7)+d)/1.45,heightAt,strength);}
  return i;
  }

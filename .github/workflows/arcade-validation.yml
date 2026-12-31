@@ -1,0 +1,40 @@
+name: Arcade validation
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'package*.json'
+      - 'tsconfig.json'
+      - '.github/workflows/arcade-validation.yml'
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  arcade-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      # The repository intentionally has no npm lockfile; npm ci and setup-node's npm cache require one.
+      # Match the primary CI dependency installation until a lockfile is deliberately introduced.
+      - run: npm install --no-audit --no-fund
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build
+      - name: Verify preview output
+        run: test -s dist/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arcade-visual-preview-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14

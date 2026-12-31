@@ -16,3 +16,9 @@ it('packs ORM channels, shares cached textures and disposes each unique texture 
  const dispose=vi.spyOn(maps.aoMap,'dispose');disposeWanganTextureLibrary();expect(dispose).toHaveBeenCalledTimes(1);
  }finally{disposeWanganTextureLibrary();vi.unstubAllGlobals();}
 });
+
+it('generates only albedo for diffuse requests and isolates the full cache',()=>{
+ const images:Uint8ClampedArray[]=[];
+ vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>({createImageData:(w:number,h:number)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:(im:{data:Uint8ClampedArray})=>images.push(im.data)})})});
+ try{const simple=createWanganPbrMaps('concrete',8,true);expect(images).toHaveLength(1);expect(simple.normalMap).toBeNull();expect(createWanganPbrMaps('concrete',8,true)).toBe(simple);const full=createWanganPbrMaps('concrete',8);expect(images).toHaveLength(4);expect(images[0]).toEqual(images[2]);expect(full.map).not.toBe(simple.map);}finally{disposeWanganTextureLibrary();vi.unstubAllGlobals();}
+});
