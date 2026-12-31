@@ -85,3 +85,5 @@ Tunnel and viaduct/cutting atlas region transforms now use per-material uniforms
 Road preload waits for street-light model and tunnel atlas settlement before generating pinned chunks. Exhaust warmup waits for its atlas load or failure. Texture upload progress includes the final partial batch. These barriers preserve existing fallback behavior on asset errors; they do not yet enforce strict success for all assets.
 
 Default strict readiness rejects missing required civilian NPC templates (when enabled) and an unavailable city manifest before gameplay. `strictReady=0` permits the previous degraded behavior for diagnosis. Optional atlas fallback behavior is unchanged. Readiness telemetry includes city cache and missing NPC template keys. This is a partial mandatory-resource gate, not a global network barrier.
+
+Production optimized player LODs are now loaded, texture-shared and rendered before level readiness instead of being requested on camera-mode changes. The original-model cinematic path is unchanged. Missing optimized LODs now fail setup rather than silently triggering runtime fallback. Browser acceptance is pending.
