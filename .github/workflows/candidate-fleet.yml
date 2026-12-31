@@ -6,6 +6,7 @@ on:
       - 'assets/vehicles/candidates/**'
       - 'assets/vehicles/candidate-fleet.json'
       - 'scripts/audit-candidate-fleet.mjs'
+      - 'scripts/prepare-candidate-calibration.mjs'
       - '.github/workflows/candidate-fleet.yml'
   workflow_dispatch:
 permissions:
@@ -20,8 +21,11 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: node scripts/audit-candidate-fleet.mjs
+      - run: node scripts/prepare-candidate-calibration.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: candidate-fleet-audit
-          path: artifacts/candidate-fleet-audit.json
+          path: |
+            artifacts/candidate-fleet-audit.json
+            artifacts/candidate-fleet-calibration.json
