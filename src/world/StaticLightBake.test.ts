@@ -6,3 +6,5 @@ describe('station anchored static lighting',()=>{
 });
 
 it('local bake is bounded and fades away from fixtures',()=>{const f=[{s:10,o:-8,sourceY:5}];expect(bakedLocalGain(10,-8,f)).toBe(1);expect(bakedLocalGain(100,-8,f)).toBeLessThan(.001);expect(bakedLocalGain(10,-8,[...f,...f])).toBe(1);});
+
+it('ignores negligible contributions beyond four fixture radii',()=>{expect(bakedLocalGain(33,0,[{s:0,o:0,sourceY:5}])).toBe(0);});

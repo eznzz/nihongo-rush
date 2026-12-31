@@ -55,3 +55,7 @@ The parking asphalt prototype samples actual parking and amenity fixture station
 ### Fixture alignment and diffuse tunnel materials
 
 Open-road and parking-main asphalt now sample actual street and parking fixture stations rather than a fixed periodic approximation. `hybridBake=1&hybridMaterials=1` additionally compares Lambert materials on atlas-backed tunnel shell surfaces, retaining atlas UV mapping, color, fog and vertex colors. Fallback surfaces and equipment are unchanged. Lambert still receives dynamic lighting; this is not full static/dynamic isolation. All switches remain experimental.
+
+### Infrastructure and generation cost
+
+The optional diffuse material comparison now includes concrete barriers and acoustic panels. Their existing color and albedo remain, but bump detail is omitted in the trial. Road bake generation filters fixture candidates once per longitudinal row and ignores contributions beyond four Gaussian radii (individual omitted gain below exp(-16)). Geometry and light placement remain unchanged. No measured frame-time improvement is claimed.
