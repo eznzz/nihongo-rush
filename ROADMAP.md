@@ -871,3 +871,5 @@ Local verification: TypeScript `tsc --noEmit` PASS with recovered source tree; V
 - NEXT: use the audit results to calibrate the candidate fleet and disconnect the old player selection and parking bosses without removing required legacy fixtures. Keep NPC traffic, profile B and Loading-first unchanged. No candidate has yet passed visual or performance acceptance.
 
 - IMPLEMENT/VERIFY: generate review-only calibration records from admission audit; retain source hashes, region candidates and explicit unresolved activation gates. CI and manual calibration pending; no runtime catalog change.
+
+- IMPLEMENT/VERIFY: review-only named tire AABB estimates, normalized radius, track and wheelbase; incomplete regions explicitly reported. Hub fitting, axes, orientation and physical scale remain OPEN. No runtime changes.
