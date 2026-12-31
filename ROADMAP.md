@@ -869,3 +869,5 @@ Local verification: TypeScript `tsc --noEmit` PASS with recovered source tree; V
 ### PS2 candidate fleet — transition
 - IMPLEMENT: staged ten immutable owner-supplied candidate GLBs; preserved complete legacy fleet via archive/legacy-vehicle-fleet. Candidate audit computes decode/geometry/material/texture/rig-region evidence in a dedicated CI job.
 - NEXT: use the audit results to calibrate the candidate fleet and disconnect the old player selection and parking bosses without removing required legacy fixtures. Keep NPC traffic, profile B and Loading-first unchanged. No candidate has yet passed visual or performance acceptance.
+
+- IMPLEMENT/VERIFY: generate review-only calibration records from admission audit; retain source hashes, region candidates and explicit unresolved activation gates. CI and manual calibration pending; no runtime catalog change.
