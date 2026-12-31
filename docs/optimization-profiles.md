@@ -47,3 +47,7 @@ Next stage: bake static road, tunnel, parking and city illumination while retain
 ### Parking and light-budget experiment
 
 The parking asphalt prototype samples actual parking and amenity fixture stations into vertex colors. `hybridBake=1&hybridLights=1` additionally requests six actual highway light slots instead of eighteen on the expressway. This is a diagnostic comparison, not a calibrated replacement: static materials still receive dynamic light and city illumination is unchanged. Default light count remains eighteen. Compare parking, tunnel and open road before promoting either switch.
+
+### City facade material comparison
+
+`hybridBake=1&hybridCity=1` selects an unlit facade material using the existing facade atlas and provisional cool tint. Building geometry, windows, beacon geometry, halo geometry, signs and placement are unchanged. This is a material-cost experiment, not a calibrated facade lightmap. Default facade material remains unchanged. Evaluate brightness and color against the original before enabling by default.
