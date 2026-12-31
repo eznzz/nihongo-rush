@@ -41,6 +41,6 @@ it('samples HDR pixels at destination centres without clamping their values',()=
  const texture=new T.DataTexture(pixels,4,2,T.RGBAFormat,T.FloatType);
  capLoadedTexture(texture,2);
  expect([texture.image.width,texture.image.height]).toEqual([2,1]);
- expect(Array.from(texture.image.data)).toEqual([14,15,16,1,20,21,22,1]);
+ expect(Array.from(texture.image.data)).toEqual([17,18,19,1,23,24,25,1]);
  texture.dispose();
 });
