@@ -10,7 +10,7 @@ import {CHUNK,HALF_WIDTH,point,tunnel} from './ExpresswayProfile';
 type Part={geometry:T.BufferGeometry;material:T.Material;matrix:T.Matrix4};
 type Building={parts:Part[];width:number;depth:number;height:number};
 import {CitySigns,signLayout,signDimensions} from './CitySigns';
-function makeCityProxies(templates:CityShape[]):Building[]{
+function makeCityProxies(templates:CityShape[],baked=false):Building[]{
  const canvas=document.createElement('canvas');canvas.width=roadTextureCap();canvas.height=canvas.width;
  const ctx=canvas.getContext('2d');if(!ctx)throw Error('City facade canvas unavailable');
  ctx.scale(canvas.width/512,canvas.height/512);ctx.fillStyle='#101218';ctx.fillRect(0,0,512,512);
@@ -30,7 +30,7 @@ function makeCityProxies(templates:CityShape[]):Building[]{
  });
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
  const roughnessMap=new T.CanvasTexture(roughCanvas);roughnessMap.anisotropy=4;
- const material=new T.MeshStandardMaterial({map,roughnessMap,color:0x888888,roughness:1,metalness:0,envMapIntensity:0,emissive:0x000000});
+ const material=baked?new T.MeshBasicMaterial({map,color:0x555d70}):new T.MeshStandardMaterial({map,roughnessMap,color:0x888888,roughness:1,metalness:0,envMapIntensity:0,emissive:0x000000});if(baked)roughnessMap.dispose();
  return templates.map((t,i)=>{
   const boxes=t.boxes;const pieces=boxes.map(b=>{const g=new T.BoxGeometry(b.width,b.height,b.depth);g.translate(b.x,b.y,b.z);return g;});
   for(const geometry of pieces){
@@ -49,14 +49,15 @@ function makeCityProxies(templates:CityShape[]):Building[]{
 
 export class WanganCity{
  private signs=new CitySigns();
+ private readonly bakedFacades=typeof location!=='undefined'&&new URLSearchParams(location.search).get('hybridBake')==='1'&&new URLSearchParams(location.search).get('hybridCity')==='1';
  private readonly quality:ReturnType<typeof cityQuality>;private readonly perfV8=worldPerformanceEnabled();
  constructor(private compactLights=false,private profile:string|null='full'){this.quality=cityQuality(profile);if(compactLights||this.quality.compactLights){this.beaconGeometry.dispose();this.haloGeometry.dispose();this.beaconGeometry=new T.SphereGeometry(.48,6,4);this.haloGeometry=new T.SphereGeometry(.85,6,4);}} readonly root=new T.Group();private templates:Building[]=[];private chunks=new Map<number,T.Group>();private center=NaN;private beaconGeometry=new T.SphereGeometry(.48,8,6);private beaconMaterial=new T.MeshBasicMaterial({color:0xff3030,toneMapped:false,fog:false});private haloGeometry=new T.SphereGeometry(.85,8,6);private haloMaterial=new T.MeshBasicMaterial({color:0xff2020,transparent:true,opacity:.12,toneMapped:false,fog:false,depthWrite:false,blending:T.AdditiveBlending});
  private disposed=false;private buildCursor=0;
  private releaseChunk(g:T.Group){this.root.remove(g);g.traverse(o=>{if(o instanceof T.InstancedMesh){if(o.userData.citySignBatch)o.geometry.dispose();o.dispose();}});}
  private clearTemplates(){for(const g of this.chunks.values())this.releaseChunk(g);this.chunks.clear();this.center=NaN;const geometries=new Set<T.BufferGeometry>(),materials=new Set<T.Material>(),textures=new Set<T.Texture>();for(const t of this.templates)for(const p of t.parts){geometries.add(p.geometry);materials.add(p.material);}for(const m of materials)for(const v of Object.values(m))if(v instanceof T.Texture)textures.add(v);for(const g of geometries)g.dispose();for(const m of materials)m.dispose();for(const t of textures)t.dispose();this.templates=[];}
- prepareShapes(shapes:unknown){if(this.disposed||!validCityShapes(shapes))return false;const next=makeCityProxies(shapes);this.clearTemplates();this.templates=next;return true;}
+ prepareShapes(shapes:unknown){if(this.disposed||!validCityShapes(shapes))return false;const next=makeCityProxies(shapes,this.bakedFacades);this.clearTemplates();this.templates=next;return true;}
  dispose(){if(this.disposed)return;this.disposed=true;this.clearTemplates();this.signs.dispose();this.beaconGeometry.dispose();this.beaconMaterial.dispose();this.haloGeometry.dispose();this.haloMaterial.dispose();this.root.removeFromParent();}
- get stats(){let batches=0,instances=0,triangles=0;for(const g of this.chunks.values())for(const o of g.children)if(o instanceof T.InstancedMesh&&o.visible){batches++;instances+=o.count;triangles+=o.count*(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3;}return {assetSource:'manifest',compactLights:this.compactLights||this.quality.compactLights,quality:this.quality,mode:'proxy',templates:this.templates.length,parts:this.templates.reduce((n,t)=>n+t.parts.length,0),chunks:this.chunks.size,batches,instances,triangles};}
+ get stats(){let batches=0,instances=0,triangles=0;for(const g of this.chunks.values())for(const o of g.children)if(o instanceof T.InstancedMesh&&o.visible){batches++;instances+=o.count;triangles+=o.count*(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3;}return {assetSource:'manifest',bakedFacades:this.bakedFacades,compactLights:this.compactLights||this.quality.compactLights,quality:this.quality,mode:'proxy',templates:this.templates.length,parts:this.templates.reduce((n,t)=>n+t.parts.length,0),chunks:this.chunks.size,batches,instances,triangles};}
  private updateFarHalos(s:number){if(!this.perfV8)return;for(const [id,g] of this.chunks){const halo=g.userData.cityHalo as T.InstancedMesh|undefined;if(halo)halo.visible=detailVisible(s,id*CHUNK,(id+1)*CHUNK,350,halo.visible);}}
  update(s:number){if(!this.templates.length)return;const c=Math.floor(s/CHUNK);if(c!==this.center){this.center=c;this.buildCursor=0;}
   for(const [id,g] of this.chunks)if(id<c-this.quality.behind||id>c+this.quality.ahead){this.releaseChunk(g);this.chunks.delete(id);}

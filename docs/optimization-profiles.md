@@ -33,3 +33,33 @@ Recent optimization commits:
 - `a1543e0` — centralized shadow and reflection budgets;
 
 Before visual acceptance, run `npm test` and `npm run build`, then validate cinematic at fixed scale on open expressway, parking and tunnel scenes.
+
+## Hybrid Baked Lighting — approved direction
+
+Cinematic remains the reference profile. Keep `shadowSimple=1` as the default. The first candidate disables asphalt normal and roughness layers by default, preserving the existing albedo, vertex-color wear and red road tint, geometry, markings and existing baked/emissive light contribution. `pbrAsphalt=1` restores the previous PBR layers for comparison. No lighting counts or building lights are changed in this candidate.
+
+Next stage: bake static road, tunnel, parking and city illumination while retaining fixture placement, visible emitters, halos, zone transitions and vehicle lighting. Reduce dynamic lighting only after visual comparison of static illumination and vehicle response. Validate at fixed scale in parking, open road and tunnels; measure CPU/GPU passes and frame percentiles. Do not treat the first asphalt candidate as completed hybrid lighting.
+
+### Static light bake prototype
+
+`hybridBake=1` enables an experimental station-anchored vertex-color contribution on ordinary open-road asphalt and modern tunnel shell surfaces. It is not a full lightmap or replacement for dynamic lights; fixture count, parking and city illumination remain unchanged. The contribution is intentionally small pending visual calibration. Periodicity and symmetry have unit-test coverage. Keep the candidate opt-in until comparison and build checks pass.
+
+### Parking and light-budget experiment
+
+The parking asphalt prototype samples actual parking and amenity fixture stations into vertex colors. `hybridBake=1&hybridLights=1` additionally requests six actual highway light slots instead of eighteen on the expressway. This is a diagnostic comparison, not a calibrated replacement: static materials still receive dynamic light and city illumination is unchanged. Default light count remains eighteen. Compare parking, tunnel and open road before promoting either switch.
+
+### City facade material comparison
+
+`hybridBake=1&hybridCity=1` selects an unlit facade material using the existing facade atlas and provisional cool tint. Building geometry, windows, beacon geometry, halo geometry, signs and placement are unchanged. This is a material-cost experiment, not a calibrated facade lightmap. Default facade material remains unchanged. Evaluate brightness and color against the original before enabling by default.
+
+### Fixture alignment and diffuse tunnel materials
+
+Open-road and parking-main asphalt now sample actual street and parking fixture stations rather than a fixed periodic approximation. `hybridBake=1&hybridMaterials=1` additionally compares Lambert materials on atlas-backed tunnel shell surfaces, retaining atlas UV mapping, color, fog and vertex colors. Fallback surfaces and equipment are unchanged. Lambert still receives dynamic lighting; this is not full static/dynamic isolation. All switches remain experimental.
+
+### Infrastructure and generation cost
+
+The optional diffuse material comparison now includes concrete barriers and acoustic panels. Their existing color and albedo remain, but bump detail is omitted in the trial. Road bake generation filters fixture candidates once per longitudinal row and ignores contributions beyond four Gaussian radii (individual omitted gain below exp(-16)). Geometry and light placement remain unchanged. No measured frame-time improvement is claimed.
+
+### Hybrid acceptance protocol
+
+Compare same-revision logs using `node scripts/compare-performance.mjs --by-build baseline__run1.log hybrid__run1.log` (labels denote configurations here). Baseline: `map=expressway&quality=cinematic&profile=cinematic&fixedScale=1&shadowSimple=1&pbrAsphalt=1&perfTrace=1`. Candidate: same settings with `pbrAsphalt=0&hybridBake=1&hybridLights=1&hybridCity=1&hybridMaterials=1`. Repeat three times per configuration with identical hardware, viewport, vehicle, camera and route, at least 60 measured seconds each after first interval. Collect parking, open road, tunnel and transitions separately; use structureTrace=1 for section metrics and separate runs for GPU pass tracing. Log actual commit and screenshots. Benchmark rows now include hybrid flags and actual light count; comparator accepts cinematic and rejects mixed lighting within a file. No runtime measurements collected yet. Static/dynamic isolation remains incomplete; do not promote the six-light candidate before visual acceptance.
