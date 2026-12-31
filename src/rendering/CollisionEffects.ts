@@ -2,14 +2,26 @@ import * as T from 'three';
 type Particle={sprite:T.Sprite;vx:number;vy:number;vz:number;life:number;max:number;size:number;kind:number};
 export class CollisionEffects{
  readonly root=new T.Group();
- private atlas=new T.TextureLoader().load(import.meta.env.BASE_URL+'textures/collision-atlas.png');
+ private atlas:T.Texture;private atlasSettled:Promise<void>;
  private tiles:T.Texture[]=[];private pool:Particle[]=[];private cursor=0;private carry=0;private cooldown=0;private flashLife=0;private flashMax=1;private flashKind=0;
  private flash:T.Sprite;private light=new T.PointLight(0xff9a42,0,3);
  constructor(private readonly density=1){
+ let settle!:()=>void;this.atlasSettled=new Promise<void>(resolve=>{settle=resolve;});this.atlas=new T.TextureLoader().load(import.meta.env.BASE_URL+'textures/collision-atlas.png',()=>settle(),undefined,()=>settle());
  this.atlas.colorSpace=T.SRGBColorSpace;this.atlas.generateMipmaps=false;this.atlas.minFilter=T.LinearFilter;
  for(let i=0;i<16;i++){const t=this.atlas.clone();t.repeat.set(254/1024,254/1024);t.offset.set((i%4*256+1)/1024,((3-Math.floor(i/4))*256+1)/1024);this.tiles.push(t);}
  this.flash=new T.Sprite(new T.SpriteMaterial({map:this.tiles[4],transparent:true,depthWrite:false,blending:T.AdditiveBlending}));this.flash.visible=false;this.root.add(this.flash,this.light);
  for(let i=0;i<Math.max(1,Math.round(128*this.density));i++){const sprite=new T.Sprite(new T.SpriteMaterial({map:this.tiles[0],transparent:true,depthWrite:false,blending:T.AdditiveBlending}));sprite.visible=false;this.root.add(sprite);this.pool.push({sprite,vx:0,vy:0,vz:0,life:0,max:1,size:1,kind:0});}
+ }
+ async warmVisuals(renderer:T.WebGLRenderer,render:()=>Promise<void>){
+  await this.atlasSettled;
+  if(this.atlas.image)for(const tile of this.tiles){tile.needsUpdate=true;renderer.initTexture(tile);}
+  const sprite=this.pool[0].sprite,material=sprite.material,visible=sprite.visible,culled=sprite.frustumCulled,opacity=material.opacity,blending=material.blending;
+  try{sprite.visible=true;sprite.frustumCulled=false;material.opacity=0;
+   for(const blend of [T.AdditiveBlending,T.NormalBlending] as const){material.blending=blend;material.needsUpdate=true;await render();}
+   const flashVisible=this.flash.visible,flashCulled=this.flash.frustumCulled,flashOpacity=this.flash.material.opacity;
+   try{this.flash.visible=true;this.flash.frustumCulled=false;this.flash.material.opacity=0;await render();}
+   finally{this.flash.visible=flashVisible;this.flash.frustumCulled=flashCulled;this.flash.material.opacity=flashOpacity;}
+  }finally{sprite.visible=visible;sprite.frustumCulled=culled;material.opacity=opacity;material.blending=blending;material.needsUpdate=true;}
  }
  private emit(x:number,y:number,z:number,vx:number,vz:number,nx:number,nz:number,count:number,power:number,impact:boolean){for(let i=0;i<count;i++){const p=this.pool[this.cursor++%this.pool.length],kind=impact&&power>4&&i%9===0?2:impact&&power>3&&i%7===0?1:0; p.kind=kind;p.sprite.position.set(x,y,z);p.vx=vx*.12+nx*(1+Math.random()*power)+(Math.random()-.5)*3;p.vz=vz*.12+nz*(1+Math.random()*power)+(Math.random()-.5)*3;p.vy=.6+Math.random()*power*.5;p.max=p.life=kind===2?.35+Math.random()*.4:.08+Math.random()*.24;p.size=kind===2?.18+Math.random()*.25:kind===1?.06+Math.random()*.08:.10+Math.random()*.14;const m=p.sprite.material;m.map=this.tiles[kind===0?Math.floor(Math.random()*4):kind===1?12+Math.floor(Math.random()*2):14+Math.floor(Math.random()*2)];m.blending=kind===0?T.AdditiveBlending:T.NormalBlending;m.rotation=Math.random()*Math.PI*2;m.opacity=1;m.needsUpdate=true;p.sprite.visible=true;}}
  private glow(x:number,y:number,z:number,size:number,kind:number){this.flash.position.set(x,y,z);this.flash.scale.setScalar(size);this.flashKind=kind;this.flashMax=this.flashLife=kind===4?.15:.09;this.flash.material.map=this.tiles[kind];this.flash.material.opacity=kind===4?1:.45;this.flash.visible=true;}
