@@ -28,5 +28,19 @@ it('preserves all RGBA channels when averaging an odd-sized image',()=>{
 
 it('preserves HDR RGBA channels and values above one when resizing float textures',()=>{
  const texture=new T.DataTexture(new Float32Array([2,3,4,1,5,6,7,1,8,9,10,1,11,12,13,1]),2,2,T.RGBAFormat,T.FloatType);
- capLoadedTexture(texture,1);expect(texture.image.width).toBe(1);expect(texture.image.height).toBe(1);expect(Array.from(texture.image.data)).toEqual([2,3,4,1]);texture.dispose();
+ // Nearest-neighbour downsampling samples the centre of each destination pixel.
+ // For a 2x2 -> 1x1 reduction that is the bottom-right source texel, not top-left.
+ capLoadedTexture(texture,1);expect(texture.image.width).toBe(1);expect(texture.image.height).toBe(1);expect(Array.from(texture.image.data)).toEqual([11,12,13,1]);texture.dispose();
+});
+
+it('samples HDR pixels at destination centres without clamping their values',()=>{
+ const pixels=new Float32Array([
+  2,3,4,1, 5,6,7,1, 8,9,10,1, 11,12,13,1,
+  14,15,16,1, 17,18,19,1, 20,21,22,1, 23,24,25,1
+ ]);
+ const texture=new T.DataTexture(pixels,4,2,T.RGBAFormat,T.FloatType);
+ capLoadedTexture(texture,2);
+ expect([texture.image.width,texture.image.height]).toEqual([2,1]);
+ expect(Array.from(texture.image.data)).toEqual([14,15,16,1,20,21,22,1]);
+ texture.dispose();
 });
