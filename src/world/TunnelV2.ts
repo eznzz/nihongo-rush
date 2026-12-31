@@ -1,3 +1,4 @@
+import {bakedFixtureGain} from './StaticLightBake';
 import {roadTextureCap} from '../rendering/TextureLimit';
 import * as T from 'three';
 import {atlasPlane,atlasBoxFace,atlasGeometry,loadWanganAtlas,atlasRegions,atlasInset,type AtlasRegion} from './WanganAtlas';
@@ -74,7 +75,8 @@ export class TunnelV2{
  private signGeometry=new T.PlaneGeometry(.72,.36).rotateY(Math.PI/2);private signMap=this.makeSign();
  private sign=new T.MeshBasicMaterial({map:this.signMap,side:T.DoubleSide});
  private makeSign(){const c=document.createElement('canvas');c.width=roadTextureCap();c.height=c.width/2;const x=c.getContext('2d')!;x.scale(c.width/512,c.height/256);x.fillStyle='#176849';x.fillRect(0,0,512,256);x.fillStyle='#eef5ee';x.font='bold 84px sans-serif';x.textAlign='center';x.fillText('非常口',256,102);x.font='bold 48px sans-serif';x.fillText('EXIT',256,176);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
- private surface(a:number,b:number,section:Section[],mat:T.Material,uvAlongWall=false){return new T.Mesh(tunnelSurfaceGeometry(a,b,section,uvAlongWall,mat===this.shoulder),mat);}
+ private readonly hybridBake=typeof location!=='undefined'&&new URLSearchParams(location.search).get('hybridBake')==='1';
+ private surface(a:number,b:number,section:Section[],mat:T.Material,uvAlongWall=false){const geometry=tunnelSurfaceGeometry(a,b,section,uvAlongWall,mat===this.shoulder);if(this.hybridBake&&(mat===this.panel||mat===this.concrete||mat===this.shoulder)){const rows=Math.ceil((b-a)/2),colors=new Float32Array((rows+1)*section.length*3);for(let i=0;i<=rows;i++){const gain=bakedFixtureGain(a+(b-a)*i/rows,TUNNEL_FIXTURE_SPACING,TUNNEL_FIXTURE_SPACING*.28);for(let j=0;j<section.length;j++){const k=(i*section.length+j)*3;colors[k]=1+.06*gain;colors[k+1]=1+.08*gain;colors[k+2]=1+.12*gain;}}geometry.setAttribute('color',new T.BufferAttribute(colors,3));mat.vertexColors=true;mat.needsUpdate=true;}return new T.Mesh(geometry,mat);}
  private portal(s:number,extra=.8){const inner=tunnelSection(),outer=tunnelSection(extra),p:number[]=[],uv:number[]=[],idx:number[]=[];inner.forEach(([x,y],i)=>{for(const [o,h] of [[x,y],outer[i]]){const v=point(s,o);p.push(v.x,v.y+h,v.z);uv.push(o/2,h/2);}if(i){const k=i*2;idx.push(k-2,k-1,k,k,k-1,k+1);}});const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return new T.Mesh(g,this.outer);}
  // Approach walls stay outside the existing barrier and road envelope.
  *approach(g:T.Group,a:number,b:number):Generator<T.Group,void,unknown>{

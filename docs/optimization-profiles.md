@@ -39,3 +39,7 @@ Before visual acceptance, run `npm test` and `npm run build`, then validate cine
 Cinematic remains the reference profile. Keep `shadowSimple=1` as the default. The first candidate disables asphalt normal and roughness layers by default, preserving the existing albedo, vertex-color wear and red road tint, geometry, markings and existing baked/emissive light contribution. `pbrAsphalt=1` restores the previous PBR layers for comparison. No lighting counts or building lights are changed in this candidate.
 
 Next stage: bake static road, tunnel, parking and city illumination while retaining fixture placement, visible emitters, halos, zone transitions and vehicle lighting. Reduce dynamic lighting only after visual comparison of static illumination and vehicle response. Validate at fixed scale in parking, open road and tunnels; measure CPU/GPU passes and frame percentiles. Do not treat the first asphalt candidate as completed hybrid lighting.
+
+### Static light bake prototype
+
+`hybridBake=1` enables an experimental station-anchored vertex-color contribution on ordinary open-road asphalt and modern tunnel shell surfaces. It is not a full lightmap or replacement for dynamic lights; fixture count, parking and city illumination remain unchanged. The contribution is intentionally small pending visual calibration. Periodicity and symmetry have unit-test coverage. Keep the candidate opt-in until comparison and build checks pass.

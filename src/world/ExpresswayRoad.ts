@@ -1,3 +1,4 @@
+import {bakedRoadGain} from './StaticLightBake';
 import {worldPerformanceEnabled,detailVisible} from './WorldPerformance';
 import {addWanganAcoustic,barrierEnd} from './WanganAcoustic';
 import {limitModelTextures,textureLimit,capLoadedTexture,roadTextureCap,asphaltTextureCap} from '../rendering/TextureLimit';
@@ -91,6 +92,7 @@ export class ExpresswayRoad{
  dispose(){if(this.disposed)return;this.disposed=true;this.cancelBuild();this.drainDisposal(Infinity);for(const g of this.chunks.values()){this.root.remove(g);g.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();else if(o instanceof T.Mesh&&o.geometry!==this.box)o.geometry.dispose();});}this.chunks.clear();for(const g of this.warmChunks.values())this.releaseChunk(g);this.warmChunks.clear();for(const g of this.preloaded.values())this.releaseChunk(g);this.preloaded.clear();this.disposeStreetLights();this.detail.dispose();this.parking?.dispose();this.fixturePools?.dispose();this.tunnelV2?.dispose();this.box.dispose();const materials=[this.parkingMainAsphalt,this.cuttingAsphalt,this.asphalt,this.tunnelAsphalt,this.bakedAsphalt,this.concrete,this.tunnelWall,this.tunnelRoof,this.roof,this.paint,this.panelMaterial,this.jointMaterial,this.drainMaterial,this.drainChannel,this.lamp,this.steel,this.windows,this.signMaterial,this.gantrySteel];this.signGreen.dispose();this.tunnelLamp.dispose();const textures=new Set<T.Texture>();for(const m of materials){if(!m)continue;for(const value of Object.values(m))if(value instanceof T.Texture&&!value.userData.wanganAtlas)textures.add(value);m.dispose();}for(const t of textures)t.dispose();}
 
  private tunnelV2=new URLSearchParams(location.search).get('tunnelV2')!=='0'?new TunnelV2():undefined;
+ private readonly hybridBake=new URLSearchParams(location.search).get('hybridBake')==='1';
  private wearEnabled=new URLSearchParams(location.search).get('asphaltWear')!=='0';
  private jointMaterial=new T.MeshStandardMaterial({color:0x292c2e,roughness:.92});
  private drainChannel=new T.MeshStandardMaterial({color:0x202224,roughness:.94,metalness:0});
@@ -124,7 +126,7 @@ export class ExpresswayRoad{
  for(let j=0;j<=rows;j++){const s=start+(end-start)*j/rows,red=wanganRedAmount(s);for(let i=0;i<=cols;i++){const o=a+(b-a)*i/cols,p=point(s,o),lane=((o+1.625)%3.25+3.25)%3.25-1.625;
  const wear=Math.exp(-Math.pow((Math.abs(lane)-.78)/.24,2)),patch=hash(Math.floor(o/1.6),Math.floor(s/18))>.86?1:0,edge=T.MathUtils.smoothstep(Math.abs(o),4.65,5.75);
  const tone=(.94+.06*hash(Math.floor(o/.8),Math.floor(s/3)))*(1-.08*wear)*(1-.12*patch)*(1-.16*edge);
- const n=j*(cols+1)+i;positions[n*3]=p.x;positions[n*3+1]=p.y+ya;positions[n*3+2]=p.z;uv[n*2]=o/2;uv[n*2+1]=s/2;const tint=red*(1-T.MathUtils.smoothstep(Math.abs(o),MAIN_SECTION.edge-.15,MAIN_SECTION.edge+.15));colors[n*3]=tone*(1+.55*tint);colors[n*3+1]=tone*(1-.38*tint);colors[n*3+2]=tone*(1-.48*tint);
+ const n=j*(cols+1)+i;positions[n*3]=p.x;positions[n*3+1]=p.y+ya;positions[n*3+2]=p.z;uv[n*2]=o/2;uv[n*2+1]=s/2;const tint=red*(1-T.MathUtils.smoothstep(Math.abs(o),MAIN_SECTION.edge-.15,MAIN_SECTION.edge+.15));const bake=this.hybridBake&&mat===this.asphalt&&!tunnel(s)?bakedRoadGain(s,o,40,STREET_POLE_OFFSET-STREET_EMITTER_INSET):0;colors[n*3]=tone*(1+.55*tint)*(1+.12*bake);colors[n*3+1]=tone*(1-.38*tint)*(1+.09*bake);colors[n*3+2]=tone*(1-.48*tint)*(1+.05*bake);
  if(i&&j){const k=n-cols-1;indices[indexOffset++]=k-1;indices[indexOffset++]=k;indices[indexOffset++]=n-1;indices[indexOffset++]=n-1;indices[indexOffset++]=k;indices[indexOffset++]=n;}
  }if(j%8===7)yield group;}
  this.generatorStage='asphaltBuffers';const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(positions,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('color',new T.BufferAttribute(colors,3));g.setIndex(new T.BufferAttribute(indices,1));yield group;this.generatorStage='asphaltNormals';yield* this.incrementalNormals(g,group);return new T.Mesh(g,mat);
