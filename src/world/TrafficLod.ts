@@ -1,5 +1,5 @@
 export function trafficLod(profile:string|null,distance:number,current?:number,cinematicLod=profile==='cinematic'){
- const economy=profile==='low'||profile==='eco'||profile==='arcade';
+ const economy=profile==='low'||profile==='eco';
  if(!economy&&!cinematicLod)return 0;
  const near=economy?35:40,far=economy?100:90,hysteresis=10;
  if(current===0&&distance<near+hysteresis)return 0;

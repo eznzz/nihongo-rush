@@ -5,7 +5,7 @@ import {fixtureHalo} from './FixtureDiffuser';
 import {createWanganPbrMaps} from './WanganTextureLibrary';
 import {HALF_WIDTH,point,tunnel,STREET_LIGHT_COLOR,TUNNEL_LIGHT_COLOR,TUNNEL_FIXTURE_SPACING,TUNNEL_FIXTURE_OFFSET,TUNNEL_FIXTURE_HEIGHT,TUNNEL_DIFFUSER_THICKNESS} from './ExpresswayProfile';
 type Section=[number,number];
-const tunnelPerfMode=typeof location!=='undefined'&&(()=>{const q=new URLSearchParams(location.search);return q.get('perfMode')==='1'||q.get('quality')==='arcade';})();
+const tunnelPerfMode=typeof location!=='undefined'&&(()=>{const q=new URLSearchParams(location.search);return q.get('perfMode')==='1';})();
 export const TUNNEL_DETAIL_BUDGET={cableSegments:8,cableSupportSpacing:8,fanSegments:12,fanRingSegments:12,fanRingTubeSegments:4,fanFaceSegments:16} as const;
 export type TunnelSpriteKind='phone'|'fire'|'exit'|'distance';
 export function tunnelSpriteStations(a:number,b:number){const out:{s:number;side:-1|1;kind:TunnelSpriteKind}[]=[];for(let k=Math.ceil((a-40)/160);k*160+40<b;k++){out.push({s:k*160+40,side:k%2===0?-1:1,kind:'phone'});}return out;}

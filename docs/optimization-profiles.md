@@ -10,16 +10,6 @@ Launch:
 
 The default also enables simplified shadow and reflection quality while retaining the scene lighting, traffic, road markings and collision geometry.
 
-## Arcade
-
-The isolated arcade profile keeps the same road geometry, signs, markings and collisions while reducing secondary rendering cost.
-
-Launch:
-
-`?map=expressway&parkingArea=1&quality=arcade&profile=arcade`
-
-Arcade disables PBR asphalt layers, secondary pavement detail, gantry compositing and film grain. It uses the eco texture budget and 40% secondary-effect density. Further toon/diffuse material work remains incremental.
-
 ## Performance mode
 
 `perfMode=1` is an aggressive diagnostic mode. It disables most lighting, reflections, traffic models, contact effects, PBR layers and cinematic effects. It is not the visual reference build.
@@ -34,17 +24,12 @@ Use `npm test` and `npm run build`. For visual checks compare FPS, frame time pe
 
 ## Handoff status
 
-Current repository baseline is the optimized cinematic profile with fixed scale enabled by default. The isolated arcade profile is launched with `?quality=arcade&profile=arcade`.
+Current repository baseline is the optimized cinematic profile with fixed scale enabled by default.
 
 Recent optimization commits:
 
 - `d45863d` — optimized cinematic defaults;
 - `68f066e` — low-resolution live reflection mode;
-- `724468a` — compact tunnel detail spacing for arcade;
-- `0c09922` — economical NPC LOD for arcade;
-- `d2e3492` — compact city LOD for arcade;
-- `ecb4553` — centralized arcade flags at startup;
-- `a1543e0` — centralized city, shadow and reflection budgets;
-- `dd140cf` — arcade profile regression coverage.
+- `a1543e0` — centralized shadow and reflection budgets;
 
-Before visual acceptance, run `npm test` and `npm run build`, then compare cinematic and arcade at fixed scale on open expressway, parking and tunnel scenes.
+Before visual acceptance, run `npm test` and `npm run build`, then validate cinematic at fixed scale on open expressway, parking and tunnel scenes.

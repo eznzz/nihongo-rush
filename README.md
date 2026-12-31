@@ -17,7 +17,7 @@ Playable alpha: eight player vehicles, Industrial Arena, Mountain Pass and Expre
 
 ## Graphics profiles
 
-The default build uses the optimized cinematic profile. The isolated `arcade` profile is available with `?quality=arcade&profile=arcade`. See [optimization profiles](docs/optimization-profiles.md) for runtime flags, LOD budgets and validation criteria.
+The default build uses the optimized cinematic profile. See [optimization profiles](docs/optimization-profiles.md) for runtime flags, LOD budgets and validation criteria.
 
 ## Architecture
 
