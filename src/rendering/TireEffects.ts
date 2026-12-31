@@ -40,6 +40,11 @@ export class TireEffects {
   this.texture=new T.CanvasTexture(canvas);
   for(let i=0;i<Math.max(1,Math.round(420*this.density));i++){const sprite=new T.Sprite(new T.SpriteMaterial({map:this.texture,color:0xc9c9c7,transparent:true,opacity:0,depthWrite:false}));sprite.visible=false;this.root.add(sprite);this.particles.push({sprite,life:0,age:0,vx:0,vz:0,size:0});}
  }
+ async warmVisuals(render:()=>Promise<void>){
+  const sprite=this.particles[0].sprite,visible=sprite.visible,culled=sprite.frustumCulled;
+  try{sprite.visible=true;sprite.frustumCulled=false;await render();}
+  finally{sprite.visible=visible;sprite.frustumCulled=culled;}
+ }
  measure(rig:VehicleRig){
   rig.root.updateMatrixWorld(true);this.bodyBounds.setFromObject(rig.body);this.bodyBounds.applyMatrix4(new T.Matrix4().copy(rig.root.matrixWorld).invert());
   for(const id of ids){const wheel=rig.wheels.get(id);if(!wheel)continue;const box=new T.Box3().setFromObject(wheel.spin),size=box.getSize(new T.Vector3());const width=Math.min(size.x,size.y,size.z);this.widths.set(id,Number.isFinite(width)&&width>.10&&width<.55?width:.225);}

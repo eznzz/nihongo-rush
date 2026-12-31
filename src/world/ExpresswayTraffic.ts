@@ -57,7 +57,7 @@ export class ExpresswayTraffic{
  this.poolPerKey=this.slots.length;this.poolCapacity=Math.max(12,entries.length*this.poolPerKey);const initializedTextures=new WeakSet<T.Texture>();let done=0;for(const {entry,color,level} of entries){const id=entry.id,key=this.variantKey(id,color,level),base=this.templates.get(id+':'+level)!;let variant=this.variants.get(key);
  if(!variant){variant=id==='npr'?base:cloneSkeleton(base) as T.Group;if(id!=='npr')paintTrafficBody(variant,entry.paint,entry.colors[color],id==='townace'?o=>/^Object_51(?:_\d+)?$/i.test(o.name)||/^Object_28(?:_\d+)?$/i.test(o.geometry.name):undefined);this.variants.set(key,variant);}
  const copy=cloneSkeleton(variant) as T.Group;const p=point(this.center+18,0);copy.position.set(p.x,p.y,p.z);this.bindOptics(copy,id);const culling=new Map<T.Object3D,boolean>();copy.traverse(o=>{culling.set(o,o.frustumCulled);o.frustumCulled=false;});scene.add(copy);
- try{await renderer.compileAsync(copy,camera,scene);copy.traverse(o=>{if(o instanceof T.Mesh||o instanceof T.Sprite)for(const m of Array.isArray(o.material)?o.material:[o.material])for(const value of Object.values(m))if(value instanceof T.Texture&&!initializedTextures.has(value)){renderer.initTexture(value);initializedTextures.add(value);}});if(warmPipeline&&level===0)await warmPipeline();renderer.render(scene,camera);}
+ try{await renderer.compileAsync(copy,camera,scene);copy.traverse(o=>{if(o instanceof T.Mesh||o instanceof T.Sprite)for(const m of Array.isArray(o.material)?o.material:[o.material])for(const value of Object.values(m))if(value instanceof T.Texture&&!initializedTextures.has(value)){renderer.initTexture(value);initializedTextures.add(value);}});if(warmPipeline)await warmPipeline();renderer.render(scene,camera);}
  finally{scene.remove(copy);for(const [o,value] of culling)o.frustumCulled=value;if(this.pooledCount<this.poolCapacity){let list=this.pool.get(key);if(!list){list=[];this.pool.set(key,list);}list.push(copy);this.pooledCount++;while(list.length<this.poolPerKey){const spare=cloneSkeleton(variant) as T.Group;this.bindOptics(spare,id);const spareCulling=new Map<T.Object3D,boolean>();spare.traverse(o=>{spareCulling.set(o,o.frustumCulled);o.frustumCulled=false;});spare.position.copy(copy.position);scene.add(spare);try{renderer.render(scene,camera);}finally{scene.remove(spare);for(const [o,state] of spareCulling)o.frustumCulled=state;}list.push(spare);this.pooledCount++;}}else{const optics=this.optics.get(copy);if(optics)for(const o of optics.children)if(o instanceof T.Sprite)o.material.dispose();else if(o instanceof T.InstancedMesh)o.dispose();}}
  progress(++done,entries.length);await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));}
  this.trimVariants();this.collectRetired();
@@ -90,6 +90,25 @@ export class ExpresswayTraffic{
  private darkenParked(root:T.Group){
   const dark=(m:T.Material)=>{if(!(m instanceof T.MeshStandardMaterial)&&!(m instanceof T.MeshPhongMaterial)&&!(m instanceof T.MeshLambertMaterial))return m;if(m.emissiveIntensity===0||(!m.emissiveMap&&m.emissive.getHex()===0))return m;let copy=this.parkedDarkMaterials.get(m);if(!copy){const v=m.clone();v.emissive.set(0);v.emissiveIntensity=0;copy=v;this.parkedDarkMaterials.set(m,copy);}return copy;};
   root.traverse(o=>{if(o instanceof T.Light||o instanceof T.Sprite||o.name==='npc-optical-glints'||o.name==='npc-headlight-ground-beam')o.visible=false;if(o instanceof T.Mesh)o.material=Array.isArray(o.material)?o.material.map(dark):dark(o.material);});
+ }
+ // Prepare the actual spawn fleet and every parked material variant through the gameplay target.
+ // Parking clones share template geometry; the dark material cache survives recurring sites.
+ async warmParkingModels(s:number,warmPipeline:()=>Promise<void>){
+  if(!parkingEnabled())return;
+  this.updateParked(s);
+  const warm=async(roots:readonly T.Group[])=>{
+   const culling=new Map<T.Object3D,boolean>();
+   for(const root of roots)root.traverse(o=>{culling.set(o,o.frustumCulled);o.frustumCulled=false;});
+   try{await warmPipeline();}finally{for(const [o,state] of culling)o.frustumCulled=state;}
+  };
+  if(this.parked.size)await warm([...this.parked.values()]);
+  const bases=[...trafficFleet.flatMap(entry=>{const base=this.templates.get(entry.id+':0');return base?[base]:[];}),...this.bossTemplates.map(entry=>entry.root)];
+  for(const base of bases){
+   const model=cloneSkeleton(base) as T.Group;this.darkenParked(model);
+   const p=point(s+12,0);model.position.set(p.x,p.y,p.z);this.root.add(model);
+   try{await warm([model]);}finally{model.removeFromParent();}
+   await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
+  }
  }
  private parked=new Map<number,T.Group>();private parkedSite?:number;private parkedPlan:ReturnType<typeof parkingVehicleSlots>=[];
  private updateParked(s:number){
