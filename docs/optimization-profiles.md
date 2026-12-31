@@ -79,3 +79,5 @@ Exhaust flame and smoke geometry is explicitly rendered during startup with zero
 Road and city warmup renders temporarily bypass frustum culling for active world batches, restoring original culling immediately afterward. Road warmup follows the local road heading. Each reserve NPC instance is rendered once during preparation to initialize independent instance buffers. Startup cost increases; no runtime culling policy changes. GPU residency and performance require browser validation.
 
 Parking atlas shader specialization now uses per-material uniforms for region offset, scale, atlas dimensions and safe gradient limit. Program keys depend on wrap mode rather than region name; Three.js still specializes for material features and lighting. Sampling math and atlas assets are unchanged. Visual comparison of adjacent materials sharing a program is required before merge.
+
+Tunnel and viaduct/cutting atlas region transforms now use per-material uniforms and common custom program keys. Existing sampling and gradients are retained. Added a unit test for identical viaduct sampler source across regions. Browser visual validation remains necessary.

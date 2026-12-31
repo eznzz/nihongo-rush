@@ -18,3 +18,5 @@ it('patches all PBR sampler chunks with gradient sampling of local repeated UVs'
   expect(patched).toContain('textureGrad(');expect(patched).toContain('fract(');expect(patched).toContain('dFdx(');
  }
 });
+
+it('shares uniform sampler source across atlas regions',()=>{const source=T.ShaderChunk.map_fragment;const a=viaductAtlasChunk(source,'pierConcrete',true);expect(a).toEqual(viaductAtlasChunk(source,'girderSteel',true));expect(a).toContain('viaductAtlasOffset');expect(a).toContain('viaductAtlasScale');});
