@@ -12,6 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Check removed graphics profile references
+        shell: bash
+        run: |
+          pattern=$(printf '%s%s' ar cade)
+          if git grep -inI -e "$pattern" -- .; then
+            echo 'Obsolete graphics profile references found'
+            exit 1
+          fi
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
