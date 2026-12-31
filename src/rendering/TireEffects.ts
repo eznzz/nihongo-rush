@@ -23,7 +23,7 @@ export class TireEffects {
  private particles:{sprite:T.Sprite;life:number;age:number;vx:number;vz:number;size:number}[]=[];
  private carry=new Map<WheelId,number>();
  private texture:T.CanvasTexture;
- private contact=new T.Vector3();private readonly outward=new T.Vector3();
+ private contact=new T.Vector3();
  private finish(id:WheelId){
   const run=this.runs.get(id);if(!run)return;
   for(const seg of run.segments){if(this.owners.get(seg.slot)!==seg)continue;const a=seg.a*T.MathUtils.smoothstep(run.distance-seg.start,0,.85),b=seg.b*T.MathUtils.smoothstep(run.distance-seg.end,0,.85);this.markAlpha.set([a,a,b,a,b,b],seg.slot*6);}
@@ -41,7 +41,7 @@ export class TireEffects {
   for(let i=0;i<Math.max(1,Math.round(420*this.density));i++){const sprite=new T.Sprite(new T.SpriteMaterial({map:this.texture,color:0xc9c9c7,transparent:true,opacity:0,depthWrite:false}));sprite.visible=false;this.root.add(sprite);this.particles.push({sprite,life:0,age:0,vx:0,vz:0,size:0});}
  }
  measure(rig:VehicleRig){
-  rig.root.updateMatrixWorld(true);this.bodyBounds.setFromObject(rig.body);this.bodyBounds.applyMatrix4(this.inverse.copy(rig.root.matrixWorld).invert());
+  rig.root.updateMatrixWorld(true);this.bodyBounds.setFromObject(rig.body);this.bodyBounds.applyMatrix4(new T.Matrix4().copy(rig.root.matrixWorld).invert());
   for(const id of ids){const wheel=rig.wheels.get(id);if(!wheel)continue;const box=new T.Box3().setFromObject(wheel.spin),size=box.getSize(new T.Vector3());const width=Math.min(size.x,size.y,size.z);this.widths.set(id,Number.isFinite(width)&&width>.10&&width<.55?width:.225);}
  }
  update(dt:number,physics:VehiclePhysics,rig:VehicleRig,ground:(x:number,z:number)=>number,enabled:boolean){
@@ -70,13 +70,13 @@ export class TireEffects {
       const a=run.strength*T.MathUtils.smoothstep(start,0,.75);run.strength=T.MathUtils.lerp(run.strength,target,1-Math.exp(-len*5));const b=run.strength*T.MathUtils.smoothstep(end,0,.75);
       const seg={slot:this.cursor,start,end,a,b};this.owners.set(this.cursor,seg);run.segments.push(seg);run.distance=end;while(run.segments.length>1&&run.segments[0].end<end-1.2)run.segments.shift();
       this.markUV.set([0,start,1,start,0,end,1,start,1,end,0,end],this.cursor*12);this.markAlpha.set([a,a,b,a,b,b],this.cursor*6);this.marks.getAttribute('uv').needsUpdate=true;this.marks.getAttribute('markAlpha').needsUpdate=true;
-      this.edges.set(id,next);last.set(x,y,z);this.cursor=(this.cursor+1)%this.limit;this.used=Math.min(this.limit,this.used+1);this.marks.setDrawRange(0,this.used*6);this.marks.getAttribute('position').needsUpdate=true;
+      this.edges.set(id,next);this.previous.set(id,new T.Vector3(x,y,z));this.cursor=(this.cursor+1)%this.limit;this.used=Math.min(this.limit,this.used+1);this.marks.setDrawRange(0,this.used*6);this.marks.getAttribute('position').needsUpdate=true;
      }
     }
    }else{this.finish(id);this.previous.delete(id);this.edges.delete(id);}
    const intensity=Math.max(drift&&id.startsWith('R')?clamp((Math.abs(w.slipAngle)-.15)*3+Math.abs(w.slip)*.6):0,burnout?clamp((w.slip-.12)*2)*clamp(w.load/1500):0);
    let carry=(this.carry.get(id)??0)+intensity*65*this.density*dt;
-   while(carry>=1){carry--;const p=this.particles.find(p=>p.life<=0);if(!p)break;p.life=2.2+Math.random()*1.3;p.age=0;p.size=.48+Math.random()*.38;const outward=this.outward.set(id.endsWith('L')?-1:1,0,1.3).transformDirection(rig.root.matrixWorld);p.vx=q.vx*.12+outward.x*2.2+(Math.random()-.5)*.6;p.vz=q.vz*.12+outward.z*2.2+(Math.random()-.5)*.6;p.sprite.position.set(x+(Math.random()-.5)*width,y+.16,z+(Math.random()-.5)*width);p.sprite.material.rotation=Math.random()*6.28;p.sprite.material.opacity=0;p.sprite.scale.setScalar(p.size);p.sprite.visible=true;}
+   while(carry>=1){carry--;const p=this.particles.find(p=>p.life<=0);if(!p)break;p.life=2.2+Math.random()*1.3;p.age=0;p.size=.48+Math.random()*.38;const outward=new T.Vector3(id.endsWith('L')?-1:1,0,1.3).transformDirection(rig.root.matrixWorld);p.vx=q.vx*.12+outward.x*2.2+(Math.random()-.5)*.6;p.vz=q.vz*.12+outward.z*2.2+(Math.random()-.5)*.6;p.sprite.position.set(x+(Math.random()-.5)*width,y+.16,z+(Math.random()-.5)*width);p.sprite.material.rotation=Math.random()*6.28;p.sprite.material.opacity=0;p.sprite.scale.setScalar(p.size);p.sprite.visible=true;}
    this.carry.set(id,carry);
   }
  }

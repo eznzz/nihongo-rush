@@ -1,4 +1,3 @@
-const shadowDynamicAttributes=['position','uv'] as const;
 import * as T from 'three';
 import {shadowQuality,type ShadowQuality} from './ShadowQuality';
 import {filterShadowTile} from './ShadowTile';
@@ -94,5 +93,5 @@ export class GeometryShadows{
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(this.count+6>65536)return;put(i,j);put(i+1,j);put(i+1,j+1);put(i,j);put(i+1,j+1);put(i,j+1);}
  this.timings.mesh+=performance.now()-meshStart;
  }
- end(){this.geometry.setDrawRange(0,this.count);for(const name of shadowDynamicAttributes){const a=this.geometry.getAttribute(name) as T.BufferAttribute;a.clearUpdateRanges();if(this.count){a.addUpdateRange(0,this.count*a.itemSize);a.needsUpdate=true;}}if(this.count||!this.optimized)this.map.needsUpdate=true;}
+ end(){this.geometry.setDrawRange(0,this.count);for(const name of ['position','uv']){const a=this.geometry.getAttribute(name) as T.BufferAttribute;a.clearUpdateRanges();if(this.count){a.addUpdateRange(0,this.count*a.itemSize);a.needsUpdate=true;}}if(this.count||!this.optimized)this.map.needsUpdate=true;}
 }
