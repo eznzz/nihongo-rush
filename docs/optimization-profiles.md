@@ -83,3 +83,5 @@ Parking atlas shader specialization now uses per-material uniforms for region of
 Tunnel and viaduct/cutting atlas region transforms now use per-material uniforms and common custom program keys. Existing sampling and gradients are retained. Added a unit test for identical viaduct sampler source across regions. Browser visual validation remains necessary.
 
 Road preload waits for street-light model and tunnel atlas settlement before generating pinned chunks. Exhaust warmup waits for its atlas load or failure. Texture upload progress includes the final partial batch. These barriers preserve existing fallback behavior on asset errors; they do not yet enforce strict success for all assets.
+
+Default strict readiness rejects missing required civilian NPC templates (when enabled) and an unavailable city manifest before gameplay. `strictReady=0` permits the previous degraded behavior for diagnosis. Optional atlas fallback behavior is unchanged. Readiness telemetry includes city cache and missing NPC template keys. This is a partial mandatory-resource gate, not a global network barrier.
