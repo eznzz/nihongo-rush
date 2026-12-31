@@ -221,7 +221,7 @@ export class ExpresswayRoad{
  private cancelBuild(){const g=this.building?.group;if(g)g.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();else if(o instanceof T.Mesh&&o.geometry!==this.box)o.geometry.dispose();});this.building=undefined;}
  get preloadIds(){return [...this.preloaded.keys(),...this.chunks.keys(),...this.warmChunks.keys()].sort((a,b)=>a-b);}
  async preload(first:number,last:number,progress:(done:number,total:number)=>void){
-  this.cancelBuild();let done=0;const total=last-first+1;
+  this.cancelBuild();let done=0;const total=last-first+1;this.pinnedLimit=Math.max(this.pinnedLimit,total);
   if(parkingEnabled()){this.parking??=new ParkingArea(this.quality);await this.parking.preload();}
   for(let id=first;id<=last;id++){this.pinnedIds.add(id);
    if(!this.chunks.has(id)&&!this.warmChunks.has(id)&&!this.preloaded.has(id)){
@@ -232,7 +232,7 @@ export class ExpresswayRoad{
    progress(++done,total);await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
   }
  }
- private rolling=false;private rollingBuilds=0;private maxGeneratorStepMs=0;private maxDisposalStepMs=0;private disposalQueue:(T.BufferGeometry|T.InstancedMesh)[]=[];
+ private pinnedLimit=8;private rolling=false;private rollingBuilds=0;private maxGeneratorStepMs=0;private maxDisposalStepMs=0;private disposalQueue:(T.BufferGeometry|T.InstancedMesh)[]=[];
  private deferRelease(g:T.Group){g.traverse(o=>{if(o instanceof T.InstancedMesh)this.disposalQueue.push(o);else if(o instanceof T.Mesh&&o.geometry!==this.box)this.disposalQueue.push(o.geometry);});}
  private drainDisposal(deadline:number){while(this.disposalQueue.length&&performance.now()<deadline){const start=performance.now();this.disposalQueue.pop()!.dispose();this.maxDisposalStepMs=Math.max(this.maxDisposalStepMs,performance.now()-start);}}
  private startupGeneratorMaxMs=0;private startupDisposalMaxMs=0;private generatorStage='begin';private stageMaxMs:Record<string,number>={};
@@ -249,7 +249,7 @@ export class ExpresswayRoad{
  if(this.building||(!initial&&!jump&&performance.now()>=deadline))break;
  }
  for(const [i,g] of this.chunks)if(i<c-1||i>c+1){this.root.remove(g);this.chunks.delete(i);if(this.pinnedIds.has(i))this.preloaded.set(i,g);else this.warmChunks.set(i,g);}
- while(this.pinnedIds.size>8){const id=[...this.pinnedIds].filter(id=>!this.chunks.has(id)).sort((a,b)=>Math.abs(b-c)-Math.abs(a-c))[0];if(id===undefined)break;this.pinnedIds.delete(id);const g=this.preloaded.get(id);if(g){this.preloaded.delete(id);this.deferRelease(g);}}
+ while(this.pinnedIds.size>this.pinnedLimit){const id=[...this.pinnedIds].filter(id=>!this.chunks.has(id)).sort((a,b)=>Math.abs(b-c)-Math.abs(a-c))[0];if(id===undefined)break;this.pinnedIds.delete(id);const g=this.preloaded.get(id);if(g){this.preloaded.delete(id);this.deferRelease(g);}}
  while(this.warmChunks.size>this.warmLimit){const first=this.warmChunks.keys().next();if(first.done)break;const g=this.warmChunks.get(first.value)!;this.warmChunks.delete(first.value);this.deferRelease(g);}
  this.hiddenDetails=0;if(this.perfV8)for(const g of this.chunks.values())for(const obj of (g.userData.detailObjects??[]) as T.Object3D[]){const {start,end,limit}=obj.userData.detailRange;obj.visible=detailVisible(s,start,end,limit,obj.visible);if(!obj.visible)this.hiddenDetails++;}
  this.drainDisposal(performance.now()+.25);
