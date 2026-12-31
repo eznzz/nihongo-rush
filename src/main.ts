@@ -65,7 +65,7 @@ const cacheReady=registerCache();
 const qualityParam=new URLSearchParams(location.search).get('quality');
 const requestedProfile=qualityParam==='low'||qualityParam==='eco'?qualityParam:'cinematic';
 const graphics=graphicsProfile(requestedProfile);
-const lighting=lightingQuality(requestedProfile);const noLighting=params.get('lighting')==='0';
+const lighting=lightingQuality(requestedProfile,params.get('map')==='expressway'&&params.get('hybridBake')==='1'&&params.get('hybridLights')==='1');const noLighting=params.get('lighting')==='0';
 const effects=effectsQuality(requestedProfile);
 const textureProfile=requestedProfile==='low'?'low':requestedProfile==='eco'?'eco':'full';
 const originalModel=control||requestedProfile==='cinematic'||!calibrated||!import.meta.env.PROD;

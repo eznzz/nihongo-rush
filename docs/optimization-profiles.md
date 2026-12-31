@@ -43,3 +43,7 @@ Next stage: bake static road, tunnel, parking and city illumination while retain
 ### Static light bake prototype
 
 `hybridBake=1` enables an experimental station-anchored vertex-color contribution on ordinary open-road asphalt and modern tunnel shell surfaces. It is not a full lightmap or replacement for dynamic lights; fixture count, parking and city illumination remain unchanged. The contribution is intentionally small pending visual calibration. Periodicity and symmetry have unit-test coverage. Keep the candidate opt-in until comparison and build checks pass.
+
+### Parking and light-budget experiment
+
+The parking asphalt prototype samples actual parking and amenity fixture stations into vertex colors. `hybridBake=1&hybridLights=1` additionally requests six actual highway light slots instead of eighteen on the expressway. This is a diagnostic comparison, not a calibrated replacement: static materials still receive dynamic light and city illumination is unchanged. Default light count remains eighteen. Compare parking, tunnel and open road before promoting either switch.

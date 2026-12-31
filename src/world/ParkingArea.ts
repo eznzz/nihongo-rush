@@ -1,3 +1,4 @@
+import {bakedLocalGain} from './StaticLightBake';
 import {addWanganAcoustic,barrierEnd} from './WanganAcoustic';
 import * as T from 'three';
 import {CHUNK,HALF_WIDTH,point} from './ExpresswayProfile';
@@ -17,6 +18,7 @@ function ribbon(a:number,b:number,left:Edge,right:Edge,y0:number,y1:number,step=
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;
 }
 export class ParkingArea{
+ private readonly hybridBake=typeof location!=='undefined'&&new URLSearchParams(location.search).get('hybridBake')==='1';
  private barrierMaterial?:T.Material;
  private asphalt?:T.MeshStandardMaterial;
  private paint=new T.MeshStandardMaterial({color:0xd9d8c8,roughness:.92,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -73,12 +75,12 @@ export class ParkingArea{
   guide(PARKING.start+5,1.8,3.8,'paEntry');
   guide(PARKING.start+12,1.5,3.2,'mergeLeft');
   if(b<=a)return;
-  if(!this.asphalt){this.asphalt=asphalt.clone();this.asphalt.vertexColors=false;this.asphalt.emissiveMap=null;this.asphalt.emissive.set(0x000000);this.asphalt.emissiveIntensity=0;}
+  if(!this.asphalt){this.asphalt=asphalt.clone();this.asphalt.vertexColors=this.hybridBake;this.asphalt.emissiveMap=null;this.asphalt.emissive.set(0x000000);this.asphalt.emissiveIntensity=0;}
   if(!this.barrierMaterial){this.barrierMaterial=concrete.clone();this.barrierMaterial.side=T.DoubleSide;}
   const barrier=this.barrierMaterial;
   const flat=(x:number):Edge=>()=>x;
   const paintBatch:T.BufferGeometry[]=[],paintPositions:number[]=[],paintUV:number[]=[],paintIndices:number[]=[];
-  const add=(start:number,end:number,l:Edge,r:Edge,y0:number,y1:number,mat:T.Material,step=.5)=>{if(end<=start)return;const geo=ribbon(start,end,l,r,y0,y1,step);if(mat===this.paint)paintBatch.push(geo);else g.add(new T.Mesh(geo,mat));};
+  const add=(start:number,end:number,l:Edge,r:Edge,y0:number,y1:number,mat:T.Material,step=.5)=>{if(end<=start)return;const geo=ribbon(start,end,l,r,y0,y1,step);if(this.hybridBake&&mat===this.asphalt){const uv=geo.getAttribute('uv'),colors=new Float32Array(uv.count*3),fixtures=[id-1,id,id+1].flatMap(k=>[...parkingFixtures(k),...parkingAmenityFixtures(k)]);for(let i=0;i<uv.count;i++){const gain=bakedLocalGain(uv.getY(i)*2,uv.getX(i)*2,fixtures);colors[i*3]=1+.12*gain;colors[i*3+1]=1+.09*gain;colors[i*3+2]=1+.05*gain;}geo.setAttribute('color',new T.BufferAttribute(colors,3));}if(mat===this.paint)paintBatch.push(geo);else g.add(new T.Mesh(geo,mat));};
   const acoustic=(start:number,end:number,center:Edge,side:number)=>{if(!screenEnabled)return;for(const _ of addWanganAcoustic(g,start,end,center,side,modernScreen,box,panel,steel)){/* shared geometry generator */}};
   // Clip each paint polygon to the chunk. A small lift and depth bias prevent
   // surface interpolation from cutting diagonal strips into disconnected dots.
